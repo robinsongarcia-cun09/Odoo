@@ -1,0 +1,816 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+
+    <!-- ============================================================
+         STEP 1 — VALIDATION
+         ============================================================ -->
+    <template id="provider_registration_validation" name="Registro de proveedores CUN - Validación">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card">
+                    <a href="/web/login" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>
+                        Volver
+                    </a>
+
+                    <div class="cun-provider-heading">
+                        <h1>Bienvenido al módulo de registro de proveedores del Portal Financiero de la CUN.</h1>
+                        <p>Registra tu información para iniciar nuestra relación comercial de forma ágil y transparente.</p>
+                    </div>
+
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-active">Validación</span>
+                        <span class="cun-provider-step">Datos básicos</span>
+                        <span class="cun-provider-step">Categorías</span>
+                        <span class="cun-provider-step">Información tributaria</span>
+                        <span class="cun-provider-step">Información bancaria</span>
+                        <span class="cun-provider-step">Documentos</span>
+                        <span class="cun-provider-step">Finalización del registro</span>
+                    </div>
+
+                    <t t-if="status == 'approved'">
+                        <div class="cun-provider-alert success">
+                            <strong>Proveedor CUN activo.</strong>
+                            <span t-out="message"/>
+                        </div>
+                        <div class="text-center mt-4">
+                            <a t-att-href="portal_url" class="cun-provider-primary-button">Ingresar al Portal</a>
+                        </div>
+                    </t>
+
+                    <t t-elif="status in ['in_process', 'internal_draft']">
+                        <div class="cun-provider-alert warning">
+                            <strong>Registro existente.</strong>
+                            <span t-out="message"/>
+                        </div>
+                    </t>
+
+                    <t t-else="">
+                        <div t-if="status == 'error'" class="cun-provider-alert error">
+                            <strong>No fue posible continuar.</strong>
+                            <span t-out="message"/>
+                        </div>
+
+                        <div t-if="not status and not from_adjudication" class="cun-provider-alert info">
+                            <strong>Antes de continuar,</strong>
+                            verificaremos si ya existe un proveedor o una solicitud activa.
+                        </div>
+
+                        <div t-if="not status and from_adjudication" class="cun-provider-alert success">
+            <strong>Registro vinculado a una adjudicación.</strong>
+            <span>
+                La Requisición <t t-out="adjudication_requisition_name"/>
+                ya precargó la identidad utilizada en la cotización.
+                El NIT y el correo se conservarán para mantener la trazabilidad
+                con el proveedor ganador.
+            </span>
+        </div><form action="/proveedores/registro" method="post" data-cun-required-step-form="1">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                            <div class="cun-provider-form-label">Seleccione su tipo de proveedor:</div>
+                            <div class="cun-provider-person-grid" t-if="not from_adjudication">
+                                <input class="cun-provider-radio-card-input" type="radio" name="person_type" id="cun_person_natural" value="natural" required="required" t-att-checked="'checked' if selected_person_type == 'natural' else None"/>
+                                <label class="cun-provider-person-card" for="cun_person_natural">
+                                    <i class="fa fa-user"/>
+                                    <strong>Persona natural</strong>
+                                    <span>Persona física que actúa a título personal</span>
+                                </label>
+
+                                <input class="cun-provider-radio-card-input" type="radio" name="person_type" id="cun_person_legal" value="legal" t-att-checked="'checked' if selected_person_type == 'legal' else None"/>
+                                <label class="cun-provider-person-card" for="cun_person_legal">
+                                    <i class="fa fa-building"/>
+                                    <strong>Persona jurídica</strong>
+                                    <span>Empresa, sociedad o entidad legalmente constituida</span>
+                                </label>
+                            </div>
+
+                            <div t-if="from_adjudication" class="cun-provider-person-grid">
+        <input type="hidden" name="person_type" value="legal"/>
+        <div class="cun-provider-person-card is-fixed">
+            <i class="fa fa-building"/>
+            <strong>Persona jurídica</strong>
+            <span>Definida desde la candidatura adjudicada</span>
+        </div>
+    </div><hr class="cun-provider-divider"/>
+
+                            <div class="cun-provider-validation-grid">
+                                <div class="cun-provider-field" t-if="not from_adjudication">
+                                    <label>Tipo de documento *</label>
+                                    <select name="document_code" required="required">
+                                        <option value="national_citizen_id" t-att-selected="'selected' if selected_document_code == 'national_citizen_id' else None">
+                                            Cédula de ciudadanía
+                                        </option>
+                                        <option value="rut" t-att-selected="'selected' if selected_document_code == 'rut' else None">
+                                            NIT
+                                        </option>
+                                    </select>
+                                </div>
+                                <div t-if="from_adjudication" class="cun-provider-field">
+        <label>Tipo de documento *</label>
+        <input type="hidden" name="document_code" value="rut"/>
+        <input type="text" value="NIT" readonly="readonly"/>
+    </div><div class="cun-provider-field">
+                                    <label>Número de documento *  <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Número de documento" aria-describedby="cun-help-numero-de-documento">?<span id="cun-help-numero-de-documento" class="cun-help-tooltip-box" role="tooltip">Cédula: números sin espacios. NIT: números y dígito de verificación separado por guion (ej.: 900123456-7). La validación depende del tipo seleccionado.</span></span></label>
+                                    <input name="document_number" type="text" required="required" autocomplete="off" t-att-value="document_number" placeholder="Ingresa tu número de documento" t-att-readonly="'readonly' if from_adjudication else None"/>
+                                </div>
+                                <button type="submit" class="cun-provider-search-button" data-cun-step-next="1" disabled="disabled">
+                                    <i class="fa fa-search me-2"/>
+                                    Buscar y continuar
+                                </button>
+                            </div>
+                        </form>
+                    </t>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         STEP 2 — BASIC DATA
+         ============================================================ -->
+    <template id="provider_registration_basic_data" name="Registro de proveedores CUN - Datos básicos">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card">
+                    <a href="/proveedores/registro?return=1" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>Anterior
+                    </a>
+                    <div class="cun-provider-heading">
+                        <h1>Registro de proveedores CUN</h1>
+                        <p>Completa los datos básicos. La solicitud todavía no se guarda en Odoo.</p>
+                    </div>
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-complete">Validación</span>
+                        <span class="cun-provider-step is-active">Datos básicos</span>
+                        <span class="cun-provider-step">Categorías</span>
+                        <span class="cun-provider-step">Información tributaria</span>
+                        <span class="cun-provider-step">Información bancaria</span>
+                        <span class="cun-provider-step">Documentos</span>
+                        <span class="cun-provider-step">Finalización del registro</span>
+                    </div>
+
+                    <div t-if="status == 'error'" class="cun-provider-alert error">
+                        <strong>Revisa la información.</strong><span t-out="message"/>
+                    </div>
+
+                    <div t-if="duplicate_email" class="cun-provider-modal-backdrop" data-cun-modal="duplicate-email">
+                        <div class="cun-provider-modal-card">
+                            <div class="cun-provider-modal-warning-icon">
+                                <i class="fa fa-exclamation"/>
+                            </div>
+                            <h2>Advertencia</h2>
+                            <p t-out="message"/>
+                            <a t-if="duplicate_email_approved" href="/web/login?redirect=/my" class="cun-provider-primary-button">Ingresar al Portal</a>
+                            <button t-else="" type="button" class="cun-provider-danger-button" data-cun-modal-close="1">Cerrar</button>
+                        </div>
+                    </div>
+
+                    <form action="/proveedores/registro/datos-basicos" method="post" data-cun-required-step-form="1" data-cun-basic-step="1">
+                        <div class="cun-provider-validation-summary" data-cun-validation-summary="1" role="alert" aria-live="assertive" hidden="hidden" tabindex="-1"/>
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="cun-provider-section-title">Datos básicos</div>
+                        <div class="cun-provider-form-grid">
+                            <div class="cun-provider-field span-2">
+                                <div class="cun-provider-label-row"><label>Nombre / razón social * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Nombre / razón social" aria-describedby="cun-help-nombre---razon-social">?<span id="cun-help-nombre---razon-social" class="cun-help-tooltip-box" role="tooltip">2 a 160 caracteres. Letras (incluidas tildes), números, espacios y signos comerciales: punto, coma, &amp;, apóstrofo, paréntesis, /, #, °, + y guion.</span></span></label><small id="cun-provider-name-count" class="cun-provider-char-counter" data-cun-count-for="provider_name" aria-live="polite">0 / 160 caracteres</small></div>
+                                <input name="provider_name" type="text" required="required" t-att-value="provider_name" minlength="2" data-cun-max-chars="160" data-cun-validate-field="1" aria-describedby="cun-provider-name-count"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="provider_name" role="alert" t-out="field_errors.get('provider_name', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Tipo de identificación</label>
+                                <input type="text" readonly="readonly" t-att-value="'NIT' if registration.get('document_code') == 'rut' else 'Cédula de ciudadanía'"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Número de identificación</label>
+                                <input type="text" readonly="readonly" t-att-value="registration.get('vat')"/>
+                            </div>
+                            <div class="cun-provider-field span-2">
+                                <label>Sector económico * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Sector económico" aria-describedby="cun-help-sector-economico">?<span id="cun-help-sector-economico" class="cun-help-tooltip-box" role="tooltip">Obligatorio: selecciona un sector económico del catálogo.</span></span></label>
+                                <select name="economic_sector_id" required="required" data-cun-economic-sector-select="1">
+                                    <option value="">Seleccione un sector</option>
+                                    <t t-foreach="sectors" t-as="sector">
+                                        <option t-att-value="sector.id"
+                                                t-att-selected="'selected' if selected_sector_id == sector.id else None"
+                                                t-att-title="sector.activities_sector or ''"
+                                                t-att-data-activities="sector.activities_sector or ''">
+                                            <t t-out="sector.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                                <small class="cun-provider-field-error" data-cun-error-for="economic_sector_id" role="alert" t-out="field_errors.get('economic_sector_id', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <div class="cun-provider-label-row"><label>Correo corporativo * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Correo corporativo" aria-describedby="cun-help-correo-corporativo">?<span id="cun-help-correo-corporativo" class="cun-help-tooltip-box" role="tooltip">Máximo 254 caracteres. Usuario: letras, números, punto, _, %, + y guion. Dominio: letras, números, guion y puntos. Ej.: compras@empresa.com.</span></span></label><small id="cun-provider-email-count" class="cun-provider-char-counter" data-cun-count-for="email" aria-live="polite">0 / 254 caracteres</small></div>
+                                <input name="email" type="email" required="required" t-att-value="email" t-att-readonly="'readonly' if from_adjudication else None" data-cun-max-chars="254" data-cun-validate-field="1" aria-describedby="cun-provider-email-count"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="email" role="alert" t-out="field_errors.get('email', '')"/>
+                            <small t-if="from_adjudication" class="text-muted mt-1 d-block">
+        Correo utilizado en la cotización. Se conserva para vincular la
+        adjudicación con este registro.
+    </small></div>
+                            <div class="cun-provider-field">
+                                <div class="cun-provider-label-row"><label>Teléfono * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Teléfono" aria-describedby="cun-help-telefono">?<span id="cun-help-telefono" class="cun-help-tooltip-box" role="tooltip">7 a 15 dígitos; permite + inicial, espacios, paréntesis y guiones. Máximo 20 caracteres en total.</span></span></label><small id="cun-provider-phone-count" class="cun-provider-char-counter" data-cun-count-for="phone" aria-live="polite">0 / 20 caracteres</small></div>
+                                <input name="phone" type="text" required="required" t-att-value="phone" data-cun-max-chars="20" data-cun-validate-field="1" inputmode="tel" aria-describedby="cun-provider-phone-count"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="phone" role="alert" t-out="field_errors.get('phone', '')"/>
+                            </div>
+                            <div class="cun-provider-field span-2">
+                                <div class="cun-provider-label-row"><label>Dirección * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Dirección" aria-describedby="cun-help-direccion">?<span id="cun-help-direccion" class="cun-help-tooltip-box" role="tooltip">8 a 160 caracteres. Letras, números y símbolos de nomenclatura (#, -, /, coma, punto, paréntesis). Se admiten vías, veredas y fincas.</span></span></label><small id="cun-provider-street-count" class="cun-provider-char-counter" data-cun-count-for="street" aria-live="polite">0 / 160 caracteres</small></div>
+                                <input name="street" type="text" required="required" t-att-value="street" minlength="8" data-cun-max-chars="160" data-cun-validate-field="1" placeholder="Ej.: Calle 80 # 102-15 o Vereda El Carmen" autocomplete="street-address" aria-describedby="cun-provider-street-count"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="street" role="alert" t-out="field_errors.get('street', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <div class="cun-provider-label-row"><label>Complemento de dirección <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Complemento de dirección" aria-describedby="cun-help-complemento-de-direccion">?<span id="cun-help-complemento-de-direccion" class="cun-help-tooltip-box" role="tooltip">Opcional: 3 a 100 caracteres si lo diligencias. Letras, números y signos de dirección. Ej.: Torre 2, Apto 301.</span></span></label><small id="cun-provider-street2-count" class="cun-provider-char-counter" data-cun-count-for="street2" aria-live="polite">0 / 100 caracteres</small></div>
+                                <input name="street2" type="text" t-att-value="street2" minlength="3" data-cun-max-chars="100" data-cun-validate-field="1" placeholder="Ej.: Torre 2, Apto 301 o Finca El Roble" aria-describedby="cun-provider-street2-count"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="street2" role="alert" t-out="field_errors.get('street2', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <div class="cun-provider-label-row"><label>Código postal <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Código postal" aria-describedby="cun-help-codigo-postal">?<span id="cun-help-codigo-postal" class="cun-help-tooltip-box" role="tooltip">Opcional: solo números, entre 3 y 10 dígitos; en Colombia normalmente son 6.</span></span></label><small id="cun-provider-zip-count" class="cun-provider-char-counter" data-cun-count-for="zip" aria-live="polite">0 / 10 caracteres</small></div>
+                                <input name="zip" type="text" t-att-value="zip_code" data-cun-max-chars="10" data-cun-validate-field="1" inputmode="numeric" pattern="[0-9]*" aria-describedby="cun-provider-zip-count"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="zip" role="alert" t-out="field_errors.get('zip', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Departamento * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Departamento" aria-describedby="cun-help-departamento">?<span id="cun-help-departamento" class="cun-help-tooltip-box" role="tooltip">Obligatorio: selecciona un departamento de Colombia.</span></span></label>
+                                <select name="state_id" required="required" data-cun-state-select="1">
+                                    <option value="">Seleccione un departamento</option>
+                                    <t t-foreach="states" t-as="state">
+                                        <option t-att-value="state.id" t-att-selected="'selected' if selected_state_id == state.id else None">
+                                            <t t-out="state.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                                <small class="cun-provider-field-error" data-cun-error-for="state_id" role="alert" t-out="field_errors.get('state_id', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Ciudad * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Ciudad" aria-describedby="cun-help-ciudad">?<span id="cun-help-ciudad" class="cun-help-tooltip-box" role="tooltip">Obligatorio: selecciona una ciudad del departamento seleccionado.</span></span></label>
+                                <select name="city_id" required="required" data-cun-city-select="1">
+                                    <option value="">Seleccione una ciudad</option>
+                                    <t t-foreach="cities" t-as="city">
+                                        <option t-att-value="city.id" t-att-data-state-id="city.state_id.id" t-att-selected="'selected' if selected_city_id == city.id else None">
+                                            <t t-out="city.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                                <small class="cun-provider-field-error" data-cun-error-for="city_id" role="alert" t-out="field_errors.get('city_id', '')"/>
+                            </div>
+                        </div>
+                        <div class="cun-provider-navigation">
+                            <a href="/proveedores/registro?return=1" class="cun-provider-secondary-button">Anterior</a>
+                            <button type="submit" class="cun-provider-primary-button" data-cun-step-next="1" disabled="disabled">Siguiente: Categorías</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         STEP 3 — CATEGORIES
+         ============================================================ -->
+    <template id="provider_registration_categories" name="Registro de proveedores CUN - Categorías">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card">
+                    <a href="/proveedores/registro/datos-basicos" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>Anterior
+                    </a>
+                    <div class="cun-provider-heading">
+                        <h1>Categorías del proveedor</h1>
+                        <p>Selecciona una o varias subcategorías relacionadas con tus productos o servicios.</p>
+                    </div>
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-complete">Validación</span>
+                        <span class="cun-provider-step is-complete">Datos básicos</span>
+                        <span class="cun-provider-step is-active">Categorías</span>
+                        <span class="cun-provider-step">Información tributaria</span>
+                        <span class="cun-provider-step">Información bancaria</span>
+                        <span class="cun-provider-step">Documentos</span>
+                        <span class="cun-provider-step">Finalización del registro</span>
+                    </div>
+                    <div t-if="status == 'error'" class="cun-provider-alert error">
+                        <strong>Revisa la selección.</strong><span t-out="message"/>
+                    </div>
+                    <form action="/proveedores/registro/categorias" method="post" data-cun-required-step-form="1" data-cun-required-checkbox-name="category_ids">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="cun-provider-category-groups">
+                            <t t-foreach="category_parents" t-as="parent">
+                                <div class="cun-provider-category-group">
+                                    <h3><t t-out="parent.name"/></h3>
+                                    <div class="cun-provider-checkbox-grid">
+                                        <t t-foreach="parent.child_ids.filtered(lambda c: c.cun_is_provider_category)" t-as="child">
+                                            <label class="cun-provider-checkbox-card">
+                                                <input type="checkbox" name="category_ids" t-att-value="child.id" t-att-checked="'checked' if child.id in selected_category_ids else None"/>
+                                                <span><t t-out="child.name"/></span>
+                                            </label>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="cun-provider-navigation">
+                            <a href="/proveedores/registro/datos-basicos" class="cun-provider-secondary-button">Anterior</a>
+                            <button type="submit" class="cun-provider-primary-button" data-cun-step-next="1" disabled="disabled">Siguiente: Información tributaria</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         STEP 4 — TAX
+         ============================================================ -->
+    <template id="provider_registration_tax" name="Registro de proveedores CUN - Información tributaria">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card">
+                    <a href="/proveedores/registro/categorias" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>Anterior
+                    </a>
+                    <div class="cun-provider-heading">
+                        <h1>Información tributaria</h1>
+                        <p>Registra la información tributaria del proveedor.</p>
+                    </div>
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-complete">Validación</span>
+                        <span class="cun-provider-step is-complete">Datos básicos</span>
+                        <span class="cun-provider-step is-complete">Categorías</span>
+                        <span class="cun-provider-step is-active">Información tributaria</span>
+                        <span class="cun-provider-step">Información bancaria</span>
+                        <span class="cun-provider-step">Documentos</span>
+                        <span class="cun-provider-step">Finalización del registro</span>
+                    </div>
+                    <div t-if="status == 'error'" class="cun-provider-alert error">
+                        <strong>Revisa la información.</strong><span t-out="message"/>
+                    </div>
+                    <form action="/proveedores/registro/informacion-tributaria" method="post" data-cun-required-step-form="1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="cun-provider-form-grid">
+                            <div class="cun-provider-field">
+                                <label>Gran contribuyente *</label>
+                                <select name="major_contributor" required="required">
+                                    <option value="">Seleccione...</option>
+                                    <option value="no" t-att-selected="'selected' if major_contributor == 'no' else None">No</option>
+                                    <option value="yes" t-att-selected="'selected' if major_contributor == 'yes' else None">Sí</option>
+                                </select>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Autorretenedor *</label>
+                                <select name="self_retainer" required="required">
+                                    <option value="">Seleccione...</option>
+                                    <option value="no" t-att-selected="'selected' if self_retainer == 'no' else None">No</option>
+                                    <option value="yes" t-att-selected="'selected' if self_retainer == 'yes' else None">Sí</option>
+                                </select>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Tipo de empresa *</label>
+                                <select name="tax_company_type" required="required">
+                                    <option value="">Seleccione...</option>
+                                    <option value="Común" t-att-selected="'selected' if tax_company_type == 'Común' else None">Común</option>
+                                    <option value="Régimen de tributación simple" t-att-selected="'selected' if tax_company_type == 'Régimen de tributación simple' else None">Régimen de tributación simple</option>
+                                    <option value="Sin ánimo de lucro" t-att-selected="'selected' if tax_company_type == 'Sin ánimo de lucro' else None">Sin ánimo de lucro</option>
+                                </select>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Régimen de IVA *</label>
+                                <select name="vat_regime" required="required">
+                                    <option value="">Seleccione...</option>
+                                    <option value="Común" t-att-selected="'selected' if vat_regime == 'Común' else None">Común</option>
+                                    <option value="Simplificado" t-att-selected="'selected' if vat_regime == 'Simplificado' else None">Simplificado</option>
+                                    <option value="Ninguno" t-att-selected="'selected' if vat_regime == 'Ninguno' else None">Ninguno</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="cun-provider-navigation">
+                            <a href="/proveedores/registro/categorias" class="cun-provider-secondary-button">Anterior</a>
+                            <button type="submit" class="cun-provider-primary-button" data-cun-step-next="1" disabled="disabled">Siguiente: Información bancaria</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         STEP 5 — BANK
+         ============================================================ -->
+    <template id="provider_registration_bank" name="Registro de proveedores CUN - Información bancaria">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card">
+                    <a href="/proveedores/registro/informacion-tributaria" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>Anterior
+                    </a>
+                    <div class="cun-provider-heading">
+                        <h1>Información bancaria</h1>
+                        <p>Registra la cuenta bancaria principal del proveedor.</p>
+                    </div>
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-complete">Validación</span>
+                        <span class="cun-provider-step is-complete">Datos básicos</span>
+                        <span class="cun-provider-step is-complete">Categorías</span>
+                        <span class="cun-provider-step is-complete">Información tributaria</span>
+                        <span class="cun-provider-step is-active">Información bancaria</span>
+                        <span class="cun-provider-step">Documentos</span>
+                        <span class="cun-provider-step">Finalización del registro</span>
+                    </div>
+                    <div t-if="status == 'error'" class="cun-provider-alert error">
+                        <strong>Revisa la información.</strong><span t-out="message"/>
+                    </div>
+                    <form action="/proveedores/registro/informacion-bancaria" method="post" data-cun-required-step-form="1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="cun-provider-form-grid">
+                            <div class="cun-provider-field span-2">
+                                <label>Entidad bancaria *</label>
+                                <select name="bank_id" required="required">
+                                    <option value="">Seleccione un banco</option>
+                                    <t t-foreach="banks" t-as="bank">
+                                        <option t-att-value="bank.id" t-att-selected="'selected' if selected_bank_id == bank.id else None">
+                                            <t t-out="bank.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="cun-provider-field">
+                                <div class="cun-provider-label-row"><label>Número de cuenta * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Número de cuenta" aria-describedby="cun-help-numero-de-cuenta">?<span id="cun-help-numero-de-cuenta" class="cun-help-tooltip-box" role="tooltip">Solo dígitos, entre 4 y 30. Conserva los ceros a la izquierda.</span></span></label><small class="cun-provider-char-counter" data-cun-count-for="bank_account_number" aria-live="polite">0 / 30 caracteres</small></div>
+                                <input name="bank_account_number" type="text" required="required" t-att-value="bank_account_number" data-cun-max-chars="30" data-cun-validate-field="1" inputmode="numeric" pattern="[0-9]*"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="bank_account_number" role="alert" t-out="field_errors.get('bank_account_number', '')"/>
+                            </div>
+                            <div class="cun-provider-field">
+                                <label>Tipo de cuenta *</label>
+                                <select name="bank_account_type" required="required">
+                                    <option value="">Seleccione</option>
+                                    <option value="Ahorros" t-att-selected="'selected' if bank_account_type == 'Ahorros' else None">Ahorros</option>
+                                    <option value="Corriente" t-att-selected="'selected' if bank_account_type == 'Corriente' else None">Corriente</option>
+                                </select>
+                            </div>
+                            <div class="cun-provider-field span-2">
+                                <div class="cun-provider-label-row"><label>Nombre de la cuenta * <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Nombre de la cuenta" aria-describedby="cun-help-nombre-de-la-cuenta">?<span id="cun-help-nombre-de-la-cuenta" class="cun-help-tooltip-box" role="tooltip">Máximo 160 caracteres. Nombre del titular según la certificación: letras, números y signos comerciales habituales.</span></span></label><small class="cun-provider-char-counter" data-cun-count-for="bank_account_name" aria-live="polite">0 / 160 caracteres</small></div>
+                                <input name="bank_account_name" type="text" required="required" t-att-value="bank_account_name" data-cun-max-chars="160" data-cun-validate-field="1"/>
+                                <small class="cun-provider-field-error" data-cun-error-for="bank_account_name" role="alert" t-out="field_errors.get('bank_account_name', '')"/>
+                            </div>
+                        </div>
+                        <div class="cun-provider-navigation">
+                            <a href="/proveedores/registro/informacion-tributaria" class="cun-provider-secondary-button">Anterior</a>
+                            <button type="submit" class="cun-provider-primary-button" data-cun-step-next="1" disabled="disabled">Siguiente: Documentos</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         STEP 6 — DOCUMENTS / FINAL SUBMIT
+         ============================================================ -->
+    <template id="provider_registration_documents" name="Registro de proveedores CUN - Documentos">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card cun-provider-registration-card-wide">
+                    <a href="/proveedores/registro/informacion-bancaria" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>
+                        Anterior
+                    </a>
+
+                    <div class="cun-provider-heading cun-provider-heading-compact">
+                        <h1>Documentos</h1>
+                        <p>Carga y revisa los documentos requeridos antes de finalizar el registro.</p>
+                    </div>
+
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-complete">Validación</span>
+                        <span class="cun-provider-step is-complete">Datos básicos</span>
+                        <span class="cun-provider-step is-complete">Categorías</span>
+                        <span class="cun-provider-step is-complete">Información tributaria</span>
+                        <span class="cun-provider-step is-complete">Información bancaria</span>
+                        <span class="cun-provider-step is-active">Documentos</span>
+                        <span class="cun-provider-step">Finalización del registro</span>
+                    </div>
+
+                    <div class="cun-provider-alert info cun-provider-alert-soft">
+                        <i class="fa fa-info-circle me-2"/>
+                        <div>
+                            <strong>Importante:</strong>
+                            No basta con cargar cualquier PDF. Las <strong>reglas documentales CUN</strong> revisan la legibilidad, tipo de documento y coincidencia de identificadores, nombres y datos bancarios. Los archivos observados requieren corrección o revisión del equipo CUN. Esta comprobación <strong>no garantiza la autenticidad</strong> de DIAN, Registraduría o entidad bancaria.
+                        </div>
+                    </div>
+
+                    <div t-if="status == 'error'" class="cun-provider-alert error">
+                        <strong>No fue posible completar la acción.</strong>
+                        <span t-out="message"/>
+                    </div>
+
+                    <div t-if="status == 'success'" class="cun-provider-alert success">
+                        <strong>Documento actualizado.</strong>
+                        <span t-out="message"/>
+                    </div>
+
+                    <div t-if="status == 'warning'" class="cun-provider-alert warning">
+                        <strong>Documento observado.</strong>
+                        <span t-out="message"/>
+                    </div>
+
+                    <div class="cun-provider-document-list">
+
+                        <!-- RUT -->
+                        <div class="cun-provider-document-row">
+                            <div class="cun-provider-document-copy">
+                                <h3>RUT / documento tributario</h3>
+                                <p>RUT DIAN o documento tributario oficial equivalente. El RUT colombiano tiene vigencia indefinida.</p>
+
+                                <t t-if="documents.get('rut')">
+                                    <div class="cun-provider-document-file-name">
+                                        <i class="fa fa-check-circle"/>
+                                        <span t-out="documents['rut'].get('filename')"/>
+                                        <span t-if="documents['rut'].get('content_validation_state') == 'valid' " class="cun-provider-pdf-valid"><i class="fa fa-check-circle me-1"/>Validación documental CUN</span>
+                                        <span t-elif="documents['rut'].get('content_validation_state') == 'observed'" class="cun-provider-doc-observed"><i class="fa fa-exclamation-triangle me-1"/>Observado</span>
+                                    </div>
+                                    <small t-if="documents['rut'].get('validation_summary')" class="cun-provider-doc-validation-summary" t-out="documents['rut'].get('validation_summary')"/>
+                                </t>
+                            </div>
+
+                            <div class="cun-provider-document-row-actions">
+                                <t t-if="documents.get('rut')">
+                                    <a href="/proveedores/registro/documentos/ver/rut" target="_blank" class="cun-provider-square-action view" title="Visualizar RUT">
+                                        <i class="fa fa-eye"/>
+                                    </a>
+
+                                    <form action="/proveedores/registro/documentos" method="post" class="d-inline">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="action" value="delete_rut"/>
+                                        <button type="submit" class="cun-provider-square-action delete" title="Eliminar RUT">
+                                            <i class="fa fa-times"/>
+                                        </button>
+                                    </form>
+                                </t>
+
+                                <form action="/proveedores/registro/documentos" method="post" enctype="multipart/form-data" class="cun-provider-instant-upload-form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="action" value="upload_rut"/>
+                                    <input id="cun_rut_file" class="cun-provider-hidden-file" name="rut_file" type="file" accept="application/pdf,.pdf" required="required" data-cun-auto-upload="1"/>
+                                    <label for="cun_rut_file" class="cun-provider-square-action upload" title="Cargar o reemplazar RUT">
+                                        <i class="fa fa-upload"/>
+                                    </label>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- IDENTIDAD -->
+                        <div class="cun-provider-document-row">
+                            <div class="cun-provider-document-copy">
+                                <h3>Documento de identidad</h3>
+                                <p>Fotocopia del documento de identidad</p>
+
+                                <t t-if="documents.get('identity')">
+                                    <div class="cun-provider-document-file-name">
+                                        <i class="fa fa-check-circle"/>
+                                        <span t-out="documents['identity'].get('filename')"/>
+                                        <span t-if="documents['identity'].get('content_validation_state') == 'valid' " class="cun-provider-pdf-valid"><i class="fa fa-check-circle me-1"/>Validación documental CUN</span>
+                                        <span t-elif="documents['identity'].get('content_validation_state') == 'observed'" class="cun-provider-doc-observed"><i class="fa fa-exclamation-triangle me-1"/>Observado</span>
+                                    </div>
+                                    <small t-if="documents['identity'].get('validation_summary')" class="cun-provider-doc-validation-summary" t-out="documents['identity'].get('validation_summary')"/>
+                                </t>
+                            </div>
+
+                            <div class="cun-provider-document-row-actions">
+                                <t t-if="documents.get('identity')">
+                                    <a href="/proveedores/registro/documentos/ver/identity" target="_blank" class="cun-provider-square-action view" title="Visualizar documento">
+                                        <i class="fa fa-eye"/>
+                                    </a>
+
+                                    <form action="/proveedores/registro/documentos" method="post" class="d-inline">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="action" value="delete_identity"/>
+                                        <button type="submit" class="cun-provider-square-action delete" title="Eliminar documento">
+                                            <i class="fa fa-times"/>
+                                        </button>
+                                    </form>
+                                </t>
+
+                                <form action="/proveedores/registro/documentos" method="post" enctype="multipart/form-data" class="cun-provider-instant-upload-form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="action" value="upload_identity"/>
+                                    <input id="cun_identity_file" class="cun-provider-hidden-file" name="identity_file" type="file" accept="application/pdf,.pdf" required="required" data-cun-auto-upload="1"/>
+                                    <label for="cun_identity_file" class="cun-provider-square-action upload" title="Cargar o reemplazar documento">
+                                        <i class="fa fa-upload"/>
+                                    </label>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- REFERENCIA -->
+                        <div class="cun-provider-document-row cun-provider-document-row-bank">
+                            <div class="cun-provider-document-copy">
+                                <h3>Referencia bancaria</h3>
+                                <p>No mayor de 30 días</p>
+
+                                <div class="cun-provider-bank-date-wrap">
+                                    <label for="cun_bank_reference_date">Fecha de expedición del documento *</label>
+                                    <input id="cun_bank_reference_date" name="bank_reference_date_display" type="date" t-att-value="bank_reference_date" data-cun-bank-date="1"/>
+                                    <small>Ingresa la fecha con la que fue expedido el documento.</small>
+                                </div>
+
+                                <t t-if="documents.get('bank_reference')">
+                                    <div class="cun-provider-document-file-name">
+                                        <i class="fa fa-check-circle"/>
+                                        <span t-out="documents['bank_reference'].get('filename')"/>
+                                        <span t-if="documents['bank_reference'].get('content_validation_state') == 'valid' " class="cun-provider-pdf-valid"><i class="fa fa-check-circle me-1"/>Validación documental CUN</span>
+                                        <span t-elif="documents['bank_reference'].get('content_validation_state') == 'observed'" class="cun-provider-doc-observed"><i class="fa fa-exclamation-triangle me-1"/>Observado</span>
+                                    </div>
+                                    <small t-if="documents['bank_reference'].get('validation_summary')" class="cun-provider-doc-validation-summary" t-out="documents['bank_reference'].get('validation_summary')"/>
+                                </t>
+                            </div>
+
+                            <div class="cun-provider-document-row-actions">
+                                <t t-if="documents.get('bank_reference')">
+                                    <a href="/proveedores/registro/documentos/ver/bank_reference" target="_blank" class="cun-provider-square-action view" title="Visualizar referencia">
+                                        <i class="fa fa-eye"/>
+                                    </a>
+
+                                    <form action="/proveedores/registro/documentos" method="post" class="d-inline">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="action" value="delete_bank_reference"/>
+                                        <button type="submit" class="cun-provider-square-action delete" title="Eliminar referencia">
+                                            <i class="fa fa-times"/>
+                                        </button>
+                                    </form>
+                                </t>
+
+                                <form action="/proveedores/registro/documentos" method="post" enctype="multipart/form-data" class="cun-provider-instant-upload-form" data-cun-bank-upload-form="1">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="action" value="upload_bank_reference"/>
+                                    <input type="hidden" name="bank_reference_date" t-att-value="bank_reference_date" data-cun-bank-date-hidden="1"/>
+                                    <input id="cun_bank_reference_file" class="cun-provider-hidden-file" name="bank_reference_file" type="file" accept="application/pdf,.pdf" required="required" data-cun-auto-upload="1" data-cun-bank-file="1"/>
+                                    <label for="cun_bank_reference_file" class="cun-provider-square-action upload" title="Cargar o reemplazar referencia">
+                                        <i class="fa fa-upload"/>
+                                    </label>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="cun-provider-navigation cun-provider-navigation-documents">
+                        <a href="/proveedores/registro/informacion-bancaria" class="cun-provider-secondary-button">
+                            Anterior
+                        </a>
+
+                        <form action="/proveedores/registro/documentos" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="continue"/>
+                            <button type="submit" class="cun-provider-primary-button" t-att-disabled="'disabled' if not documents_ready else None">
+                                Siguiente: Finalización
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         STEP 7 — FINALIZATION
+         ============================================================ -->
+    <template id="provider_registration_finalization" name="Registro de proveedores CUN - Finalización">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <main class="cun-provider-registration-page">
+                <section class="cun-provider-registration-card">
+                    <a href="/proveedores/registro/documentos" class="cun-provider-back">
+                        <i class="fa fa-chevron-left me-2"/>Anterior
+                    </a>
+                    <div class="cun-provider-heading">
+                        <h1>Finalización del registro</h1>
+                        <p>Revisa las condiciones y confirma el envío de la solicitud.</p>
+                    </div>
+                    <div class="cun-provider-stepper">
+                        <span class="cun-provider-step is-complete">Validación</span>
+                        <span class="cun-provider-step is-complete">Datos básicos</span>
+                        <span class="cun-provider-step is-complete">Categorías</span>
+                        <span class="cun-provider-step is-complete">Información tributaria</span>
+                        <span class="cun-provider-step is-complete">Información bancaria</span>
+                        <span class="cun-provider-step is-complete">Documentos</span>
+                        <span class="cun-provider-step is-active">Finalización del registro</span>
+                    </div>
+
+                    <div t-if="status == 'error'" class="cun-provider-alert error">
+                        <strong>No fue posible enviar la solicitud.</strong><span t-out="message"/>
+                    </div>
+
+                    <div class="cun-provider-registration-summary">
+                        <span>Razón social que se enviará</span>
+                        <strong t-out="registration.get('provider_name') or '—'"/>
+                    </div>
+
+                    <div class="cun-provider-authorization-box">
+                        <h3>Autorización para verificación de información</h3>
+                        <p>Al enviar este formulario declara que:</p>
+                        <ul>
+                            <li>Los recursos que poseo provienen de fuentes lícitas.</li>
+                            <li>Mis recursos no provienen de actividades ilícitas.</li>
+                            <li>Autorizo a la CUN para verificar la información suministrada.</li>
+                            <li>No tengo vínculos familiares con funcionarios de la institución.</li>
+                            <li>La empresa no está en la lista internacional de sancionados.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cun-provider-validation-process">
+                        <i class="fa fa-clock-o"/>
+                        <div>
+                            <strong>Proceso de validación</strong>
+                            <span>Su solicitud será revisada en las próximas 24-48 horas hábiles, de lunes a viernes. Recibirá la respuesta en el correo registrado.</span>
+                        </div>
+                    </div>
+
+                    <div class="cun-provider-registration-status">
+                        <h3>Estado del registro:</h3>
+                        <ul>
+                            <li class="complete"><i class="fa fa-check"/>Información básica completada</li>
+                            <li class="complete"><i class="fa fa-check"/>Selección de categorías completada</li>
+                            <li class="complete"><i class="fa fa-check"/>Información tributaria completada</li>
+                            <li class="complete"><i class="fa fa-check"/>Información bancaria completada</li>
+                            <li class="pending"><i class="fa fa-check"/>Documentos validados automáticamente; revisión final CUN pendiente</li>
+                            <li class="waiting"><i class="fa fa-clock-o"/>Aprobación final pendiente</li>
+                        </ul>
+                    </div>
+
+                    <form action="/proveedores/registro/finalizacion" method="post" class="cun-provider-finalization-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label class="cun-provider-terms-row">
+                            <input type="checkbox" name="accept_terms" value="1" data-cun-final-terms="1" t-att-checked="'checked' if accept_terms else None"/>
+                            <span>
+                                Acepto la
+                                <a t-att-href="policy_url" target="_blank" rel="noopener noreferrer">política de privacidad y manejo de datos</a>,
+                                y confirmo que toda la información suministrada es veraz.
+                            </span>
+                        </label>
+                        <button type="submit" class="cun-provider-submit-button" data-cun-final-submit="1" disabled="disabled">
+                            <i class="fa fa-paper-plane me-2"/>Enviar solicitud de registro
+                        </button>
+                    </form>
+
+                    <div class="cun-provider-navigation finalization-back">
+                        <a href="/proveedores/registro/documentos" class="cun-provider-secondary-button">Anterior</a>
+                    </div>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         SUCCESS
+         ============================================================ -->
+    <template id="provider_registration_success" name="Registro de proveedores CUN - Enviado">
+        <t t-call="web.frontend_layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <main class="cun-provider-registration-page cun-provider-confirmation-page">
+                <div class="cun-provider-confirmation-overlay">
+                    <div class="cun-provider-confirmation-card">
+                        <div class="cun-provider-info-icon">i</div>
+                        <h1>Proceso en validación</h1>
+                        <p>
+                            La solicitud <strong t-out="application_name"/> de <strong t-out="provider_name"/> fue enviada correctamente
+                            y será revisada durante las próximas 24-48 horas hábiles de lunes a viernes.
+                        </p>
+                        <p>
+                            Si es aprobada, recibirás en el correo registrado un enlace seguro para crear tu contraseña y acceder al Portal de Proveedores CUN.
+                        </p>
+                        <a href="/web/login" class="cun-provider-primary-button">Aceptar</a>
+                    </div>
+                </div>
+            </main>
+        </t>
+    </template>
+
+    <!-- Login entry -->
+    <template id="login_provider_registration_link" inherit_id="web.login" name="CUN - Registro de proveedores desde login">
+        <xpath expr="//div[@id='oe_structure_login_bottom']" position="before">
+            <div class="cun-provider-login-register text-center mt-3">
+                <span>¿Quieres registrarte como proveedor?</span>
+                <a href="/proveedores/registro">Regístrate aquí</a>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

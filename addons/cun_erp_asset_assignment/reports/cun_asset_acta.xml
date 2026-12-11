@@ -1,0 +1,129 @@
+<odoo>
+  <record id="action_report_acta_delivery" model="ir.actions.report">
+    <field name="name">Acta entrega activos CUN</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">cun_erp_asset_assignment.report_acta_delivery_document</field>
+    <field name="report_file">cun_erp_asset_assignment.report_acta_delivery_document</field>
+    <field name="attachment_use" eval="False"/>
+  </record>
+  <record id="action_report_acta_return" model="ir.actions.report">
+    <field name="name">Acta devolución activos CUN</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">cun_erp_asset_assignment.report_acta_return_document</field>
+    <field name="report_file">cun_erp_asset_assignment.report_acta_return_document</field>
+    <field name="attachment_use" eval="False"/>
+  </record>
+  <template id="report_acta_delivery_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2 t-if="o.custody_change_from_id">ACTA CUN DE ENTREGA POR CAMBIO DE CUSTODIA</h2><h2 t-else="">ACTA CUN DE ENTREGA Y RECIBIDO DE ACTIVOS</h2>
+            <p t-if="not (o.delivery_company_signature and o.delivery_employee_signature)" class="text-muted" style="font-size:12px">
+              DOCUMENTO PARA REVISIÓN — pendiente de firmas. No constituye el acta definitiva.
+            </p>
+            <p t-if="o.custody_change_from_id"><strong>Entrega anterior:</strong> <span t-esc="o.custody_change_from_id.return_parent_id.name"/> — <strong>Devolución vinculada:</strong> <span t-esc="o.custody_change_from_id.name"/></p>
+            <p><strong>Referencia:</strong> <span t-esc="o.name"/> — <strong>Fecha:</strong>
+              <span t-esc="o.delivery_employee_signed_at or o.delivery_company_signed_at"/></p>
+            <p><strong>Empresa:</strong> <span t-esc="o.company_id.name"/></p><p t-if="o.return_parent_id"><strong>Entrega original:</strong> <span t-esc="o.return_parent_id.name"/></p>
+            <t t-if="o.assignment_type == 'shared'"><p><strong>Ambiente:</strong> <span t-esc="o.environment_snapshot or o.environment_id.name"/></p><p><strong>Firmante receptor:</strong> <span t-esc="o.representative_snapshot"/></p><p><strong>Ubicación logística:</strong> <span t-esc="o.custody_location_id.complete_name"/></p><p t-if="o.delivery_no_move"><strong>Recepción sin traslado:</strong> <span t-esc="o.delivery_physical_note"/></p></t><p><strong>Receptor / solicitante:</strong> <span t-esc="o.receiver_name"/></p>
+            <p t-if="not o.warehouse_shared"><strong>Área:</strong> <span t-esc="o.department_id.name or 'Sin departamento'"/></p>
+            <t t-if="o.assignment_type == 'individual' and o.environment_id"><p><strong>Ubicación de asignación:</strong> <span t-esc="o.environment_snapshot or o.environment_id.name"/></p><p><strong>Ubicación logística:</strong> <span t-esc="o.custody_location_id.complete_name"/></p><p t-if="o.delivery_no_move"><strong>Recepción sin traslado:</strong> <span t-esc="o.delivery_physical_note"/></p></t><p t-if="o.assignment_type != 'shared' and not o.environment_id"><strong>Sede de entrega:</strong> <span t-esc="o.warehouse_id.name or 'No informada'"/></p><t t-else=""><p><strong>Sede de origen:</strong> <span t-esc="o.warehouse_id.name"/></p><p><strong>Sede de destino:</strong> <span t-esc="o.environment_warehouse_id.name"/></p></t>
+            <table class="table table-sm table-bordered mt-3">
+              <thead><tr><th>Producto</th><th>Cantidad</th><th>Lote / serie</th><th>Código patrimonial</th><th>Observaciones</th></tr></thead>
+              <tbody>
+                <tr t-foreach="o._received_lines()" t-as="l">
+                  <td><span t-esc="l.product_id.display_name"/></td>
+                  <td><span t-esc="l.quantity"/></td>
+                  <td><span t-esc="l.lot_id.name if l.lot_id else 'No aplica'"/></td>
+                  <td><span t-esc="l.patrimonial_code or 'No informado'"/></td>
+                  <td><span t-esc="l.notes or 'Sin observaciones'"/></td>
+                </tr>
+              </tbody>
+            </table>
+            <t t-if="o.receipt_decided and o.line_ids.filtered(lambda l: l.receipt_status != 'accepted')">
+              <h4>Bienes no recibidos — excluidos de la custodia</h4>
+              <p><strong>Motivo:</strong> <span t-esc="o.receipt_reason"/></p>
+              <table class="table table-sm table-bordered"><thead><tr><th>Producto</th><th>Serie</th><th>Cantidad</th><th>Condición</th></tr></thead><tbody>
+                <tr t-foreach="o.line_ids.filtered(lambda l: l.receipt_status != 'accepted')" t-as="l"><td t-esc="l.product_id.display_name"/><td t-esc="l.lot_id.name"/><td t-esc="l.quantity"/><td><t t-if="l.receipt_damaged">Daño</t><t t-else="">No recibido</t></td></tr>
+              </tbody></table>
+              <p t-if="o.receipt_reject_picking_id">Retorno en Inventario: <span t-esc="o.receipt_reject_picking_id.name"/></p>
+            </t>
+            <p>Las partes dejan constancia de la entrega de los bienes relacionados y del compromiso de custodia de acuerdo con las políticas CUN. Los bienes continúan siendo patrimonio institucional.</p>
+            <table class="table table-borderless mt-4" style="width:100%">
+              <tr>
+                <td style="width:50%"><strong>Entrega — Responsable de Almacén CUN</strong></td>
+                <td style="width:50%"><strong>Recibe — <t t-if="o.warehouse_shared">Solicitante</t><t t-else="">Colaborador</t></strong></td>
+              </tr>
+              <tr>
+                <td><img t-if="o.delivery_company_signature" t-att-src="image_data_uri(o.delivery_company_signature)" style="max-width:180px;max-height:95px;"/></td>
+                <td><img t-if="o.delivery_employee_signature" t-att-src="image_data_uri(o.delivery_employee_signature)" style="max-width:180px;max-height:95px;"/></td>
+              </tr>
+              <tr>
+                <td><span t-esc="o.delivery_company_signer_id.name"/><div><span t-esc="o.delivery_company_signed_at"/></div></td>
+                <td><span t-esc="o.receiver_name"/><div><span t-esc="o.delivery_employee_signed_at"/></div>
+                  <div t-if="o.delivery_employee_witness_id" style="font-size:10px">
+                    Firma presencial registrada por: <span t-esc="o.delivery_employee_witness_id.name"/>
+                  </div>
+                  <div t-elif="o.delivery_employee_signed_via_portal" style="font-size:10px">Firma realizada por enlace privado del colaborador.</div>
+                  <div t-elif="o.return_employee_signed_via_portal" style="font-size:10px">Firma realizada por enlace privado del colaborador.</div>
+                  <div t-else="" style="font-size:10px">Firma realizada desde el usuario <t t-if="o.warehouse_shared">del solicitante</t><t t-else="">del colaborador</t>.</div>
+                </td>
+              </tr>
+            </table>
+            <div class="mt-3" style="font-size:10px">Documento generado desde el módulo de custodia CUN. Se conserva con control de acceso en el AWS S3 corporativo.</div>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+  <template id="report_acta_return_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>ACTA CUN DE DEVOLUCIÓN DE ACTIVOS</h2>
+            <p t-if="not (o.return_company_signature and o.return_employee_signature)" class="text-muted" style="font-size:12px">
+              DOCUMENTO PARA REVISIÓN — pendiente de firmas. No constituye el acta definitiva.
+            </p>
+            <p><strong>Referencia:</strong> <span t-esc="(o.return_parent_id or o).name"/></p>
+            <t t-if="o.assignment_type == 'shared'"><p><strong>Ambiente:</strong> <span t-esc="o.environment_snapshot or o.environment_id.name"/></p><p><strong>Firmante receptor:</strong> <span t-esc="o.representative_snapshot"/></p></t><p t-if="o.return_no_move"><strong>Recepción sin traslado:</strong> <span t-esc="o.return_physical_note"/></p><p><strong>Receptor / solicitante:</strong> <span t-esc="o.receiver_name"/></p>
+            <p><strong>Empresa:</strong> <span t-esc="o.company_id.name"/></p><p t-if="o.return_parent_id"><strong>Operación de devolución (trazabilidad):</strong> <span t-esc="o.name"/></p>
+            <t t-if="o.assignment_type == 'individual' and o.environment_id"><p><strong>Ubicación de asignación:</strong> <span t-esc="o.environment_snapshot or o.environment_id.name"/></p><p><strong>Ubicación logística:</strong> <span t-esc="o.custody_location_id.complete_name"/></p></t><p t-if="o.assignment_type == 'shared' or o.environment_id"><strong>Sede de custodia:</strong> <span t-esc="o.environment_warehouse_id.name"/></p><p><strong>Sede de devolución:</strong> <span t-esc="(o.return_warehouse_id or o.warehouse_id).name or 'No informada'"/></p><p><strong>Ubicación de retorno:</strong> <span t-esc="o._return_destination().complete_name"/></p>
+            <p><strong>Motivo:</strong> <span t-esc="dict(o._fields['return_reason'].selection).get(o.return_reason) or 'Sin información histórica'"/></p>
+            <p t-if="not any(o.line_ids.mapped('return_received_condition'))"><strong>Estado declarado:</strong> <span t-esc="dict(o._fields['return_condition'].selection).get(o.return_condition) or 'No informado'"/></p>
+            <p t-if="o.return_notes"><strong>Observaciones:</strong> <span t-esc="o.return_notes"/></p>
+            <table class="table table-sm table-bordered mt-3">
+              <thead><tr><th>Producto</th><th>Cantidad</th><th>Lote / serie</th><th>Código patrimonial</th><th>Estado recibido</th><th>Novedad</th></tr></thead>
+              <tbody>
+                <tr t-foreach="o.line_ids" t-as="l">
+                  <td><span t-esc="l.product_id.display_name"/></td>
+                  <td><span t-esc="l.quantity"/></td>
+                  <td><span t-esc="l.lot_id.name if l.lot_id else 'No aplica'"/></td>
+                  <td><span t-esc="l.patrimonial_code or 'No informado'"/></td>
+                  <td><span t-esc="dict(l._fields['return_received_condition'].selection).get(l.return_received_condition) or dict(o._fields['return_condition'].selection).get(o.return_condition) or 'No informado'"/></td><td><span t-esc="l.return_received_note or 'Sin novedades'"/></td>
+                </tr>
+              </tbody>
+            </table>
+            <p><t t-if="o.warehouse_shared">El solicitante</t><t t-else="">El colaborador</t> devuelve los bienes descritos y el responsable de almacén confirma su recepción física.</p>
+            <table class="table table-borderless mt-4" style="width:100%">
+              <tr><td style="width:50%"><strong>Recibe — Almacén CUN</strong></td>
+                <td style="width:50%"><strong>Entrega — <t t-if="o.warehouse_shared">Solicitante</t><t t-else="">Colaborador</t></strong></td></tr>
+              <tr><td><img t-if="o.return_company_signature" t-att-src="image_data_uri(o.return_company_signature)" style="max-width:180px;max-height:95px;"/></td>
+                <td><img t-if="o.return_employee_signature" t-att-src="image_data_uri(o.return_employee_signature)" style="max-width:180px;max-height:95px;"/></td></tr>
+              <tr><td><span t-esc="o.return_company_signer_id.name"/><div><span t-esc="o.return_company_signed_at"/></div></td>
+                <td><span t-esc="o.receiver_name"/><div><span t-esc="o.return_employee_signed_at"/></div>
+                  <div t-if="o.return_employee_witness_id" style="font-size:10px">
+                    Firma presencial registrada por: <span t-esc="o.return_employee_witness_id.name"/>
+                  </div>
+                  <div t-else="" style="font-size:10px">Firma realizada desde el usuario <t t-if="o.warehouse_shared">del solicitante</t><t t-else="">del colaborador</t>.</div>
+                </td></tr>
+            </table>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

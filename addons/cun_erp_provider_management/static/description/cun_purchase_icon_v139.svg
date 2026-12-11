@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#EEF1F6"/>
+  <rect x="86" y="58" width="340" height="396" rx="40" fill="#FFFFFF"/>
+  <rect x="86" y="58" width="340" height="128" rx="40" fill="#005D52"/>
+  <text x="256" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="62" font-style="italic" font-weight="700" fill="#FFFFFF" text-anchor="middle">CUN</text>
+  <text x="256" y="162" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" fill="#C8F4EE" text-anchor="middle">Compras</text>
+
+  <rect x="132" y="200" width="180" height="196" rx="24" fill="#FFFFFF" stroke="#0C7A63" stroke-width="12"/>
+  <rect x="186" y="182" width="72" height="34" rx="14" fill="#A5CF00"/>
+  <rect x="160" y="244" width="124" height="14" rx="7" fill="#D7DFEA"/>
+  <rect x="160" y="276" width="104" height="14" rx="7" fill="#D7DFEA"/>
+  <rect x="160" y="308" width="88" height="14" rx="7" fill="#D7DFEA"/>
+
+  <path d="M300 248 H350 L362 314 H312 L300 270 H282" fill="none" stroke="#18B1A9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="316" cy="342" r="12" fill="#18B1A9"/>
+  <circle cx="352" cy="342" r="12" fill="#18B1A9"/>
+
+  <rect x="280" y="336" width="106" height="74" rx="18" fill="#A5CF00"/>
+  <path d="M307 374 L328 393 L362 357" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="120" y="408" width="272" height="30" rx="15" fill="#2F66D0"/>
+</svg>

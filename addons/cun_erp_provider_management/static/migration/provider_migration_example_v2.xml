@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cunProviderMigration version="1.1" generatedAt="2026-08-24T13:59:00-05:00">
+  <providers>
+    <provider externalId="PF-000001" status="ACTIVO">
+      <identity>
+        <documentType code="NIT">NIT</documentType>
+        <documentNumber>900123456-8</documentNumber>
+        <personType code="J">Persona jurídica</personType>
+        <legalName>Proveedor Demo Jurídico S.A.S.</legalName>
+      </identity>
+      <contact>
+        <email>proveedor.demo.juridico@example.com</email>
+        <phone>6015550101</phone>
+        <address>
+          <street>Calle 100 # 10-20</street>
+          <street2>Oficina 501</street2>
+          <zip>110111</zip>
+          <country code="CO">Colombia</country>
+          <state code="CO-DC">Bogotá</state>
+          <city>Bogotá D.C.</city>
+        </address>
+      </contact>
+      <economicSector code="S2">Sector secundario</economicSector>
+      <categories>
+        <subcategory externalId="1" categoryCode="TEC">Software y aplicaciones</subcategory>
+        <subcategory externalId="3" categoryCode="TEC">Servicios TI</subcategory>
+      </categories>
+      <tax>
+        <majorContributor>false</majorContributor>
+        <selfRetainer>true</selfRetainer>
+        <companyType>Común</companyType>
+        <vatRegime>Común</vatRegime>
+      </tax>
+      <banking>
+        <bank externalId="2">Davivienda</bank>
+        <accountNumber>78486562326</accountNumber>
+        <accountType>Ahorros</accountType>
+        <accountName>Proveedor Demo Jurídico S.A.S.</accountName>
+      </banking>
+      <portal>
+        <access>true</access>
+        <login>proveedor.demo.juridico@example.com</login>
+      </portal>
+      <documents>
+        <document type="rut">
+          <filename>RUT_PF-000001.pdf</filename>
+          <s3Key>RUT_PF-000001_20260824.PDF</s3Key>
+          <bucket>cun-experience</bucket>
+        </document>
+        <document type="identity">
+          <filename>IDENTIDAD_PF-000001.pdf</filename>
+          <s3Key>IDENTIDAD_PF-000001_20260824.PDF</s3Key>
+          <bucket>cun-experience</bucket>
+        </document>
+        <document type="bank_reference">
+          <filename>REFERENCIA_PF-000001.pdf</filename>
+          <s3Key>REFERENCIA_PF-000001_20260824.PDF</s3Key>
+          <bucket>cun-experience</bucket>
+          <expeditionDate>2026-08-15</expeditionDate>
+        </document>
+      </documents>
+      <source>
+        <system>PORTAL_FINANCIERO</system>
+        <originalStatus>ACTIVO</originalStatus>
+      </source>
+    </provider>
+
+    <provider externalId="PF-000002" status="ACTIVO">
+      <identity>
+        <documentType code="CC">Cédula de ciudadanía</documentType>
+        <documentNumber>1054658891</documentNumber>
+        <personType code="N">Persona natural</personType>
+        <legalName>Proveedor Demo Persona Natural</legalName>
+      </identity>
+      <contact>
+        <email>proveedor.demo.natural@example.com</email>
+        <phone>3207894562</phone>
+        <address>
+          <street>Carrera 7 # 45-10</street>
+          <zip>110231</zip>
+          <country code="CO">Colombia</country>
+          <state code="CO-DC">Bogotá</state>
+          <city>Bogotá D.C.</city>
+        </address>
+      </contact>
+      <economicSector code="S3">Sector terciario</economicSector>
+      <categories>
+        <subcategory externalId="25" categoryCode="SER">Limpieza y mantenimiento</subcategory>
+      </categories>
+      <tax>
+        <majorContributor>false</majorContributor>
+        <selfRetainer>false</selfRetainer>
+        <companyType>Común</companyType>
+        <vatRegime>Simplificado</vatRegime>
+      </tax>
+      <banking>
+        <bank externalId="1">Bancolombia</bank>
+        <accountNumber>102030405060</accountNumber>
+        <accountType>Ahorros</accountType>
+        <accountName>Proveedor Demo Persona Natural</accountName>
+      </banking>
+      <portal>
+        <access>true</access>
+        <login>proveedor.demo.natural@example.com</login>
+      </portal>
+      <documents/>
+      <source>
+        <system>PORTAL_FINANCIERO</system>
+        <originalStatus>ACTIVO</originalStatus>
+      </source>
+    </provider>
+  </providers>
+</cunProviderMigration>

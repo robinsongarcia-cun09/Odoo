@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_cun_provider_change_categories"
+              name="CUN - Cambio de categorías">
+        <t t-call="portal.portal_layout">
+            <div class="cun-provider-profile-page cun-provider-change-single">
+
+
+                <div class="cun-provider-profile-heading">
+                    <div>
+                        <span class="cun-provider-home-kicker">Solicitud de cambio</span>
+                        <h2 class="mb-1">
+                            <t t-out="change_request.name"/> · Categorías
+                        </h2>
+                        <p class="mb-0">Este formulario modifica únicamente las categorías y subcategorías del proveedor.</p>
+                    </div>
+                    <span t-attf-class="cun-provider-change-state state-#{change_request.state}"
+                          t-out="change_request_state_label"/>
+                </div>
+
+                <div t-if="status == 'error'" class="alert alert-danger">
+                    <strong>No fue posible enviar.</strong>
+                    <span t-out="message"/>
+                </div>
+                <div t-if="request.params.get('sent')" class="alert alert-success">
+                    Solicitud enviada correctamente. El equipo CUN fue notificado.
+                </div>
+                <div t-if="request.params.get('saved')" class="alert alert-success">
+                    Borrador guardado.
+                </div>
+                <div t-if="request.params.get('doc_error')" class="alert alert-danger">
+                    <t t-out="request.params.get('doc_error')"/>
+                </div>
+
+
+                <t t-if="change_request.state == 'draft'">
+                    <form t-attf-action="/my/proveedor/cambios/#{change_request.id}"
+                          method="post"
+                          class="cun-provider-change-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <section class="cun-provider-profile-section">
+                            <div class="cun-provider-profile-section-title">
+                                <div>
+                                    <h3>Categorías y subcategorías propuestas</h3>
+                                    <small>Selecciona únicamente las subcategorías que deben quedar vigentes.</small>
+                                </div>
+                            </div>
+                            <div class="cun-provider-category-groups">
+                                <t t-foreach="category_parents" t-as="parent">
+                                    <div class="cun-provider-category-group">
+                                        <h4 t-out="parent.name"/>
+                                        <div class="cun-provider-checkbox-grid">
+                                            <label t-foreach="parent.child_ids.filtered(lambda c: c.cun_is_provider_category)"
+                                                   t-as="child"
+                                                   class="cun-provider-checkbox-card">
+                                                <input type="checkbox"
+                                                       name="category_ids"
+                                                       t-att-value="child.id"
+                                                       t-att-checked="'checked' if child.id in change_request.proposed_category_ids.ids else None"/>
+                                                <span t-out="child.name"/>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </section>
+
+
+                        <div class="cun-provider-change-actions">
+                            <a href="/my/proveedor?tab=changes"
+                               class="btn btn-outline-secondary">
+                                Volver al historial
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="submit"
+                                        name="action"
+                                        value="save"
+                                        class="btn btn-outline-primary">
+                                    Guardar borrador
+                                </button>
+                                <button type="submit"
+                                        name="action"
+                                        value="submit"
+                                        class="btn btn-primary">
+                                    Enviar solicitud
+                                </button>
+                            </div>
+                        </div>
+
+
+                    </form>
+                </t>
+                <t t-else="">
+                    <section class="cun-provider-profile-section">
+                        <h3>Categorías solicitadas</h3>
+                        <div class="cun-provider-category-tags">
+                            <span t-foreach="change_request.proposed_category_ids"
+                                  t-as="category"
+                                  class="cun-provider-category-tag">
+                                <t t-if="category.parent_id"><t t-out="category.parent_id.name"/> / </t>
+                                <t t-out="category.name"/>
+                            </span>
+                        </div>
+                    </section>
+                    <a href="/my/proveedor?tab=changes" class="btn btn-outline-primary">Volver al historial</a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+
+    <template id="portal_cun_provider_change_tax"
+              name="CUN - Cambio tributario">
+        <t t-call="portal.portal_layout">
+            <div class="cun-provider-profile-page cun-provider-change-single">
+
+
+                <div class="cun-provider-profile-heading">
+                    <div>
+                        <span class="cun-provider-home-kicker">Solicitud de cambio</span>
+                        <h2 class="mb-1">
+                            <t t-out="change_request.name"/> · Información tributaria
+                        </h2>
+                        <p class="mb-0">Este formulario modifica únicamente la información tributaria del proveedor.</p>
+                    </div>
+                    <span t-attf-class="cun-provider-change-state state-#{change_request.state}"
+                          t-out="change_request_state_label"/>
+                </div>
+
+                <div t-if="status == 'error'" class="alert alert-danger">
+                    <strong>No fue posible enviar.</strong>
+                    <span t-out="message"/>
+                </div>
+                <div t-if="request.params.get('sent')" class="alert alert-success">
+                    Solicitud enviada correctamente. El equipo CUN fue notificado.
+                </div>
+                <div t-if="request.params.get('saved')" class="alert alert-success">
+                    Borrador guardado.
+                </div>
+                <div t-if="request.params.get('doc_error')" class="alert alert-danger">
+                    <t t-out="request.params.get('doc_error')"/>
+                </div>
+
+
+                <t t-if="change_request.state == 'draft'">
+                    <form t-attf-action="/my/proveedor/cambios/#{change_request.id}"
+                          method="post"
+                          class="cun-provider-change-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <section class="cun-provider-profile-section">
+                            <div class="cun-provider-profile-grid">
+                                <div>
+                                    <span>Gran contribuyente</span>
+                                    <select name="proposed_major_contributor" class="form-select">
+                                        <option value="no" t-att-selected="'selected' if change_request.proposed_major_contributor == 'no' else None">No</option>
+                                        <option value="yes" t-att-selected="'selected' if change_request.proposed_major_contributor == 'yes' else None">Sí</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <span>Autorretenedor</span>
+                                    <select name="proposed_self_retainer" class="form-select">
+                                        <option value="no" t-att-selected="'selected' if change_request.proposed_self_retainer == 'no' else None">No</option>
+                                        <option value="yes" t-att-selected="'selected' if change_request.proposed_self_retainer == 'yes' else None">Sí</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <span>Tipo de empresa</span>
+                                    <select name="proposed_tax_company_type" class="form-select">
+                                        <option value="Común" t-att-selected="'selected' if change_request.proposed_tax_company_type == 'Común' else None">Común</option>
+                                        <option value="Régimen de tributación simple" t-att-selected="'selected' if change_request.proposed_tax_company_type == 'Régimen de tributación simple' else None">Régimen de tributación simple</option>
+                                        <option value="Sin ánimo de lucro" t-att-selected="'selected' if change_request.proposed_tax_company_type == 'Sin ánimo de lucro' else None">Sin ánimo de lucro</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <span>Régimen IVA</span>
+                                    <select name="proposed_vat_regime" class="form-select">
+                                        <option value="Común" t-att-selected="'selected' if change_request.proposed_vat_regime == 'Común' else None">Común</option>
+                                        <option value="Simplificado" t-att-selected="'selected' if change_request.proposed_vat_regime == 'Simplificado' else None">Simplificado</option>
+                                        <option value="Ninguno" t-att-selected="'selected' if change_request.proposed_vat_regime == 'Ninguno' else None">Ninguno</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
+
+
+                        <div class="cun-provider-change-actions">
+                            <a href="/my/proveedor?tab=changes"
+                               class="btn btn-outline-secondary">
+                                Volver al historial
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="submit"
+                                        name="action"
+                                        value="save"
+                                        class="btn btn-outline-primary">
+                                    Guardar borrador
+                                </button>
+                                <button type="submit"
+                                        name="action"
+                                        value="submit"
+                                        class="btn btn-primary">
+                                    Enviar solicitud
+                                </button>
+                            </div>
+                        </div>
+
+
+                    </form>
+                </t>
+                <t t-else="">
+                    <section class="cun-provider-profile-section">
+                        <h3>Información tributaria solicitada</h3>
+                        <div class="cun-provider-profile-grid">
+                            <div><span>Gran contribuyente</span><strong t-out="change_request.proposed_major_contributor or '—'"/></div>
+                            <div><span>Autorretenedor</span><strong t-out="change_request.proposed_self_retainer or '—'"/></div>
+                            <div><span>Tipo de empresa</span><strong t-out="change_request.proposed_tax_company_type or '—'"/></div>
+                            <div><span>Régimen IVA</span><strong t-out="change_request.proposed_vat_regime or '—'"/></div>
+                        </div>
+                    </section>
+                    <a href="/my/proveedor?tab=changes" class="btn btn-outline-primary">Volver al historial</a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+
+    <template id="portal_cun_provider_change_bank"
+              name="CUN - Cambio bancario">
+        <t t-call="portal.portal_layout">
+            <div class="cun-provider-profile-page cun-provider-change-single">
+
+
+                <div class="cun-provider-profile-heading">
+                    <div>
+                        <span class="cun-provider-home-kicker">Solicitud de cambio</span>
+                        <h2 class="mb-1">
+                            <t t-out="change_request.name"/> · Información bancaria
+                        </h2>
+                        <p class="mb-0">Este formulario modifica únicamente la información bancaria del proveedor.</p>
+                    </div>
+                    <span t-attf-class="cun-provider-change-state state-#{change_request.state}"
+                          t-out="change_request_state_label"/>
+                </div>
+
+                <div t-if="status == 'error'" class="alert alert-danger">
+                    <strong>No fue posible enviar.</strong>
+                    <span t-out="message"/>
+                </div>
+                <div t-if="request.params.get('sent')" class="alert alert-success">
+                    Solicitud enviada correctamente. El equipo CUN fue notificado.
+                </div>
+                <div t-if="request.params.get('saved')" class="alert alert-success">
+                    Borrador guardado.
+                </div>
+                <div t-if="request.params.get('doc_error')" class="alert alert-danger">
+                    <t t-out="request.params.get('doc_error')"/>
+                </div>
+
+
+                <t t-if="change_request.state == 'draft'">
+                    <form t-attf-action="/my/proveedor/cambios/#{change_request.id}"
+                          method="post"
+                          class="cun-provider-change-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <section class="cun-provider-profile-section">
+                            <div class="cun-provider-profile-grid">
+                                <div class="span-2">
+                                    <span>Banco</span>
+                                    <select name="proposed_bank_id" class="form-select">
+                                        <option value="">Seleccione...</option>
+                                        <option t-foreach="banks"
+                                                t-as="bank"
+                                                t-att-value="bank.id"
+                                                t-att-selected="'selected' if bank.id == change_request.proposed_bank_id.id else None">
+                                            <t t-out="bank.name"/>
+                                        </option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <span>Número de cuenta</span>
+                                    <input type="text"
+                                           name="proposed_bank_account_number"
+                                           class="form-control"
+                                           t-att-value="change_request.proposed_bank_account_number or ''"/>
+                                </div>
+                                <div>
+                                    <span>Tipo de cuenta</span>
+                                    <select name="proposed_bank_account_type" class="form-select">
+                                        <option value="Ahorros" t-att-selected="'selected' if change_request.proposed_bank_account_type == 'Ahorros' else None">Ahorros</option>
+                                        <option value="Corriente" t-att-selected="'selected' if change_request.proposed_bank_account_type == 'Corriente' else None">Corriente</option>
+                                    </select>
+                                </div>
+                                <div class="span-2">
+                                    <span>Nombre de la cuenta</span>
+                                    <input type="text"
+                                           name="proposed_bank_account_name"
+                                           class="form-control"
+                                           t-att-value="change_request.proposed_bank_account_name or ''"/>
+                                </div>
+                            </div>
+                        </section>
+
+
+                        <div class="cun-provider-change-actions">
+                            <a href="/my/proveedor?tab=changes"
+                               class="btn btn-outline-secondary">
+                                Volver al historial
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="submit"
+                                        name="action"
+                                        value="save"
+                                        class="btn btn-outline-primary">
+                                    Guardar borrador
+                                </button>
+                                <button type="submit"
+                                        name="action"
+                                        value="submit"
+                                        class="btn btn-primary">
+                                    Enviar solicitud
+                                </button>
+                            </div>
+                        </div>
+
+
+                    </form>
+                </t>
+                <t t-else="">
+                    <section class="cun-provider-profile-section">
+                        <h3>Información bancaria solicitada</h3>
+                        <div class="cun-provider-profile-grid">
+                            <div><span>Banco</span><strong t-out="change_request.proposed_bank_id.name or '—'"/></div>
+                            <div><span>Número de cuenta</span><strong t-out="change_request.proposed_bank_account_number or '—'"/></div>
+                            <div><span>Tipo de cuenta</span><strong t-out="change_request.proposed_bank_account_type or '—'"/></div>
+                            <div><span>Nombre de la cuenta</span><strong t-out="change_request.proposed_bank_account_name or '—'"/></div>
+                        </div>
+                    </section>
+                    <a href="/my/proveedor?tab=changes" class="btn btn-outline-primary">Volver al historial</a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+
+    <template id="portal_cun_provider_change_documents"
+              name="CUN - Actualización de documentos">
+        <t t-call="portal.portal_layout">
+            <div class="cun-provider-profile-page cun-provider-change-single">
+
+
+                <div class="cun-provider-profile-heading">
+                    <div>
+                        <span class="cun-provider-home-kicker">Solicitud de cambio</span>
+                        <h2 class="mb-1">
+                            <t t-out="change_request.name"/> · Documentos
+                        </h2>
+                        <p class="mb-0">Este formulario se usa únicamente para actualizar documentos del proveedor.</p>
+                    </div>
+                    <span t-attf-class="cun-provider-change-state state-#{change_request.state}"
+                          t-out="change_request_state_label"/>
+                </div>
+
+                <div t-if="status == 'error'" class="alert alert-danger">
+                    <strong>No fue posible enviar.</strong>
+                    <span t-out="message"/>
+                </div>
+                <div t-if="request.params.get('sent')" class="alert alert-success">
+                    Solicitud enviada correctamente. El equipo CUN fue notificado.
+                </div>
+                <div t-if="request.params.get('saved')" class="alert alert-success">
+                    Borrador guardado.
+                </div>
+                <div t-if="request.params.get('doc_error')" class="alert alert-danger">
+                    <t t-out="request.params.get('doc_error')"/>
+                </div>
+
+
+                <t t-if="change_request.state == 'draft'">
+                    <section class="cun-provider-profile-section">
+                        <div class="cun-provider-profile-section-title">
+                            <div>
+                                <h3>Documentos pendientes</h3>
+                                <small>Cada PDF se carga inmediatamente a S3 y queda pendiente hasta aprobación CUN.</small>
+                            </div>
+                        </div>
+
+                        <div t-if="change_request.pending_document_ids"
+                             class="cun-provider-profile-documents mb-3">
+                            <div t-foreach="change_request.pending_document_ids"
+                                 t-as="document"
+                                 class="cun-provider-profile-document">
+                                <div>
+                                    <strong t-out="change_document_labels.get(document.document_type, document.document_type)"/>
+                                    <small t-out="document.filename"/>
+                                    <small t-if="document.expedition_date">
+                                        Expedición: <t t-out="document.expedition_date"/>
+                                    </small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a t-attf-href="/my/proveedor/cambios/#{change_request.id}/documento/#{document.id}/ver"
+                                       target="_blank"
+                                       class="btn btn-outline-success btn-sm">
+                                        <i class="fa fa-eye"/> Ver
+                                    </a>
+                                    <form t-attf-action="/my/proveedor/cambios/#{change_request.id}/documento/#{document.id}/eliminar"
+                                          method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm">
+                                            <i class="fa fa-times"/> Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cun-provider-change-upload-grid">
+                            <form t-attf-action="/my/proveedor/cambios/#{change_request.id}/documento/subir/rut"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  class="cun-provider-change-upload-form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input id="change_rut_file_v157"
+                                       type="file"
+                                       name="change_rut_file"
+                                       accept="application/pdf,.pdf"
+                                       class="cun-provider-hidden-file"
+                                       data-cun-change-auto-upload="1"/>
+                                <label for="change_rut_file_v157"
+                                       class="btn btn-outline-primary">
+                                    <i class="fa fa-upload me-1"/> RUT
+                                </label>
+                            </form>
+
+                            <form t-attf-action="/my/proveedor/cambios/#{change_request.id}/documento/subir/identity"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  class="cun-provider-change-upload-form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input id="change_identity_file_v157"
+                                       type="file"
+                                       name="change_identity_file"
+                                       accept="application/pdf,.pdf"
+                                       class="cun-provider-hidden-file"
+                                       data-cun-change-auto-upload="1"/>
+                                <label for="change_identity_file_v157"
+                                       class="btn btn-outline-primary">
+                                    <i class="fa fa-upload me-1"/> Documento de identidad
+                                </label>
+                            </form>
+
+                            <form t-attf-action="/my/proveedor/cambios/#{change_request.id}/documento/subir/bank_reference"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  class="cun-provider-change-upload-form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="date"
+                                       name="expedition_date"
+                                       class="form-control mb-2"
+                                       required="required"
+                                       data-cun-change-bank-date="1"/>
+                                <input id="change_bank_reference_file_v157"
+                                       type="file"
+                                       name="change_bank_reference_file"
+                                       accept="application/pdf,.pdf"
+                                       class="cun-provider-hidden-file"
+                                       data-cun-change-auto-upload="1"
+                                       data-cun-change-bank-file="1"/>
+                                <label for="change_bank_reference_file_v157"
+                                       class="btn btn-outline-primary">
+                                    <i class="fa fa-upload me-1"/> Referencia bancaria
+                                </label>
+                            </form>
+                        </div>
+                    </section>
+
+                    <form t-attf-action="/my/proveedor/cambios/#{change_request.id}"
+                          method="post"
+                          class="cun-provider-change-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+
+                        <div class="cun-provider-change-actions">
+                            <a href="/my/proveedor?tab=changes"
+                               class="btn btn-outline-secondary">
+                                Volver al historial
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="submit"
+                                        name="action"
+                                        value="save"
+                                        class="btn btn-outline-primary">
+                                    Guardar borrador
+                                </button>
+                                <button type="submit"
+                                        name="action"
+                                        value="submit"
+                                        class="btn btn-primary">
+                                    Enviar solicitud
+                                </button>
+                            </div>
+                        </div>
+
+
+                    </form>
+                </t>
+
+                <t t-else="">
+                    <section class="cun-provider-profile-section">
+                        <h3>Documentos solicitados</h3>
+                        <div t-if="change_request.pending_document_ids"
+                             class="cun-provider-profile-documents">
+                            <div t-foreach="change_request.pending_document_ids"
+                                 t-as="document"
+                                 class="cun-provider-profile-document">
+                                <div>
+                                    <strong t-out="change_document_labels.get(document.document_type, document.document_type)"/>
+                                    <small t-out="document.filename"/>
+                                </div>
+                                <a t-attf-href="/my/proveedor/cambios/#{change_request.id}/documento/#{document.id}/ver"
+                                   target="_blank"
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="fa fa-eye"/> Ver
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+                    <a href="/my/proveedor?tab=changes" class="btn btn-outline-primary">Volver al historial</a>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>

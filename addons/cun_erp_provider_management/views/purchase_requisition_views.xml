@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <data>
+
+        <record id="cun_purchase_requisition_view_list" model="ir.ui.view">
+            <field name="name">approval.request.cun.purchase.requisition.list</field>
+            <field name="model">approval.request</field>
+            <field name="arch" type="xml">
+                <list string="Requisiciones de compras" default_order="cun_request_date desc, id desc" class="cun-v185-requisition-list">
+                    <field name="cun_my_action_state"
+                           string="Mi acción"
+                           widget="badge"
+                           decoration-danger="cun_my_action_state == 'required'"
+                           decoration-warning="cun_my_action_state == 'waiting'"
+                           decoration-success="cun_my_action_state == 'completed'"
+                           decoration-muted="cun_my_action_state == 'none'"
+                           optional="show"/>
+                    <field name="name" string="Requisición"/>
+                    <field name="cun_request_date" string="Fecha de creación"/>
+                    <field name="cun_filing_date" string="Fecha de radicación" optional="show"/>
+                    <field name="cun_requester_employee_id" string="Solicitante"/>
+                    <field name="cun_vicerrectory_department_id" string="Vicerrectoría" context="{'hierarchical_naming': False}"/>
+                    <field name="request_status"
+                           string="Estado de aprobación"
+                           widget="badge"
+                           decoration-success="request_status == 'approved'"
+                           decoration-danger="request_status in ['refused', 'cancel']"
+                           decoration-warning="request_status in ['pending', 'new']"/>
+                    <field name="cun_procurement_display_state"
+                           string="Estado de compras"
+                           widget="badge"
+                           decoration-info="cun_procurement_display_state in ['quotation', 'adjudication_preparation', 'adjudication_validation']"
+                           decoration-warning="cun_procurement_display_state in ['waiting_assignment', 'waiting_provider_registration', 'ready_for_rfq', 'oc_cancelled_reaward']"
+                           decoration-success="cun_procurement_display_state in ['rfq_created', 'purchase_order', 'receipt_completed', 'paid']"
+                           decoration-danger="cun_procurement_display_state == 'cancelled'"
+                           optional="show"/>
+                    <field name="cun_oc_dispatch_state" string="Envío de OC" widget="badge"
+                           decoration-warning="cun_oc_dispatch_state == 'ready'"
+                           decoration-info="cun_oc_dispatch_state == 'partial'"
+                           decoration-success="cun_oc_dispatch_state == 'sent'"
+                           decoration-muted="cun_oc_dispatch_state == 'none'" optional="show"/>
+                    <field name="cun_bill_status" string="Estado facturas" widget="badge"
+                           decoration-muted="cun_bill_status == 'none'"
+                           decoration-warning="cun_bill_status in ['draft', 'partial', 'credited']"
+                           decoration-info="cun_bill_status in ['invoiced', 'paying']"
+                           decoration-success="cun_bill_status == 'paid'" optional="show"/>
+                    <field name="cun_oc_sent_count" string="OC enviadas" optional="show"/>
+                    <field name="cun_oc_dispatch_total" string="OC activas" optional="hide"/>
+                    <field name="cun_bill_registered_count" string="Facturas" groups="account.group_account_manager,base.group_system" optional="show"/>
+                    <field name="cun_bill_paid_count" string="Pagadas" groups="account.group_account_manager,base.group_system" optional="show"/>
+                    <field name="cun_vendor_credit_note_count" string="Notas crédito" groups="account.group_account_manager,base.group_system" optional="hide"/>
+                    <field name="cun_bill_partial_count" string="Pago parcial" groups="account.group_account_manager,base.group_system" optional="hide"/>
+                    <field name="cun_purchase_operational_step"
+                           string="Etapa OC"
+                           widget="badge"
+                           decoration-warning="cun_purchase_operational_step == 'confirm'"
+                           decoration-info="cun_purchase_operational_step == 'send_po'"
+                           decoration-primary="cun_purchase_operational_step == 'acts'"
+                           decoration-success="cun_purchase_operational_step in ['receipt', 'completed']"
+                           decoration-muted="cun_purchase_operational_step == 'invoice'"
+                           decoration-danger="cun_purchase_operational_step == 'cancel'"
+                           optional="show"/>
+                    <field name="cun_quoting_user_id" string="Cotizador" optional="show"/>
+                    <field name="cun_adjudication_validator_user_id" string="Validador" optional="show"/><field name="cun_adjudication_state"
+                           string="Adjudicación"
+                           widget="badge"
+                           decoration-info="cun_adjudication_state in ['preparation', 'pending_validation']"
+                           decoration-success="cun_adjudication_state == 'approved'"
+                           decoration-warning="cun_adjudication_state == 'returned'"
+                           decoration-danger="cun_adjudication_state == 'rejected'"
+                           optional="show"/><field name="cun_total_approved_budget" string="Presupuesto" optional="show"/>
+                    <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_purchase_requisition_view_search" model="ir.ui.view">
+            <field name="name">approval.request.cun.purchase.requisition.search</field>
+            <field name="model">approval.request</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" string="Requisición"/>
+                    <field name="cun_requester_employee_id" string="Solicitante"/>
+                    <field name="cun_vicerrectory_department_id" string="Vicerrectoría" context="{'hierarchical_naming': False}"/>
+                    <field name="cun_quoting_user_id" string="Cotizador"/>
+
+                    <field name="cun_adjudication_validator_user_id" string="Validador"/><separator/>
+
+                    <filter name="cun_requires_my_action" string="Requiere mi acción" domain="[('cun_my_action_state', '=', 'required')]"/>
+                    <filter name="cun_accounting_pending" string="Pendientes contables"
+                            domain="[('cun_procurement_state', 'in', ['purchase_order','receipt_partial','receipt_completed','vendor_bill_draft','vendor_bill_posted','payment_in_process','payment_partial'])]"
+                            groups="cun_erp_provider_management.group_cun_accounting_flow_user"/>
+
+                    <filter name="cun_my_requests" string="Mis solicitudes" domain="[('request_owner_id', '=', uid)]"/>
+
+                    <filter name="cun_to_approve" string="Por aprobar" domain="[('cun_pending_approver_user_ids', 'in', uid)]"/>
+
+                    <filter name="cun_approved_by_me" string="Aprobadas por mí" domain="[('cun_approved_approver_user_ids', 'in', uid)]"/>
+
+                    <filter name="cun_assigned_to_me" string="Asignadas a mí" domain="[('cun_quoting_user_id', '=', uid)]"/>
+
+                    <filter name="cun_adjudication_to_validate" string="Adjudicaciones por validar" domain="[('cun_adjudication_validator_user_id', '=', uid), ('cun_adjudication_state', '=', 'pending_validation')]"/><separator/>
+
+                    <filter name="cun_waiting_assignment" string="Pendientes de asignación" domain="[('cun_procurement_state', '=', 'waiting_assignment')]" groups="purchase.group_purchase_manager"/>
+
+                    <filter name="cun_in_quotation" string="En cotización" domain="[('cun_procurement_state', 'in',                                      ['quotation_management', 'quotation_sent',                                       'waiting_proposals', 'proposal_evaluation'])]"/>
+
+                    <filter name="cun_waiting_provider" string="Pendientes de proveedor" domain="[('cun_procurement_state', '=',                                      'waiting_provider_registration')]"/>
+
+                    <filter name="cun_ready_for_rfq" string="Listas para compra" domain="[('cun_procurement_state', '=', 'ready_for_rfq')]"/>
+
+                    <filter name="cun_cancelled" string="Canceladas" domain="[('cun_procurement_state', '=', 'cancelled')]"/>
+
+                    <filter name="cun_all" string="Todas" domain="[]" groups="purchase.group_purchase_manager"/>
+
+                    <group>
+                        <filter name="group_request_status" string="Estado de aprobación" context="{'group_by': 'request_status'}"/>
+                        <filter name="group_procurement_status" string="Estado de compras" context="{'group_by': 'cun_procurement_display_state'}"/>
+                        <filter name="group_quoting_user" string="Cotizador" context="{'group_by': 'cun_quoting_user_id'}"/>
+                        <filter name="group_adjudication_validator" string="Validador" context="{'group_by': 'cun_adjudication_validator_user_id'}"/><filter name="group_vicerrectory" string="Vicerrectoría" context="{'group_by': 'cun_vicerrectory_department_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

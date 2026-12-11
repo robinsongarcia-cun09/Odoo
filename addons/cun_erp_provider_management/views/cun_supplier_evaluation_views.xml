@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_cun_supplier_evaluation_audit_list" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.audit.list</field>
+    <field name="model">cun.supplier.evaluation.audit</field>
+    <field name="arch" type="xml">
+      <list string="Ciclos de evaluación anulados" create="0" edit="0" delete="0" limit="10">
+        <field name="order_id"/><field name="phase" string="Fase"/>
+        <field name="responsible_id"/><field name="previous_state"/>
+        <field name="previous_score" string="Calificación anterior"/>
+        <field name="submitted_at" optional="show"/><field name="invalidated_at"/>
+        <field name="reason" optional="hide"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_supplier_evaluation_audit_form" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.audit.form</field>
+    <field name="model">cun.supplier.evaluation.audit</field>
+    <field name="arch" type="xml">
+      <form string="Evaluación anterior anulada" create="0" edit="0" delete="0">
+        <sheet><group>
+          <field name="order_id"/><field name="phase" string="Fase"/><field name="responsible_id"/>
+          <field name="previous_state"/><field name="previous_score"/>
+          <field name="submitted_at"/><field name="invalidated_at"/>
+        </group><group>
+          <field name="reason"/><field name="answers_snapshot"/>
+          <field name="notes_snapshot"/>
+        </group></sheet>
+      </form>
+    </field>
+  </record>
+  <record id="view_cun_supplier_evaluation_template_list" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.template.list</field>
+    <field name="model">cun.supplier.evaluation.template</field>
+    <field name="arch" type="xml">
+      <list string="Encuestas configurables de proveedores CUN" create="1" delete="0">
+        <field name="name"/><field name="phase" string="Fase"/><field name="company_id" groups="base.group_multi_company"/>
+        <field name="phase_weight"/><field name="trigger_event"/><field name="default_evaluator_id"/><field name="question_weight_total"/><field name="active"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_supplier_evaluation_template_form" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.template.form</field>
+    <field name="model">cun.supplier.evaluation.template</field>
+    <field name="arch" type="xml">
+      <form string="Encuesta configurable CUN" delete="0">
+        <header><button name="action_validate_weights" type="object" string="Validar pesos (100 %)" class="btn-primary"/></header>
+        <sheet>
+          <div class="oe_title"><h1><field name="name"/></h1></div>
+          <group>
+            <group><field name="phase" string="Fase"/><field name="company_id" groups="base.group_multi_company"/></group>
+            <group><field name="phase_weight"/><field name="question_weight_total" readonly="1"/><field name="trigger_event"/><field name="block_step"/><field name="default_evaluator_id" options="{'no_create': True}"/><field name="active"/></group>
+          </group>
+          <field name="description" placeholder="Indicaciones para el evaluador..."/>
+          <div class="text-muted small my-2"><i class="fa fa-info-circle me-1"/>Las preguntas y sus pesos se configuran aquí; solo aplica al flujo de compras CUN.</div>
+          <field name="question_ids" context="{'default_template_id':id}">
+            <list editable="bottom" default_order="sequence,id" create="1" delete="1">
+              <field name="sequence" widget="handle"/>
+              <field name="name" string="Pregunta"/>
+              <field name="weight" string="Peso (%)"/>
+              <field name="auto_check"/><field name="help_text" optional="hide"/>
+              <field name="active"/>
+            </list>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_cun_supplier_evaluation_templates" model="ir.actions.act_window">
+    <field name="name">Configurar encuestas a proveedores</field>
+    <field name="res_model">cun.supplier.evaluation.template</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'active_test': False}</field>
+  </record>
+  <record id="view_cun_supplier_evaluation_list" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.list</field>
+    <field name="model">cun.supplier.evaluation</field>
+    <field name="arch" type="xml">
+      <list string="Evaluaciones CUN" create="0" delete="0" decoration-success="state == 'submitted'">
+        <field name="name"/><field name="phase" string="Fase"/><field name="trigger_event"/><field name="partner_id"/><field name="responsible_id"/>
+        <field name="state" string="Estado" widget="badge" decoration-success="state == 'submitted'" decoration-warning="state == 'draft'" decoration-danger="state == 'invalidated'"/>
+        <field name="score_display" string="Puntaje final"/><field name="submitted_by" string="Respondida por" optional="hide"/><field name="submitted_at" optional="show"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_supplier_evaluation_form" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.form</field>
+    <field name="model">cun.supplier.evaluation</field>
+    <field name="arch" type="xml">
+      <form string="Evaluación de proveedor CUN" create="0" edit="0" delete="0">
+        <header>
+
+          <button name="action_open_answer_wizard" type="object" string="Responder evaluación"
+                  class="btn-primary" invisible="state != 'draft'"/>
+          <field name="state" string="Estado" widget="statusbar" statusbar_visible="draft,submitted,invalidated"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+          <group>
+            <group><field name="order_label"/><field name="partner_id" readonly="1"/>
+                   <field name="phase" string="Fase" readonly="1"/></group>
+            <group><field name="responsible_id" readonly="1"/><field name="trigger_event" readonly="1"/><field name="blocking_step" readonly="1"/><field name="triggered_at" readonly="1"/><field name="phase_weight" readonly="1"/>
+                   <field name="score" readonly="1" invisible="state != 'submitted'"/>
+                   <field name="cun_invalidated_at" readonly="1" invisible="state != 'invalidated'"/>
+                   <field name="cun_invalidation_reason" readonly="1" invisible="state != 'invalidated'"/>
+                   <field name="cun_previous_score" readonly="1" invisible="not cun_invalidated_at"/>
+                   <field name="cun_reactivation_count" readonly="1" invisible="not cun_reactivation_count"/></group>
+          </group>
+          <div class="text-muted small my-2"><i class="fa fa-info-circle me-1"/>La nota se registra únicamente al guardar y finalizar; cerrar el formulario no finaliza la evaluación.</div>
+          <field name="line_ids" readonly="1">
+            <list create="0" edit="0" delete="0">
+              <field name="sequence" column_invisible="True"/>
+              <field name="question" string="Pregunta" readonly="1"/>
+              <field name="weight" readonly="1"/>
+              <field name="rating"/>
+              <field name="allow_na" column_invisible="True"/>
+              <field name="comparison_evidence" optional="hide" readonly="1"/>
+            </list>
+          </field>
+          <group><field name="notes" placeholder="Observaciones de la evaluación, cuando correspondan..." readonly="state == 'submitted'"/></group>
+          <group invisible="state != 'submitted'"><field name="submitted_by" readonly="1"/><field name="submitted_at" readonly="1"/></group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="view_cun_supplier_evaluation_search" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.search</field>
+    <field name="model">cun.supplier.evaluation</field>
+    <field name="arch" type="xml">
+      <search><field name="name"/><field name="partner_id"/><field name="responsible_id"/>
+        <filter name="pending" string="Pendientes" domain="[('state','=','draft')]"/>
+        <filter name="done" string="Finalizadas" domain="[('state','=','submitted')]"/>
+        <group>
+          <filter name="by_phase" string="Fase" context="{'group_by':'phase'}"/>
+          <filter name="by_partner" string="Proveedor" context="{'group_by':'partner_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_cun_supplier_evaluation_all" model="ir.actions.act_window">
+    <field name="name">Evaluaciones de proveedores CUN</field>
+    <field name="res_model">cun.supplier.evaluation</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'create': False}</field>
+  </record>
+  <record id="action_cun_supplier_evaluation_my" model="ir.actions.act_window">
+    <field name="name">Mis evaluaciones CUN</field>
+    <field name="res_model">cun.supplier.evaluation</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('responsible_id','=',uid)]</field>
+    <field name="context">{'create': False, 'search_default_pending': 1}</field>
+  </record>
+  <record id="view_cun_supplier_evaluation_order_list" model="ir.ui.view">
+    <field name="name">purchase.order.cun.supplier.evaluation.list</field>
+    <field name="model">purchase.order</field>
+    <field name="arch" type="xml">
+      <list string="Desempeño por Orden de compra" create="0" delete="0">
+        <field name="name"/><field name="partner_id"/><field name="date_order"/>
+        <field name="cun_supplier_eval_period"/><field name="cun_supplier_eval_score"/>
+        <field name="cun_supplier_eval_band_label"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_supplier_eval_history_search" model="ir.ui.view">
+    <field name="name">purchase.order.cun.supplier.evaluation.history.search</field>
+    <field name="model">purchase.order</field>
+    <field name="arch" type="xml">
+      <search string="Histórico de desempeño por OC CUN">
+        <field name="name"/><field name="partner_id"/><field name="cun_supplier_eval_period"/>
+        <filter name="evaluated" string="Evaluadas" domain="[('cun_supplier_eval_complete','=',True)]"/>
+        <group>
+          <filter name="by_partner" string="Proveedor" context="{'group_by':'partner_id'}"/>
+          <filter name="by_period" string="Semestre" context="{'group_by':'cun_supplier_eval_period'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_cun_supplier_eval_history" model="ir.actions.act_window">
+    <field name="name">Histórico de desempeño CUN</field>
+    <field name="res_model">purchase.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('cun_requisition_id','!=',False),('state','in',['purchase','done']),('cun_supplier_eval_complete','=',True)]</field>
+    <field name="view_id" ref="view_cun_supplier_evaluation_order_list"/>
+    <field name="search_view_id" ref="view_cun_supplier_eval_history_search"/>
+  </record>
+  <record id="view_purchase_order_supplier_evaluations_page" model="ir.ui.view">
+    <field name="name">purchase.order.cun.supplier.evaluations.page</field>
+    <field name="model">purchase.order</field>
+    <field name="inherit_id" ref="purchase.purchase_order_form"/>
+    <field name="priority" eval="110"/>
+    <field name="arch" type="xml">
+      <!-- Componente en el formulario de ESTA OC: usa record.resId de Odoo,
+           abre su encuesta automáticamente y mantiene acceso directo si el
+           cliente impide abrir el modal. No depende de URL ni de intervalos. -->
+      <xpath expr="//notebook" position="before">
+        <field name="cun_supplier_my_pending" invisible="1"/>
+        <field name="cun_supplier_eval_pending_count" widget="cun_eval_oc_launcher"
+               nolabel="1" groups="base.group_user"
+               invisible="not cun_requisition_id or state not in ('purchase','done')"/>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 my-2"
+             invisible="not cun_requisition_id or state not in ('purchase','done') or not cun_supplier_my_pending">
+          <span class="small text-body-secondary">Tiene una evaluación pendiente de esta OC.</span>
+          <!-- Acción nativa y directa: funciona aunque no carguen los assets JS. -->
+          <button name="action_cun_open_my_supplier_evaluation" type="object"
+                  string="Responder evaluación" class="btn-primary"/>
+        </div>
+      </xpath>
+      <xpath expr="//page[@name='products']" position="after">
+        <page name="cun_supplier_evaluations_page" string="Evaluaciones CUN"
+              invisible="not cun_requisition_id" groups="base.group_user">
+          <group>
+            <field name="cun_supplier_has_requester_evaluation" invisible="1"/>
+            <field name="cun_supplier_initial_evaluator_id" options="{'no_create': True, 'no_create_edit': True}"/>
+            <field name="cun_supplier_area_evaluator_id" options="{'no_create': True, 'no_create_edit': True}"/>
+            <field name="cun_supplier_closing_evaluator_id" options="{'no_create': True, 'no_create_edit': True}"/>
+            <field name="cun_supplier_eval_trigger_plan" invisible="1"/>
+            <field name="cun_supplier_eval_block_plan" invisible="1"/>
+            <field name="cun_supplier_eval_config_frozen" invisible="1"/>
+            <field name="cun_supplier_eval_activation_error" invisible="1"/>
+          </group>
+          <div class="text-muted small my-2"><i class="fa fa-info-circle me-1"/>Las evaluaciones se activan por fase. El evaluador designado o el delegado autorizado por rol CUN puede responder; se registra quién responde.</div>
+          <div class="alert alert-warning" role="alert" invisible="not cun_supplier_eval_activation_error">
+            No se pudo activar una evaluación CUN. Revise la configuración de la encuesta y el evaluador asignado.
+            <field name="cun_supplier_eval_activation_error" readonly="1" nolabel="1"/>
+          </div>
+          <field name="cun_supplier_eval_pending_count" invisible="1"/>
+          <field name="cun_supplier_evaluation_ids" readonly="1" nolabel="1" context="{'create':False}">
+            <list create="0" edit="0" delete="0">
+              <field name="phase" string="Fase"/><field name="trigger_event"/><field name="blocking_step"/><field name="responsible_id"/>
+              <field name="state" string="Estado" widget="badge" decoration-success="state == 'submitted'"
+                     decoration-danger="state == 'invalidated'"/>
+              <field name="score_display" string="Puntaje final"/>
+            </list>
+          </field>
+          <group><field name="cun_supplier_eval_complete" string="Evaluaciones CUN completas" readonly="1"/>
+                 <field name="cun_supplier_eval_score" readonly="1" invisible="not cun_supplier_eval_complete"/>
+                 <field name="cun_supplier_eval_band_label" readonly="1" invisible="not cun_supplier_eval_complete"/></group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+  <!-- Compras > Reportes > Evaluaciones: reubicar los menús ya existentes,
+       conservando sus XMLID y acciones para evitar duplicados al actualizar. -->
+  <record id="purchase.purchase_report_main" model="ir.ui.menu">
+    <!-- Reports nativo está restringido a managers; ampliar solo visibilidad
+         del contenedor a Compras para que Mis evaluaciones sea accesible. -->
+    <field name="group_ids" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+  </record>
+  <menuitem id="menu_cun_supplier_evaluations_reports" name="Evaluaciones"
+            parent="purchase.purchase_report_main" sequence="35"
+            groups="purchase.group_purchase_user,purchase.group_purchase_manager"/>
+  <menuitem id="menu_cun_supplier_evaluation_my" name="Mis evaluaciones de proveedores"
+            parent="menu_cun_supplier_evaluations_reports"
+            action="action_cun_supplier_evaluation_my" sequence="10" groups="base.group_user"/>
+  <menuitem id="menu_cun_supplier_evaluation_all" name="Evaluaciones de proveedores"
+            parent="menu_cun_supplier_evaluations_reports"
+            action="action_cun_supplier_evaluation_all" sequence="20" groups="purchase.group_purchase_user"/>
+  <menuitem id="menu_cun_supplier_eval_history" name="Desempeño histórico de proveedores"
+            parent="menu_cun_supplier_evaluations_reports"
+            action="action_cun_supplier_eval_history" sequence="30" groups="purchase.group_purchase_user"/>
+  <menuitem id="menu_cun_supplier_eval_configuration" name="Encuestas de evaluación CUN" parent="menu_cun_purchase_settings"
+            action="action_cun_supplier_evaluation_templates" sequence="95" groups="purchase.group_purchase_manager"/>
+  <!-- Rangos de puntaje y descripciones editables para las evaluaciones CUN. -->
+  <record id="view_cun_supplier_eval_band_list" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.band.list</field>
+    <field name="model">cun.supplier.evaluation.band</field>
+    <field name="arch" type="xml"><list editable="bottom" default_order="minimum_score desc">
+      <field name="name"/><field name="minimum_score"/><field name="palette_color" widget="color_picker"/><field name="color" column_invisible="True"/><field name="description"/><field name="active"/>
+    </list></field>
+  </record>
+  <record id="action_cun_supplier_eval_bands" model="ir.actions.act_window">
+    <field name="name">Categorías de desempeño CUN</field>
+    <field name="res_model">cun.supplier.evaluation.band</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_cun_supplier_eval_bands" name="Categorías de desempeño"
+            parent="menu_cun_purchase_settings" action="action_cun_supplier_eval_bands"
+            sequence="96" groups="purchase.group_purchase_manager"/>
+  <record id="view_cun_supplier_eval_grade_list" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.grade.list</field>
+    <field name="model">cun.supplier.evaluation.grade</field>
+    <field name="arch" type="xml"><list create="0" delete="0" editable="bottom">
+      <field name="value" readonly="1"/><field name="name"/><field name="note"/>
+    </list></field>
+  </record>
+  <record id="action_cun_supplier_eval_grades" model="ir.actions.act_window">
+    <field name="name">Escala 1 a 5 — Evaluaciones CUN</field>
+    <field name="res_model">cun.supplier.evaluation.grade</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_cun_supplier_eval_grades" name="Descripciones de calificación"
+            parent="menu_cun_purchase_settings" action="action_cun_supplier_eval_grades"
+            sequence="97" groups="purchase.group_purchase_manager"/>
+
+  <!-- Modal de una sola acción. El formulario original de evaluación es solo lectura:
+       el usuario no confunde Guardar borrador con Finalizar evaluación. -->
+  <record id="view_cun_supplier_evaluation_answer_wizard" model="ir.ui.view">
+    <field name="name">cun.supplier.evaluation.answer.wizard.form</field>
+    <field name="model">cun.supplier.evaluation.answer.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Diligenciar evaluación de proveedor">
+        <sheet>
+          <group>
+            <field name="evaluation_id" invisible="1"/>
+            <field name="resume_step" invisible="1"/>
+            <field name="order_id" readonly="1"/>
+            <field name="phase" readonly="1" string="Fase"/>
+            <field name="partner_id" readonly="1" string="Proveedor"/>
+            <field name="responsible_id" readonly="1" string="Evaluador"/>
+          </group>
+          <div class="text-muted small my-2"><i class="fa fa-info-circle me-1"/>Califique cada pregunta de 1 a 5. Cerrar esta ventana no finaliza la evaluación.</div>
+          <field name="answer_ids" nolabel="1">
+            <list create="0" delete="0" editable="bottom">
+              <field name="evaluation_line_id" column_invisible="True"/>
+              <field name="question" readonly="1" string="Pregunta"/>
+              <field name="weight" readonly="1" string="Peso (%)"/>
+              <field name="rating" string="Calificación"/>
+              <field name="allow_na" column_invisible="True"/>
+              <field name="help_text" readonly="1" optional="hide"/>
+            </list>
+          </field>
+          <group><field name="notes" string="Observaciones" placeholder="Opcional: explique novedades o aspectos relevantes de la evaluación..."/></group>
+        </sheet>
+        <footer>
+          <button name="action_save_and_finish" type="object"
+                  class="btn-primary" string="Guardar y finalizar"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+</odoo>

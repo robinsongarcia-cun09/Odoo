@@ -1,0 +1,7 @@
+{
+  "env": {
+    "PYTHONPATH": "D:\\ODOOENTREPITE19\\server\\odoo\\extraAddons",
+    "LANG": "en_US.UTF-8",
+    "CUN_CREDENTIALS_MASTER_KEY": "REEMPLAZAR_POR_CLAVE_FERNET_LOCAL"
+  }
+}

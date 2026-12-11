@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <data noupdate="0">
+    <record id="mail_template_cun_asset_submitted" model="mail.template">
+      <field name="name">CUN Activos — Nueva solicitud para Almacén</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Solicitud de activo {{ object.name }} pendiente de entrega</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html">
+        <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#273142;max-width:650px">
+          <h2 t-att-style="'font-size:20px;color:%s;margin:0 0 16px' % (object.company_id.email_secondary_color or '#875A7B')">Nueva solicitud de asignación</h2><p>Buen día,</p><p>Se recibió una solicitud de asignación de activos.</p>
+          <p><b>Referencia:</b> <t t-out="object.name"/></p>
+<p><b>Solicitante:</b> <t t-out="object.requester_id.name"/></p><p><b>Receptor / solicitante:</b> <t t-out="object.receiver_name"/><t t-if="object.environment_id"> (ubicación: <t t-out="object.environment_snapshot or object.environment_id.name"/>)</t></p><p><b>Sede de origen:</b> <t t-out="object.warehouse_id.name"/></p><p t-if="object.environment_id"><b>Sede de destino:</b> <t t-out="object.environment_warehouse_id.name"/></p><p><b>Motivo:</b> <t t-out="object.reason or ''"/></p>
+          <table style="width:100%;border-collapse:collapse;margin:12px 0" role="presentation"><tr><th style="text-align:left;border-bottom:1px solid #ddd;padding:6px">Bien solicitado</th><th style="text-align:right;border-bottom:1px solid #ddd;padding:6px">Cantidad</th></tr><tr t-foreach="object.line_ids" t-as="line"><td style="padding:6px;border-bottom:1px solid #eee"><t t-out="line.product_id.display_name"/></td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee"><t t-out="line.quantity"/></td></tr></table><p><a t-att-href="object._notification_url(warehouse=True)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none;border-radius:4px;display:inline-block' % (object.company_id.email_secondary_color or '#875A7B', object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud en Odoo</a></p>
+          <p>Cordialmente, <b>Gestión de Activos Institucionales</b></p><p style="color:#687381;font-size:12px">Mensaje automático de Gestión de Activos Institucionales. El acceso requiere iniciar sesión en Odoo.</p>
+        </div>
+      </field>
+    </record>
+    <record id="mail_template_cun_asset_rejected" model="mail.template">
+      <field name="name">CUN Activos — Solicitud rechazada</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Solicitud {{ object.name }} rechazada por Almacén</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html">
+        <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#273142;max-width:650px">
+          <h2 t-att-style="'font-size:20px;color:%s;margin:0 0 16px' % (object.company_id.email_secondary_color or '#875A7B')">Solicitud rechazada</h2><p>Buen día,</p><p>Almacén rechazó la solicitud de asignación.</p>
+          <p><b>Referencia:</b> <t t-out="object.name"/></p>
+<p><b>Receptor / solicitante:</b> <t t-out="object.receiver_name"/><t t-if="object.environment_id"> (ubicación: <t t-out="object.environment_snapshot or object.environment_id.name"/>)</t></p><p><b>Motivo del rechazo:</b> <t t-out="object.rejection_reason or ''"/></p>
+          <p><a t-att-href="object._notification_url(warehouse=False)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none;border-radius:4px;display:inline-block' % (object.company_id.email_secondary_color or '#875A7B', object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud en Odoo</a></p>
+          <p>Cordialmente, <b>Gestión de Activos Institucionales</b></p><p style="color:#687381;font-size:12px">Mensaje automático de Gestión de Activos Institucionales. El acceso requiere iniciar sesión en Odoo.</p>
+        </div>
+      </field>
+    </record>
+    <record id="mail_template_cun_asset_ready_to_sign" model="mail.template">
+      <field name="name">CUN Activos — Entrega lista para firma</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Acta pendiente de firma — {{ object.name }}</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html">
+        <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#273142;max-width:650px">
+          <h2 t-att-style="'font-size:20px;color:%s;margin:0 0 16px' % (object.company_id.email_secondary_color or '#875A7B')">Acta pendiente de firma</h2><p>Buen día,</p>
+          <p>Almacén confirmó <t t-if="object.state == 'return_signature'">la devolución física</t><t t-else="">la entrega física</t> de los bienes. <t t-if="object.state == 'awaiting_signature' and not object.receipt_decided">Confirme qué equipos recibió antes de firmar.</t><t t-else="">Ahora corresponde revisar y firmar el acta dentro de Odoo.</t></p>
+          <p><b>Referencia:</b> <t t-out="object.name"/></p>
+          <p><b>Receptor / solicitante:</b> <t t-out="object.receiver_name"/><t t-if="object.environment_id"> (ubicación: <t t-out="object.environment_snapshot or object.environment_id.name"/>)</t></p>
+          <p><a t-att-href="object._notification_url(warehouse=False)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none;border-radius:4px;display:inline-block' % (object.company_id.email_secondary_color or '#875A7B', object.company_id.email_primary_color or '#FFFFFF')">Revisar solicitud</a></p>
+          <p>Cordialmente, <b>Gestión de Activos Institucionales</b></p><p style="color:#687381;font-size:12px">Notificación automática de Gestión de Activos Institucionales. La firma se realiza exclusivamente dentro de Odoo, no por correo.</p>
+        </div>
+      </field>
+    </record>
+    <record id="mail_template_cun_asset_delivered" model="mail.template">
+      <field name="name">CUN Activos — Entrega completada</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Entrega de activos {{ object.name }} completada</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html">
+        <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#273142;max-width:650px">
+          <h2 t-att-style="'font-size:20px;color:%s;margin:0 0 16px' % (object.company_id.email_secondary_color or '#875A7B')">Entrega completada</h2><p>Buen día,</p><p>Se ha completado la entrega y el acta ha quedado firmada.</p>
+          <p><b>Referencia:</b> <t t-out="object.name"/></p>
+<p><b>Receptor / solicitante:</b> <t t-out="object.receiver_name"/><t t-if="object.environment_id"> (ubicación: <t t-out="object.environment_snapshot or object.environment_id.name"/>)</t></p><p>Puede revisar el acta oficial dentro de la solicitud en Odoo.</p>
+          <p><a t-att-href="object._notification_url(warehouse=False)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none;border-radius:4px;display:inline-block' % (object.company_id.email_secondary_color or '#875A7B', object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud en Odoo</a></p>
+          <p>Cordialmente, <b>Gestión de Activos Institucionales</b></p><p style="color:#687381;font-size:12px">Mensaje automático de Gestión de Activos Institucionales. El acceso requiere iniciar sesión en Odoo.</p>
+        </div>
+      </field>
+    </record>
+    <record id="mail_template_cun_asset_return_requested" model="mail.template">
+      <field name="name">CUN Activos — Devolución solicitada</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Devolución pendiente de gestión — {{ object.name }}</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html">
+        <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#273142;max-width:650px">
+          <h2 t-att-style="'font-size:20px;color:%s;margin:0 0 16px' % (object.company_id.email_secondary_color or '#875A7B')">Solicitud de devolución</h2><p>Buen día,</p><p>Se solicitó la devolución de un activo. Almacén debe gestionar la recepción y el acta.</p>
+          <p><b>Referencia:</b> <t t-out="object.name"/></p>
+<p><b>Receptor / solicitante:</b> <t t-out="object.receiver_name"/><t t-if="object.environment_id"> (ubicación: <t t-out="object.environment_snapshot or object.environment_id.name"/>)</t></p><p><b>Motivo:</b> <t t-out="object._return_reason_label()"/></p><p><b>Observaciones:</b> <t t-out="object.return_notes or ''"/></p>
+          <table style="width:100%;border-collapse:collapse;margin:12px 0" role="presentation"><tr><th style="text-align:left;border-bottom:1px solid #ddd;padding:6px">Bien solicitado</th><th style="text-align:right;border-bottom:1px solid #ddd;padding:6px">Cantidad</th></tr><tr t-foreach="object.line_ids" t-as="line"><td style="padding:6px;border-bottom:1px solid #eee"><t t-out="line.product_id.display_name"/></td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee"><t t-out="line.quantity"/></td></tr></table><p><a t-att-href="object._notification_url(warehouse=True)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none;border-radius:4px;display:inline-block' % (object.company_id.email_secondary_color or '#875A7B', object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud en Odoo</a></p>
+          <p>Cordialmente, <b>Gestión de Activos Institucionales</b></p><p style="color:#687381;font-size:12px">Mensaje automático de Gestión de Activos Institucionales. El acceso requiere iniciar sesión en Odoo.</p>
+        </div>
+      </field>
+    </record>
+    <record id="mail_template_cun_asset_returned" model="mail.template">
+      <field name="name">CUN Activos — Devolución completada</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Devolución de activos {{ object.name }} completada</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html">
+        <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#273142;max-width:650px">
+          <h2 t-att-style="'font-size:20px;color:%s;margin:0 0 16px' % (object.company_id.email_secondary_color or '#875A7B')">Devolución completada</h2><p>Buen día,</p><p>La devolución ha quedado finalizada y su acta oficial está disponible.</p>
+          <p><b>Referencia:</b> <t t-out="object.name"/></p>
+<p><b>Receptor / solicitante:</b> <t t-out="object.receiver_name"/><t t-if="object.environment_id"> (ubicación: <t t-out="object.environment_snapshot or object.environment_id.name"/>)</t></p><p>Puede consultar el acta de devolución dentro de Odoo.</p>
+          <p><a t-att-href="object._notification_url(warehouse=False)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none;border-radius:4px;display:inline-block' % (object.company_id.email_secondary_color or '#875A7B', object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud en Odoo</a></p>
+          <p>Cordialmente, <b>Gestión de Activos Institucionales</b></p><p style="color:#687381;font-size:12px">Mensaje automático de Gestión de Activos Institucionales. El acceso requiere iniciar sesión en Odoo.</p>
+        </div>
+      </field>
+    </record>
+    <record id="mail_template_cun_asset_portal_generic" model="mail.template">
+      <field name="name">CUN Activos — Firma segura y copia de acta</field>
+      <field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Acta de activos CUN</field>
+      <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field><field name="auto_delete" eval="False"/>
+      <field name="email_layout_xmlid">mail.mail_notification_light</field>
+      <field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html"><p>Notificación de activos CUN.</p></field>
+    </record>
+      <record id="mail_template_cun_asset_receipt_rejected" model="mail.template">
+      <field name="name">CUN Activos — Bienes no recibidos</field><field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Bienes no recibidos {{ object.name }}</field><field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/><field name="email_layout_xmlid">mail.mail_notification_light</field><field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html"><div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;max-width:650px"><h2 t-att-style="'color:%s' % (object.company_id.email_secondary_color or '#875A7B')">Bienes no recibidos</h2><p>Almacén debe verificar el retorno de los bienes no recibidos. La firma queda pendiente hasta regularizar Inventario.</p><p>Solicitud: <t t-out="object.name"/></p><p>Motivo: <t t-out="object.receipt_reason"/></p><ul><li t-foreach="object.line_ids.filtered(lambda l: l.receipt_status != 'accepted')" t-as="line"><t t-out="line.product_id.display_name"/> — <t t-out="line.lot_id.name"/></li></ul><p><a t-att-href="object._notification_url(warehouse=True)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none' % (object.company_id.email_secondary_color or '#875A7B',object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud</a></p><p>Gestión de Activos Institucionales CUN.</p></div></field>
+    </record>
+    <record id="mail_template_cun_asset_receipt_cancelled" model="mail.template">
+      <field name="name">CUN Activos — Asignación cancelada por no recepción</field><field name="model_id" ref="model_cun_asset_assignment"/>
+      <field name="subject">Asignación cancelada por no recepción {{ object.name }}</field><field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+      <field name="auto_delete" eval="False"/><field name="email_layout_xmlid">mail.mail_notification_light</field><field name="use_default_to" eval="False"/>
+      <field name="body_html" type="html"><div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;max-width:650px"><h2 t-att-style="'color:%s' % (object.company_id.email_secondary_color or '#875A7B')">Asignación cancelada por no recepción</h2><p>Ningún bien fue recibido. Se confirmó la regularización física y se canceló el expediente.</p><p>Solicitud: <t t-out="object.name"/></p><p>Motivo: <t t-out="object.receipt_reason"/></p><ul><li t-foreach="object.line_ids.filtered(lambda l: l.receipt_status != 'accepted')" t-as="line"><t t-out="line.product_id.display_name"/> — <t t-out="line.lot_id.name"/></li></ul><p><a t-att-href="object._notification_url(warehouse=False)" t-att-style="'background:%s;color:%s;padding:10px 16px;text-decoration:none' % (object.company_id.email_secondary_color or '#875A7B',object.company_id.email_primary_color or '#FFFFFF')">Ver solicitud</a></p><p>Gestión de Activos Institucionales CUN.</p></div></field>
+    </record>
+</data>
+</odoo>

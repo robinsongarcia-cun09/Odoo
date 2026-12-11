@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_cun_s3" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.cun.s3</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority" eval="95"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Integraciones CUN"
+                     string="Integraciones CUN"
+                     name="cun_erp_provider_management">
+                    <block title="Dominios y URLs CUN"
+                           name="cun_domain_configuration_block"
+                           groups="base.group_system">
+                        <setting string="Portal Proveedores CUN"
+                                 help="Dominio/base URL usado en enlaces externos para proveedores, cotizaciones, registro, documentos y firmas. Déjelo vacío para detectar automáticamente localhost, Odoo.sh o el host actual.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <label for="cun_portal_base_url" string="URL configurada" class="fw-bold"/>
+                                    <field name="cun_portal_base_url"
+                                           placeholder="https://proveedores.cun.edu.co"/>
+                                </div>
+                                <div class="mt8 text-muted">
+                                    <span class="fw-bold">URL efectiva: </span>
+                                    <field name="cun_portal_effective_url" class="d-inline" readonly="1"/>
+                                </div>
+                                <div class="mt4 text-muted">
+                                    <span class="fw-bold">Origen: </span>
+                                    <field name="cun_portal_url_source" class="d-inline" readonly="1"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Acceso interno / administrativo CUN"
+                                 help="Dominio/base URL usado en enlaces dirigidos a compradores, aprobadores y administradores. Déjelo vacío para usar el entorno actual automáticamente.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <label for="cun_internal_base_url" string="URL configurada" class="fw-bold"/>
+                                    <field name="cun_internal_base_url"
+                                           placeholder="https://compras.cun.edu.co"/>
+                                </div>
+                                <div class="mt8 text-muted">
+                                    <span class="fw-bold">URL efectiva: </span>
+                                    <field name="cun_internal_effective_url" class="d-inline" readonly="1"/>
+                                </div>
+                                <div class="mt4 text-muted">
+                                    <span class="fw-bold">Origen: </span>
+                                    <field name="cun_internal_url_source" class="d-inline" readonly="1"/>
+                                </div>
+                                <div class="mt16">
+                                    <button name="action_cun_test_domain_configuration"
+                                            type="object"
+                                            string="Comprobar resolución de URLs"
+                                            class="btn-secondary"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Comportamiento sin configuración"
+                                 help="Si las URLs se dejan vacías, el módulo usa el host actual de la petición. En procesos sin navegador, usa web.base.url de Odoo.">
+                            <div class="content-group text-muted mt8">
+                                <div><strong>Local:</strong> http://localhost:puerto detectado automáticamente.</div>
+                                <div><strong>Odoo.sh:</strong> usa el host actual de la rama mientras no se configure un dominio CUN.</div>
+                                <div><strong>Producción:</strong> configure los dominios CUN después de asociarlos en DNS/Odoo.sh.</div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Almacenamiento AWS S3 CUN"
+                           name="cun_s3_configuration_block"
+                           groups="cun_erp_provider_management.group_cun_s3_admin">
+                        <setting string="AWS S3 para documentos CUN"
+                                 help="Administra bucket, región, credenciales cifradas y valida la conexión real con AWS S3.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <span class="fw-bold">Estado: </span>
+                                    <field name="cun_s3_configuration_status"
+                                           class="d-inline"
+                                           readonly="1"/>
+                                </div>
+                                <div class="mt8" invisible="not cun_s3_last_test_at">
+                                    <span class="fw-bold">Última prueba: </span>
+                                    <field name="cun_s3_last_test_at"
+                                           class="d-inline"
+                                           readonly="1"/>
+                                </div>
+                                <div class="mt16">
+                                    <button name="action_cun_open_s3_configuration"
+                                            type="object"
+                                            string="Abrir Almacenamiento AWS S3 CUN"
+                                            class="btn-primary"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+<odoo noupdate="1">
+<record id="route_invoice" model="cun.erp.budget.route"><field name="name">Facturación electrónica</field><field name="code">invoice</field></record>
+<record id="route_collection" model="cun.erp.budget.route"><field name="name">Cuenta de cobro</field><field name="code">collection</field></record>
+<record id="route_travel" model="cun.erp.budget.route"><field name="name">Gastos de viaje</field><field name="code">travel</field><field name="requires_travel" eval="True"/></record>
+<record id="route_institutional" model="cun.erp.budget.route"><field name="name">Pagos institucionales</field><field name="code">institutional</field></record>
+<record id="route_petty_cash" model="cun.erp.budget.route"><field name="name">Caja menor</field><field name="code">petty_cash</field></record>
+<record id="route_purchase" model="cun.erp.budget.route"><field name="name">Compras</field><field name="code">purchase</field></record>
+<record id="route_expense" model="cun.erp.budget.route"><field name="name">Gastos</field><field name="code">expense</field></record>
+<record id="route_other" model="cun.erp.budget.route"><field name="name">Otros trámites</field><field name="code">other</field></record>
+</odoo>

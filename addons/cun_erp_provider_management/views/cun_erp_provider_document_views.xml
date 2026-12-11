@@ -1,0 +1,43 @@
+<odoo>
+    <data>
+        <record id="cun_erp_provider_document_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.provider.document.list</field>
+            <field name="model">cun.erp.provider.document</field>
+            <field name="arch" type="xml">
+                <list string="Documentos de proveedores" create="false" edit="false" delete="false">
+                    <field name="application_id"/>
+                    <field name="document_type"/>
+                    <field name="filename"/>
+                    <field name="expedition_date"/>
+                    <field name="upload_state"/>
+                    <field name="pdf_validated" optional="hide"/>
+                    <field name="content_validation_state" optional="show"/>
+                    <field name="document_class" optional="show"/>
+                    <field name="validation_engine" optional="hide"/>
+                    <field name="ai_agent_used" optional="show"/>
+                    <field name="ai_decision" optional="show"/>
+                    <field name="ai_confidence" optional="show"/>
+                    <field name="ai_model" optional="hide"/>
+                    <field name="content_validated_at" optional="hide"/>
+                    <field name="validation_summary" optional="show"/>
+                    <field name="sha256" optional="hide"/>
+                    <field name="uploaded_at"/>
+                    <field name="storage_key" string="Archivo S3"/>
+                    <field name="s3_bucket" optional="show"/>
+                    <field name="s3_custom_name" optional="hide"/>
+                    <button name="action_view_pdf"
+                            string="Ver PDF"
+                            type="object"
+                            icon="fa-file-pdf-o"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_erp_provider_document_action" model="ir.actions.act_window">
+            <field name="name">Documentos de proveedores</field>
+            <field name="res_model">cun.erp.provider.document</field>
+            <field name="view_mode">list</field>
+            <field name="view_id" ref="cun_erp_provider_document_view_list"/>
+        </record>
+    </data>
+</odoo>

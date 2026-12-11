@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_cun_service_receipt_company" model="ir.rule">
+        <field name="name">Recibidos de servicio CUN: compañías autorizadas</field>
+        <field name="model_id" ref="model_cun_purchase_service_receipt"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cun_service_receipt_line_company" model="ir.rule">
+        <field name="name">Líneas de recibidos de servicio CUN: compañías autorizadas</field>
+        <field name="model_id" ref="model_cun_purchase_service_receipt_line"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('receipt_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cun_service_movement_company" model="ir.rule">
+        <field name="name">Movimientos de servicios CUN: compañías</field>
+        <field name="model_id" ref="model_cun_purchase_service_movement"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cun_service_movement_line_company" model="ir.rule">
+        <field name="name">Detalle de movimientos de servicios CUN: compañías</field>
+        <field name="model_id" ref="model_cun_purchase_service_movement_line"/>
+        <field name="groups" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        <field name="domain_force">[('movement_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

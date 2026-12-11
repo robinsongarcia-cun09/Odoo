@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_cun_initial_act" model="report.paperformat">
+        <field name="name">CUN Actas de Compra A4</field><field name="default" eval="False"/>
+        <field name="format">A4</field><field name="orientation">Portrait</field>
+        <field name="margin_top">10</field><field name="margin_bottom">10</field>
+        <field name="margin_left">12</field><field name="margin_right">12</field><field name="dpi">90</field>
+    </record>
+    <record id="action_report_cun_purchase_initial_act" model="ir.actions.report">
+        <field name="name">Acta CUN</field><field name="model">cun.purchase.order.act</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cun_erp_provider_management.report_cun_purchase_initial_act</field>
+        <field name="report_file">cun_erp_provider_management.report_cun_purchase_initial_act</field>
+        <field name="paperformat_id" ref="paperformat_cun_initial_act"/>
+        <field name="print_report_name">('ACTA_FINAL_%s' if object.act_type == 'final' else 'ACTA_INICIAL_%s') % (object.order_id.name or 'OC')</field>
+    </record>
+
+    <template id="cun_act_header">
+        <div style="border-top:14px solid #85c900;padding-top:18px;">
+            <table style="width:100%;border-collapse:collapse;"><tr>
+                <td style="width:58%;vertical-align:top;"><img t-att-src="act.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png'" style="height:72px;max-width:240px;object-fit:contain;" alt="CUN"/></td>
+                <td style="width:22%;vertical-align:top;text-align:center;color:#536000;font-weight:bold;font-size:22px;">40<br/><span style="font-size:10px;letter-spacing:3px;color:#444;"><t t-out="act._cun_report_label('years')"/></span></td>
+                <td style="width:20%;vertical-align:top;text-align:right;color:#16833a;font-size:10px;font-weight:bold;">
+                    <t t-out="act._cun_report_label('date')"/>: <t t-out="act._cun_report_date().strftime('%d/%m/%Y')"/><br/>
+                    <t t-out="act._cun_report_label('code')"/>: <t t-out="'GJU-FO52' if act.act_type == 'final' else 'GJU-FO50'"/><br/>
+                    <t t-out="act._cun_report_label('page')"/>: <t t-out="page_label"/>
+                </td>
+            </tr></table>
+        </div>
+    </template>
+
+    <template id="cun_act_signatures">
+        <table style="width:100%;border-collapse:separate;border-spacing:18px 0;margin:38px -18px 0;"><tr>
+            <td style="width:50%;vertical-align:top;"><h3 style="color:#07863f;font-size:15px;"><t t-out="act._cun_report_label('cun_party')"/></h3>
+                <table style="width:100%;border-collapse:collapse;background:#f4f5f5;">
+                    <tr><td style="padding:9px;font-weight:bold;width:42%;"><t t-out="act._cun_report_label('requester_name')"/></td><td style="padding:9px;" t-out="act._cun_report_markup(act.cun_signed_by_name or 'Pendiente')"/></tr>
+                    <tr style="border-top:1px solid #ccc;"><td style="padding:9px;font-weight:bold;"><t t-out="act._cun_report_label('document')"/></td><td style="padding:9px;" t-out="act._cun_report_markup(act.cun_signed_document or 'Pendiente')"/></tr>
+                    <tr style="border-top:1px solid #ccc;"><td style="padding:9px;font-weight:bold;"><t t-out="act._cun_report_label('position')"/></td><td style="padding:9px;" t-out="act._cun_report_markup(act.cun_signed_position or 'Pendiente')"/></tr>
+                </table><div t-if="act.cun_signature_storage_key" style="height:72px;margin-top:9px;text-align:center;border-bottom:1px solid #aaa;"><img t-att-src="act._cun_signature_data_uri('cun')" style="max-height:68px;max-width:240px;"/></div>
+            </td>
+            <td style="width:50%;vertical-align:top;"><h3 style="color:#07863f;font-size:15px;"><t t-out="act._cun_report_label('counterparty')"/></h3>
+                <table style="width:100%;border-collapse:collapse;background:#f4f5f5;">
+                    <tr><td style="padding:9px;font-weight:bold;width:42%;"><t t-out="act._cun_report_label('representative_name')"/></td><td style="padding:9px;" t-out="act._cun_report_markup(act.provider_signed_by_name or 'Pendiente')"/></tr>
+                    <tr style="border-top:1px solid #ccc;"><td style="padding:9px;font-weight:bold;"><t t-out="act._cun_report_label('document')"/></td><td style="padding:9px;" t-out="act._cun_report_markup(act.provider_signed_document or 'Pendiente')"/></tr>
+                    <tr style="border-top:1px solid #ccc;"><td style="padding:9px;font-weight:bold;"><t t-out="act._cun_report_label('position')"/></td><td style="padding:9px;" t-out="act._cun_report_markup(act.provider_signed_position or 'Pendiente')"/></tr>
+                </table><div t-if="act.provider_signature_storage_key" style="height:72px;margin-top:9px;text-align:center;border-bottom:1px solid #aaa;"><img t-att-src="act._cun_signature_data_uri('provider')" style="max-height:68px;max-width:240px;"/></div>
+            </td>
+        </tr></table>
+    </template>
+
+    <template id="cun_act_control_changes">
+        <h3 style="color:#07863f;font-size:15px;margin-top:28px;"><t t-out="act._cun_report_label('change_control')"/></h3>
+        <table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#f1f2f2;border-top:1px solid #ccc;border-bottom:1px solid #ccc;">
+            <th style="padding:9px;text-align:left;width:20%;">Fecha</th><th style="padding:9px;text-align:left;width:20%;"><t t-out="act._cun_report_label('version')"/></th><th style="padding:9px;text-align:left;"><t t-out="act._cun_report_label('change_description')"/></th>
+        </tr></thead><tbody><tr style="border-bottom:1px solid #ccc;"><td style="padding:10px;">08-05-2017</td><td style="padding:10px;">00</td><td style="padding:10px;"><t t-out="act._cun_report_label('change_text')"/></td></tr></tbody></table>
+    </template>
+
+    <template id="report_cun_purchase_initial_act">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="act">
+            <t t-if="act.act_type == 'initial'">
+                <div class="page" style="font-family:'DejaVu Sans',Arial,sans-serif;color:#333;font-size:12px;position:relative;min-height:1000px;">
+                    <t t-set="page_label" t-value="'1 de 1'"/><t t-call="cun_erp_provider_management.cun_act_header"/>
+                    <h2 style="color:#07863f;font-size:20px;margin:24px 0 22px;"><t t-out="act._cun_report_label('initial_title')"/></h2>
+                    <p style="color:#087f3d;font-weight:bold;"><t t-out="act._cun_report_label('identification')"/><sup>1</sup>: <span style="color:#555;font-weight:normal;" t-out="act._cun_report_markup(act._cun_report_contract_reference())"/></p>
+                    <p style="color:#087f3d;font-weight:bold;margin-bottom:22px;"><t t-out="act._cun_report_label('contractor_identification')"/><sup>2</sup>: <span style="color:#555;font-weight:normal;" t-out="act._cun_report_markup(act.order_id.partner_id.display_name)"/></p>
+                    <p style="text-align:justify;line-height:1.55;"><t t-out="act._cun_report_label('initial_intro_a')"/> <strong t-out="act._cun_report_markup(act.city_name or 'Ciudad no informada')"/> <t t-out="act._cun_report_label('initial_intro_b')"/> <t t-out="act._cun_report_markup(act._cun_report_date_text())"/> <t t-out="act._cun_report_label('initial_intro_c')"/> <strong t-out="act._cun_report_markup(act.order_id.partner_id.display_name)"/> <t t-out="act._cun_report_label('initial_intro_d')"/> <strong t-out="act._cun_report_markup(act.cun_signed_by_name or 'Pendiente de firma CUN')"/> <t t-out="act._cun_report_label('initial_intro_e')"/></p>
+                    <p style="text-align:justify;line-height:1.55;margin-top:16px;"><t t-out="act._cun_report_label('initial_body')"/></p>
+                    <t t-call="cun_erp_provider_management.cun_act_signatures"/>
+                    <t t-call="cun_erp_provider_management.cun_act_control_changes"/>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="page" style="font-family:'DejaVu Sans',Arial,sans-serif;color:#333;font-size:10px;">
+                    <t t-set="page_label" t-value="'1 de 2'"/><t t-call="cun_erp_provider_management.cun_act_header"/>
+                    <h2 style="color:#07863f;font-size:20px;margin:22px 0 18px;"><t t-out="act._cun_report_label('final_title')"/></h2>
+                    <p style="color:#087f3d;font-weight:bold;"><t t-out="act._cun_report_label('identification')"/><sup>1</sup>: <span style="color:#555;font-weight:normal;" t-out="act._cun_report_markup(act._cun_report_contract_reference())"/></p>
+                    <p style="color:#087f3d;font-weight:bold;"><t t-out="act._cun_report_label('contractor_identification')"/><sup>2</sup>: <span style="color:#555;font-weight:normal;" t-out="act._cun_report_markup(act.order_id.partner_id.display_name)"/></p>
+                    <p style="text-align:justify;line-height:1.45;"><t t-out="act._cun_report_label('final_intro_a')"/> <strong t-out="act._cun_report_markup(act.city_name or 'Ciudad no informada')"/> <t t-out="act._cun_report_label('final_intro_b')"/> <t t-out="act._cun_report_markup(act._cun_report_date_text())"/> <t t-out="act._cun_report_label('final_intro_c')"/> <strong t-out="act._cun_report_markup(act.order_id.partner_id.display_name)"/> <t t-out="act._cun_report_label('final_intro_d')"/> <strong t-out="act._cun_report_markup(act.cun_signed_by_name or 'Pendiente de firma CUN')"/> <t t-out="act._cun_report_label('final_intro_e')"/></p>
+                    <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:9px;"><thead><tr style="background:#f1f2f2;border:1px solid #bbb;">
+                        <th style="padding:6px;text-align:left;"><t t-out="act._cun_report_label('reference')"/></th><th style="padding:6px;text-align:left;"><t t-out="act._cun_report_label('description')"/></th><th style="padding:6px;"><t t-out="act._cun_report_label('unit')"/></th><th style="padding:6px;text-align:right;"><t t-out="act._cun_report_label('quantity')"/></th><th style="padding:6px;text-align:right;"><t t-out="act._cun_report_label('unit_value')"/></th><th style="padding:6px;text-align:right;"><t t-out="act._cun_report_label('total_value')"/></th>
+                    </tr></thead><tbody>
+                        <t t-foreach="act.order_id.order_line" t-as="line"><tr t-if="not line.display_type" style="border-bottom:1px solid #ddd;">
+                            <td style="padding:6px;" t-out="line.product_id.default_code or '-'"/><td style="padding:6px;" t-out="act._cun_report_markup(line.name)"/><td style="padding:6px;text-align:center;" t-out="act._cun_report_markup(line.product_uom_id.name)"/><td style="padding:6px;text-align:right;" t-out="line.product_qty"/><td style="padding:6px;text-align:right;"><span t-field="line.price_unit"/></td><td style="padding:6px;text-align:right;"><span t-field="line.price_subtotal"/></td>
+                        </tr></t>
+                    </tbody></table>
+                    <table style="width:45%;margin-left:auto;margin-top:10px;border-collapse:collapse;"><tr><td style="padding:4px;font-weight:bold;"><t t-out="act._cun_report_label('subtotal')"/></td><td style="padding:4px;text-align:right;"><span t-field="act.order_id.amount_untaxed"/></td></tr><tr><td style="padding:4px;font-weight:bold;"><t t-out="act._cun_report_label('tax')"/></td><td style="padding:4px;text-align:right;"><span t-out="act.order_id.amount_tax"/></td></tr><tr><td style="padding:4px;font-weight:bold;"><t t-out="act._cun_report_label('total')"/></td><td style="padding:4px;text-align:right;font-weight:bold;"><span t-field="act.order_id.amount_total"/></td></tr></table>
+                    <p style="text-align:justify;line-height:1.45;margin-top:14px;"><t t-out="act._cun_report_label('final_body')"/></p>
+                    <t t-call="cun_erp_provider_management.cun_act_signatures"/>
+                </div>
+                <div class="page" style="font-family:'DejaVu Sans',Arial,sans-serif;color:#333;font-size:11px;">
+                    <t t-set="page_label" t-value="'2 de 2'"/><t t-call="cun_erp_provider_management.cun_act_header"/>
+                    <t t-call="cun_erp_provider_management.cun_act_control_changes"/>
+                    <div style="margin-top:28px;font-size:8px;color:#555;"><p><sup>1</sup> <t t-out="act._cun_report_label('footnote1')"/></p><p><sup>2</sup> <t t-out="act._cun_report_label('footnote2')"/></p></div>
+                </div>
+            </t>
+        </t></t>
+    </template>
+</odoo>

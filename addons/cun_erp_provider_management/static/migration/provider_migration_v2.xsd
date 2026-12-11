@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="cunProviderMigration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="providers">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="provider" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="identity">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="documentType">
+                            <xs:complexType mixed="true"><xs:attribute name="code" type="xs:string" use="required"/></xs:complexType>
+                          </xs:element>
+                          <xs:element name="documentNumber" type="xs:string"/>
+                          <xs:element name="personType">
+                            <xs:complexType mixed="true"><xs:attribute name="code" type="xs:string" use="required"/></xs:complexType>
+                          </xs:element>
+                          <xs:element name="legalName" type="xs:string"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="contact">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="email" type="xs:string"/>
+                          <xs:element name="phone" type="xs:string"/>
+                          <xs:element name="address">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="street" type="xs:string"/>
+                                <xs:element name="street2" type="xs:string" minOccurs="0"/>
+                                <xs:element name="zip" type="xs:string" minOccurs="0"/>
+                                <xs:element name="country"><xs:complexType mixed="true"><xs:attribute name="code" type="xs:string" use="required"/></xs:complexType></xs:element>
+                                <xs:element name="state"><xs:complexType mixed="true"><xs:attribute name="code" type="xs:string" use="optional"/></xs:complexType></xs:element>
+                                <xs:element name="city" type="xs:string"/>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="economicSector"><xs:complexType mixed="true"><xs:attribute name="code" type="xs:string" use="required"/></xs:complexType></xs:element>
+                    <xs:element name="categories">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="subcategory" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType mixed="true">
+                              <xs:attribute name="externalId" type="xs:string" use="required"/>
+                              <xs:attribute name="categoryCode" type="xs:string" use="required"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="tax">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="majorContributor" type="xs:boolean"/>
+                          <xs:element name="selfRetainer" type="xs:boolean"/>
+                          <xs:element name="companyType" type="xs:string"/>
+                          <xs:element name="vatRegime" type="xs:string"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="banking">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="bank"><xs:complexType mixed="true"><xs:attribute name="externalId" type="xs:string" use="required"/></xs:complexType></xs:element>
+                          <xs:element name="accountNumber" type="xs:string"/>
+                          <xs:element name="accountType" type="xs:string"/>
+                          <xs:element name="accountName" type="xs:string"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="portal">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="access" type="xs:boolean"/>
+                          <xs:element name="login" type="xs:string" minOccurs="0"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="documents" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="document" minOccurs="0" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="filename" type="xs:string"/>
+                                <xs:element name="s3Key" type="xs:string"/>
+                                <xs:element name="bucket" type="xs:string" minOccurs="0"/>
+                                <xs:element name="expeditionDate" type="xs:date" minOccurs="0"/>
+                              </xs:sequence>
+                              <xs:attribute name="type" use="required">
+                                <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="rut"/><xs:enumeration value="identity"/><xs:enumeration value="bank_reference"/></xs:restriction></xs:simpleType>
+                              </xs:attribute>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="source" minOccurs="0">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="system" type="xs:string"/>
+                          <xs:element name="originalStatus" type="xs:string" minOccurs="0"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="externalId" type="xs:string" use="required"/>
+                  <xs:attribute name="status" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="generatedAt" type="xs:dateTime" use="optional"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="cun_erp_economic_sector_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.economic.sector.list</field>
+            <field name="model">cun.erp.economic.sector</field>
+            <field name="arch" type="xml">
+                <list string="Sectores económicos">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="activities_sector"/>
+                    <field name="external_id" optional="hide"/>
+                    <field name="active" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_erp_economic_sector_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.economic.sector.form</field>
+            <field name="model">cun.erp.economic.sector</field>
+            <field name="arch" type="xml">
+                <form string="Sector económico">
+                    <sheet>
+                        <div class="alert alert-info" role="alert">
+                            Puede crear tantos sectores económicos como necesite la CUN.
+                            El <strong>Código</strong> debe ser único. El
+                            <strong>ID externo</strong> solo es necesario cuando el sector
+                            proviene de una integración o migración externa.
+                        </div>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="name"/>
+                            </group>
+                            <group>
+                                <field name="external_id"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="activities_sector"
+                                   placeholder="Ej. Comercio - Servicios - Logística..."/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="cun_erp_economic_sector_action" model="ir.actions.act_window">
+            <field name="name">Sectores económicos</field>
+            <field name="res_model">cun.erp.economic.sector</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('cun_erp_economic_sector_view_list')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('cun_erp_economic_sector_view_form')})]"/>
+        </record>
+    </data>
+</odoo>

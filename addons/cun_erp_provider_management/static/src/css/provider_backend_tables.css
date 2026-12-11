@@ -1,0 +1,799 @@
+/*
+ * CUN Provider documents - stable nested list layout.
+ *
+ * This class is applied only to provider-document x2many fields.
+ * It prevents the browser/list renderer from progressively recalculating
+ * column widths after actions such as "Ver PDF".
+ */
+
+.o_form_view .cun_provider_document_table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+
+.o_form_view .cun_provider_document_table .o_list_renderer {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto;
+}
+
+.o_form_view .cun_provider_document_table .o_list_table {
+    width: 100% !important;
+    min-width: 760px;
+    table-layout: fixed;
+}
+
+.o_form_view .cun_provider_document_table .o_list_table th,
+.o_form_view .cun_provider_document_table .o_list_table td {
+    min-width: 0;
+}
+
+.o_form_view .cun_provider_document_table .o_list_table th:not(.o_list_button),
+.o_form_view .cun_provider_document_table .o_list_table td:not(.o_list_button) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.o_form_view .cun_provider_document_table .o_list_button {
+    width: 110px;
+    min-width: 110px;
+    white-space: nowrap;
+}
+
+
+/* CUN Requisition quotation traffic-light indicators. */
+.o_list_view .cun_quotation_traffic_light,
+.o_list_renderer .cun_quotation_traffic_light {
+    text-align: center !important;
+    font-size: 1.45rem !important;
+    line-height: 1 !important;
+    font-weight: 700;
+    min-width: 78px;
+}
+
+.o_list_view .cun_quotation_traffic_light .o_field_widget,
+.o_list_renderer .cun_quotation_traffic_light .o_field_widget {
+    font-size: 1.45rem !important;
+    line-height: 1 !important;
+}
+
+
+/* =====================================================================
+   v185 - Comparador Cotizador
+   ===================================================================== */
+
+.o_form_view .cun-v185-comparison-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+}
+
+.o_form_view .cun-v185-comparison-table th,
+.o_form_view .cun-v185-comparison-table td {
+    min-width: 220px;
+    max-width: 360px;
+    padding: 10px 12px;
+    vertical-align: top;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word;
+}
+
+.o_form_view .cun-v185-comparison-table th:first-child,
+.o_form_view .cun-v185-comparison-table td:first-child {
+    min-width: 260px;
+    max-width: 320px;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+}
+
+.o_form_view .cun-v185-comparison-table thead th {
+    background: #f6f8fb;
+}
+
+.o_form_view .cun-v185-comparison-table .table-secondary td,
+.o_form_view .cun-v185-comparison-table td.table-secondary {
+    background: #eef2f6;
+}
+
+
+/* =====================================================================
+   v185 - Lista Requisiciones: color solo donde comunica estado
+   ===================================================================== */
+
+.o_list_renderer .cun-v185-requisition-list tbody tr > td {
+    color: var(--body-color, #212529);
+}
+
+.o_list_renderer .cun-v185-requisition-list tbody tr:hover > td {
+    background-color: rgba(15, 118, 110, 0.035);
+}
+
+.o_list_renderer .cun-v185-requisition-list .badge {
+    font-weight: 650;
+}
+
+
+/* =====================================================================
+   v187 - JSON técnico legible en Contactos
+   ===================================================================== */
+.o_cun_json_pretty {
+    max-height: 520px;
+    overflow: auto;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #d8dee8;
+    border-radius: 8px;
+    background: #f7f9fc;
+    color: #172033;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.o_cun_json_empty {
+    padding: 12px 0;
+}
+
+/* CUN adjudicación: el rojo es un AVISO DE CAMPO VACÍO, no un estado fijo.
+   Aplica a las dos modalidades que reutilizan cun_selection_reason.
+   El navegador actualiza :placeholder-shown al escribir/borrar el texto.
+   IMPORTANTE: no usar required en estas vistas, porque el comparador necesita
+   guardar antes de abrirse. Python sigue exigiendo la justificación al enviar. */
+.o_form_view .o_field_widget.cun_selection_reason_attention textarea:placeholder-shown {
+    background-color: #fff4f4;
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.12rem rgba(220, 53, 69, 0.12);
+}
+/* Con contenido, el campo recupera colores y bordes nativos de Odoo. */
+.o_form_view .o_field_widget.cun_selection_reason_attention textarea:not(:placeholder-shown) {
+    background-color: var(--o-input-bg, #fff);
+    border-color: var(--o-input-border-color, #ced4da);
+    box-shadow: none;
+}
+/* La etiqueta solo se destaca cuando SU campo está vacío. En Odoo 19 la
+   etiqueta y el widget conviven en .o_wrap_field / .o_inner_group. */
+.o_form_view .o_wrap_field:has(.cun_selection_reason_attention textarea:placeholder-shown) label[for*="cun_selection_reason"],
+.o_form_view .o_wrap_field:has(.cun_selection_reason_attention textarea:placeholder-shown) .o_form_label[for*="cun_selection_reason"],
+.o_form_view .o_inner_group:has(.cun_selection_reason_attention textarea:placeholder-shown) label[for*="cun_selection_reason"],
+.o_form_view .o_inner_group:has(.cun_selection_reason_attention textarea:placeholder-shown) .o_form_label[for*="cun_selection_reason"] {
+    color: #b42318 !important;
+    font-weight: 700;
+}
+
+
+/* v19.0.8.20.00 — UX del comparador por producto */
+.o_form_view .cun-help-icon {
+    cursor: help;
+    opacity: 0.62;
+    font-size: 0.95rem;
+}
+.o_form_view .cun-help-icon:hover,
+.o_form_view .cun-help-icon:focus {
+    opacity: 0.9;
+}
+.o_form_view .o_field_x2many .o_list_renderer .o_data_row td {
+    vertical-align: middle;
+}
+.o_form_view .o_field_x2many[name="correction_line_ids"] .o_list_renderer table thead th {
+    white-space: nowrap;
+}
+.o_form_view .o_field_x2many[name="correction_line_ids"] .o_list_renderer table tbody td {
+    white-space: nowrap;
+}
+.o_form_view .o_field_x2many[name="correction_line_ids"] .o_list_renderer table tbody td:nth-child(1),
+.o_form_view .o_field_x2many[name="correction_line_ids"] .o_list_renderer table tbody td:nth-child(2) {
+    white-space: normal;
+}
+
+/* 19.0.8.20.02: navegación de ofertas por producto */
+.o_form_view .cun-product-offer-navigator .cun-product-navigation,
+.o_form_view .cun-product-offer-navigator .cun-product-offer-panel {
+    min-width: 0;
+}
+.o_form_view .cun-product-offer-navigator .o_list_renderer {
+    overflow-x: auto;
+}
+.o_form_view .cun-product-offer-navigator .o_list_renderer .o_data_row:hover {
+    background: rgba(9, 118, 110, .06);
+}
+.o_form_view .cun-product-offer-navigator .o_list_renderer .o_list_table td {
+    vertical-align: middle;
+}
+@media (min-width: 992px) {
+    .o_form_view .cun-product-navigation {
+        border-right: 1px solid var(--border-color, #d7dde3);
+        padding-right: 1rem;
+    }
+}
+
+/* Selección en matriz: un ganador por producto, sin refrescar el modal */
+.cun-offer-matrix-widget .cun-matrix-choice { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; padding: 6px 9px; border: 1px solid #bcc8d2; border-radius: 6px; font-weight: 600; font-size: 0.9rem; background: #fff; }
+.cun-offer-matrix-widget .cun-matrix-check { accent-color: #0b736d; width: 16px; height: 16px; cursor: pointer; }
+.cun-offer-matrix-widget .cun-chosen-offer { outline: 2px solid #64b898; outline-offset: -2px; }
+
+.cun-offer-matrix-widget .cun-matrix-selection-tags { margin: 12px 0; padding: 10px; border-top: 1px solid #d7dfe5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cun-offer-matrix-widget .cun-matrix-tag { background: #eef5f3; border: 1px solid #cbded8; border-radius: 14px; padding: 4px 9px; font-size: .85rem; }
+
+/* 19.0.8.20.12: modal independiente y matriz de dos ejes.
+   Una sola politica para el scroll del comparador. */
+.o_dialog:has(.cun-cmp-wizard-form) .modal-dialog {
+    max-width: min(96vw, 1320px) !important;
+    width: min(96vw, 1320px) !important;
+}
+.o_dialog:has(.cun-cmp-wizard-form) .modal-content,
+.o_dialog:has(.cun-cmp-wizard-form) .modal-body,
+.cun-cmp-wizard-form,
+.cun-cmp-wizard-form .cun-cmp-wizard-content,
+.cun-cmp-wizard-form .cun-ux-section,
+.cun-cmp-wizard-form .o_field_widget,
+.cun-cmp-wizard-form .cun-offer-matrix-widget {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+}
+.o_dialog:has(.cun-cmp-wizard-form) .modal-body,
+.cun-cmp-wizard-form .cun-cmp-wizard-content {
+    overflow-x: hidden !important;
+}
+.cun-cmp-wizard-form .cun-offer-matrix-widget {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+}
+.cun-cmp-wizard-form .cun-offer-matrix-widget .cun-cmp-scroll {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 52vh;
+    min-height: 300px;
+    max-height: 560px;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    border: 1px solid #d8dee5;
+    border-radius: 8px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table {
+    width: max-content !important;
+    min-width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table :is(td, th) {
+    min-width: 195px;
+    max-width: 280px;
+    padding: 9px 12px;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f2f5f9;
+    box-shadow: inset 0 -2px 0 #c5cfdb;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table :is(th,td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    min-width: 230px;
+    max-width: 270px;
+    background: #fff;
+    box-shadow: inset -2px 0 0 #d8dee5;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table thead th:first-child {
+    z-index: 8;
+    background: #f2f5f9;
+}
+.cun-cmp-wizard-form .cun-offer-matrix-widget > :not(.cun-cmp-scroll),
+.cun-cmp-wizard-form .cun-matrix-selection-tags,
+.cun-cmp-wizard-form .cun-matrix-selection-tags * {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .cun-cmp-wizard-form .cun-offer-matrix-widget .cun-cmp-scroll {
+      height: 46vh;
+      min-height: 250px;
+  }
+}
+
+
+/* 19.0.8.20.13 — legibilidad reforzada de columnas en la matriz */
+.o_dialog:has(.cun-cmp-wizard-form) .modal-dialog {
+    max-width: min(98vw, 1500px) !important;
+    width: min(98vw, 1500px) !important;
+}
+.cun-cmp-wizard-form .cun-offer-matrix-widget .cun-cmp-scroll {
+    height: 56vh;
+    min-height: 360px;
+    max-height: 640px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table {
+    font-size: 15px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table :is(td, th) {
+    min-width: 320px;
+    max-width: 420px;
+    padding: 12px 16px;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table :is(th,td):first-child,
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-product-col-header {
+    min-width: 300px;
+    max-width: 360px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-col-header {
+    min-width: 340px;
+    max-width: 420px;
+    background: #f3f6fa;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-head-name {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #162331;
+    margin-bottom: 2px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-head-badge .badge {
+    font-size: .83rem;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-head-origin,
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-head-confidence {
+    margin-top: 6px;
+    line-height: 1.35;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody tr:nth-child(even) td:not(.table-secondary) {
+    background: #fcfdff;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody td strong {
+    color: #14202d;
+}
+
+/* 19.0.8.20.16 — Evidencia: scroll HORIZONTAL solamente.
+   Vertical natural de la pagina; modal interactivo no afectado. */
+.o_form_view .cun-comparison-evidence { min-width:0; max-width:100%; }
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll {
+    display:block; width:100%; max-width:100%; max-height:none !important;
+    overflow-x:auto !important; overflow-y:hidden !important;
+    overscroll-behavior-x:contain;
+    border:1px solid #d7dfe7; border-radius:8px;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll table {
+    width:max-content; min-width:100%; border-collapse:separate;
+    border-spacing:0; margin:0 !important; table-layout:auto; font-size:14px;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll :is(th,td) {
+    min-width:265px; width:265px; max-width:320px; padding:13px 16px;
+    line-height:1.5; vertical-align:top; white-space:normal;
+    overflow-wrap:break-word; border-right:1px solid #e3e8ee;
+    border-bottom:1px solid #e3e8ee;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll thead th {
+    background:#eff3f8; color:#192837; font-weight:700;
+    border-bottom:2px solid #c7d2df;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll :is(th,td):first-child {
+    position:sticky; left:0; z-index:2; min-width:245px;
+    width:245px; max-width:285px; background:#fff;
+    box-shadow:2px 0 0 #d1dce7;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll thead th:first-child {
+    z-index:3; background:#eff3f8;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll tbody tr:nth-child(even) td:not(:first-child) {
+    background:#fbfcfe;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll tbody tr:hover td {
+    background:#f1f7f6;
+}
+.o_form_view .cun-comparison-evidence .cun-evidence-table-scroll tbody td strong {
+    color:#152536; font-weight:700;
+}
+
+
+/* 19.0.8.20.28 — Los mismos botones se renderizan tanto en el
+   panel de control como en el contenido del formulario al usar button_box.
+   Dejar visible SOLO la instancia elevada al panel de control. No afectar
+   las otras cajas de botones nativas ni otros formularios. */
+.o_form_view .o_form_renderer .cun-cpe-buttonbox,
+.o_form_view .o_form_sheet_bg > .cun-cpe-buttonbox {
+    display: none !important;
+}
+
+/* El button_box de la barra superior conserva el aspecto nativo, con
+   espacio suficiente para título, contador y descripción sin superposición. */
+.o_control_panel .cun-cpe-buttonbox {
+    display: inline-flex !important;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    max-width: 100%;
+}
+.o_control_panel .cun-cpe-buttonbox > .oe_stat_button {
+    box-sizing: border-box;
+    min-width: 205px;
+    min-height: 54px;
+    padding: 6px 11px !important;
+    align-items: center;
+    white-space: normal;
+}
+.o_control_panel .cun-cpe-buttonbox > .oe_stat_button .o_stat_info {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.15;
+}
+.o_control_panel .cun-cpe-buttonbox .o_stat_text {
+    display: block;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.15 !important;
+    order: 1;
+    white-space: normal;
+}
+.o_control_panel .cun-cpe-buttonbox .o_stat_value {
+    display: block;
+    font-size: 18px !important;
+    font-weight: 750;
+    line-height: 1.1 !important;
+    order: 2;
+    white-space: nowrap;
+}
+.o_control_panel .cun-cpe-buttonbox .o_stat_subtext {
+    display: block;
+    font-size: 11px !important;
+    font-weight: 400;
+    line-height: 1.2 !important;
+    order: 3;
+    color: #667085;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+    .o_control_panel .cun-cpe-buttonbox > .oe_stat_button {
+        min-width: 190px;
+        padding: 8px 10px !important;
+    }
+    .o_control_panel .cun-cpe-buttonbox .o_stat_text {
+        font-size: 12px !important;
+    }
+}
+
+/* 19.0.8.20.40 — Matriz de ofertas: eliminar franjas blancas al desplazar.
+   Las cabeceras de sección ya no tienen colspan y mantienen el mismo numero
+   de celdas que las filas de productos. No alterar el scroll independiente. */
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table thead th {
+    z-index: 15;
+    background-color: #f2f5f9;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table thead th:first-child {
+    z-index: 17;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody td:first-child {
+    z-index: 2;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody td[colspan] {
+    position: static !important;
+    z-index: auto !important;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody tr.cun-cmp-section-row > td {
+    background-color: #e9eff5 !important;
+    border-top: 1px solid #cad5e0;
+    border-bottom: 1px solid #cad5e0;
+    height: 44px;
+    vertical-align: middle;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody tr.cun-cmp-section-row > td:first-child {
+    background-color: #e9eff5 !important;
+    z-index: 3;
+}
+
+/* 19.0.8.20.41 — Comparador compacto sin sacrificar información.
+   El scroll de ambos ejes sigue aislado en la MATRIZ; los detalles opcionales
+   están fuera, sin crear otra zona horizontal de desplazamiento. */
+.cun-cmp-wizard-form .cun-cmp-main-section > summary,
+.cun-cmp-wizard-form .cun-cmp-correction-section > summary {
+    cursor: pointer;
+    line-height: 1.25;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table :is(th,td) {
+    min-width: 245px;
+    max-width: 325px;
+    padding: 9px 12px;
+    font-size: 13px;
+    line-height: 1.3;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table :is(th,td):first-child,
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-product-col-header {
+    min-width: 225px;
+    max-width: 290px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-col-header {
+    min-width: 245px;
+    max-width: 325px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table .cun-provider-head-name {
+    font-size: 14px;
+    line-height: 1.22;
+    margin-bottom: 5px;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table thead th {
+    background: #f2f5f9;
+    z-index: 15;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table thead th:first-child {
+    z-index: 17;
+}
+.cun-cmp-wizard-form .cun-cmp-scroll .cun-v185-comparison-table tbody td:first-child {
+    z-index: 2;
+}
+.cun-cmp-wizard-form .cun-cmp-source-label {
+    display: inline-block;
+    border: 1px solid #d5e2e2;
+    border-radius: 4px;
+    background: #eaf5f2;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: #315f57;
+    font-weight: 600;
+}
+.cun-cmp-wizard-form .cun-cmp-offer-total {
+    font-size: 14px;
+    font-weight: 650;
+    color: #1f2937;
+}
+.cun-cmp-wizard-form .cun-cmp-offer-breakdown {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #586578;
+    white-space: normal;
+}
+.cun-cmp-wizard-form .cun-offer-matrix-widget .cun-matrix-choice {
+    margin-top: 6px;
+    font-size: 12px;
+    padding: 5px 7px;
+}
+.cun-cmp-wizard-form .cun-cmp-extra-details {
+    margin-top: 10px;
+    border: 1px solid #d9e0e6;
+    border-radius: 6px;
+    background: #fff;
+    max-width: 100%;
+}
+.cun-cmp-wizard-form .cun-cmp-extra-details > summary {
+    display: list-item;
+    cursor: pointer;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #344457;
+}
+.cun-cmp-wizard-form .cun-cmp-extra-details[open] > summary {
+    border-bottom: 1px solid #e5eaf0;
+    background: #f6f8fa;
+}
+.cun-cmp-wizard-form .cun-cmp-extra-body {
+    padding: 12px;
+}
+.cun-cmp-wizard-form .cun-cmp-provider-detail + .cun-cmp-provider-detail {
+    border-top: 1px solid #e1e6ed;
+    margin-top: 12px;
+    padding-top: 12px;
+}
+.cun-cmp-wizard-form .cun-cmp-provider-detail h6 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.cun-cmp-wizard-form .cun-cmp-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 5px 14px;
+}
+.cun-cmp-wizard-form .cun-cmp-meta-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid #eff2f5;
+    min-width: 0;
+    font-size: 12px;
+}
+.cun-cmp-wizard-form .cun-cmp-meta-item span {
+    color: #657184;
+}
+.cun-cmp-wizard-form .cun-cmp-meta-item strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.cun-cmp-wizard-form .cun-cmp-assisted-summary {
+    margin-top: 12px;
+    padding: 11px 12px;
+    background: #f7f9fb;
+    border: 1px solid #d9e0e6;
+    border-radius: 6px;
+}
+.cun-cmp-wizard-form .cun-cmp-assisted-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.cun-cmp-wizard-form .cun-cmp-assisted-summary .table-responsive {
+    margin-top: 6px !important;
+}
+.cun-cmp-wizard-form .cun-cmp-assisted-summary table {
+    font-size: 12px;
+}
+.cun-cmp-wizard-form .cun-cmp-conclusion {
+    margin: 6px 0 8px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+.cun-cmp-wizard-form .cun-cmp-extraction-notes {
+    padding: 9px 12px 9px 32px;
+    margin: 0;
+    font-size: 12px;
+}
+@media (max-width: 767px) {
+    .cun-cmp-wizard-form .cun-cmp-meta-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* El campo de justificación usa únicamente los estilos required nativos de Odoo. */
+
+/* CPE-FO02: la pestaña Descripción advierte visualmente solo en borrador
+   cuando falta la justificación. No es una validación de guardado. */
+.o_form_view .o_notebook_headers .nav-link.o_cun_reason_tab_attention {
+    color: #b42318 !important;
+    font-weight: 600;
+}
+.o_form_view .o_notebook_headers .nav-link.o_cun_reason_tab_attention:hover,
+.o_form_view .o_notebook_headers .nav-link.o_cun_reason_tab_attention.active {
+    color: #a21c14 !important;
+}
+
+/* 19.0.8.20.104 — evaluaciones CUN identificables en comparación única y múltiple. */
+.cun-cmp-wizard-form .cun-cmp-assisted-summary .table-responsive {
+    overflow-x: auto;
+}
+.cun-cmp-wizard-form .cun-cmp-assisted-summary table th,
+.cun-cmp-wizard-form .cun-cmp-assisted-summary table td {
+    vertical-align: top;
+    padding: 9px 11px;
+}
+.cun-cmp-wizard-form .cun-cmp-assisted-summary table th:nth-child(5),
+.cun-cmp-wizard-form .cun-cmp-assisted-summary table td:nth-child(5) {
+    min-width: 165px;
+}
+.cun-cmp-wizard-form .cun-cmp-history-origin {
+    background: #f6f8fb;
+    border-left: 3px solid #7584a3;
+    border-radius: 3px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.cun-cmp-wizard-form .cun-cmp-history-help > summary {
+    display: list-item;
+    white-space: normal;
+}
+
+.cun-cmp-wizard-form .cun-provider-head-performance {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #4c5a70;
+    font-weight: 600;
+    white-space: normal;
+}
+
+
+/* 19.0.8.20.105 — la evidencia de la requisición comparte el análisis
+   de desempeño CUN del modal, sin repetir reglas ni pesos. */
+.o_form_view .cun-comparison-evidence .cun-cmp-assisted-summary {
+    margin-top: 22px;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #d9e0e6;
+    border-radius: 8px;
+    min-width: 0;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-assisted-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-assisted-summary .table-responsive {
+    overflow-x: auto;
+    max-width: 100%;
+    margin-top: 10px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-assisted-summary table {
+    font-size: 13px;
+    min-width: 780px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-assisted-summary table :is(th, td) {
+    vertical-align: top;
+    padding: 8px 10px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-assisted-summary table :is(th, td):nth-child(5) {
+    min-width: 170px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-history-origin {
+    background: #f1f4f9;
+    border-left: 3px solid #7584a3;
+    padding: 10px 12px;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-extra-details {
+    border-top: 1px solid #e3e8ed;
+    margin-top: 12px;
+    padding-top: 8px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-extra-details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    white-space: normal;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-extra-body {
+    margin-top: 10px;
+}
+.o_form_view .cun-comparison-evidence .cun-cmp-conclusion {
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+/* CUN: mostrar todos los seriales con el widget nativo de etiquetas. */
+.o_form_view .o_cun_native_serial_tags .o_field_tags,
+.o_form_view .o_cun_native_serial_tags .o_field_many2many_tags {
+    display: flex; flex-wrap: wrap; white-space: normal; overflow: visible;
+    max-width: none; gap: .25rem;
+}
+.o_form_view td:has(.o_cun_native_serial_tags) {min-width: 230px; max-width: 520px;}
+
+/* v130: native serial/lot pills and the required status share ONE column. */
+.o_form_view td:has(.o_cun_receipt_serial_tags) {
+    min-width: 260px;
+    max-width: 520px;
+    white-space: normal;
+}
+.o_cun_receipt_serial_tags {
+    min-width: 240px;
+    max-width: 100%;
+    white-space: normal;
+}
+.o_cun_receipt_serial_tags .o_tag {
+    max-width: 100%;
+}
+.o_cun_receipt_serial_tags .o_tag_badge_text {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+}

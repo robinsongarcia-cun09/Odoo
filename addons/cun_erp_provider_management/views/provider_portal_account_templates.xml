@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_details_cun_form"
+              inherit_id="portal.portal_my_details"
+              name="CUN - Perfil básico del proveedor">
+        <xpath expr="//form[@name='address_form']" position="attributes">
+            <attribute name="class" add="cun-provider-account-form" separator=" "/>
+        </xpath>
+
+        <xpath expr="//div[@name='address_details']" position="before">
+            <div t-if="cun_portal_provider_account"
+                 class="cun-provider-account-notice mb-3">
+                <i class="fa fa-info-circle me-2"/>
+                <span>
+                    Los cambios guardados aquí actualizan tu contacto en Odoo
+                    y quedan registrados en la trazabilidad interna de CUN.
+                </span>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_address_fields_cun_provider"
+              inherit_id="portal.address_form_fields"
+              name="CUN - Campos de proveedor en Mi cuenta">
+
+
+        <xpath expr="//input[@name='email']" position="attributes">
+            <attribute name="t-att-readonly">cun_portal_provider_account and 'readonly' or None</attribute>
+        </xpath>
+
+        <xpath expr="//div[@id='div_phone']" position="after">
+            <div t-if="cun_portal_provider_account"
+                 id="div_cun_economic_sector"
+                 class="col-lg-12 mb-2">
+                <label class="col-form-label" for="o_cun_economic_sector_id">
+                    Sector económico CUN
+                </label>
+                <select id="o_cun_economic_sector_id"
+                        name="cun_economic_sector_id"
+                        class="form-select"
+                        required="required">
+                    <option value="">Seleccione un sector...</option>
+                    <option t-foreach="cun_economic_sectors"
+                            t-as="sector"
+                            t-att-value="sector.id"
+                            t-att-selected="sector.id == partner_sudo.cun_economic_sector_id.id">
+                        <t t-out="sector.code"/> - <t t-out="sector.name"/>
+                    </option>
+                </select>
+            </div>
+        </xpath>
+
+        <xpath expr="//div[@id='div_vat']" position="after">
+            <div t-if="cun_portal_provider_account"
+                 class="col-12 mb-2 cun-provider-id-lock-note">
+                <small class="form-text text-muted">
+                    El tipo y número de identificación están bloqueados para proteger
+                    la trazabilidad del proveedor. Si necesitas modificarlos, contacta a CUN.
+                </small>
+            </div>
+        </xpath>
+
+        <xpath expr="//select[@id='o_state_id']" position="attributes">
+            <attribute name="data-cun-portal-state-select">1</attribute>
+        </xpath>
+
+        <xpath expr="//div[@id='div_city']" position="before">
+            <div t-if="cun_use_city_catalog"
+                 id="div_city_cun"
+                 class="col-md-8 mb-2">
+                <label class="col-form-label" for="o_cun_city_id">Ciudad</label>
+                <select id="o_cun_city_id"
+                        name="city_id"
+                        class="form-select"
+                        required="required"
+                        data-cun-portal-city-select="1">
+                    <option value="">Seleccione una ciudad...</option>
+                    <option t-foreach="cun_cities"
+                            t-as="city"
+                            t-att-value="city.id"
+                            t-att-data-state-id="city.state_id.id"
+                            t-att-selected="city.id == cun_current_city_id">
+                        <t t-out="city.name"/>
+                    </option>
+                </select>
+            </div>
+        </xpath>
+
+    </template>
+
+</odoo>

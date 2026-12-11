@@ -1,0 +1,26 @@
+<odoo>
+    <data>
+        <record id="cun_erp_provider_rejection_wizard_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.provider.rejection.wizard.form</field>
+            <field name="model">cun.erp.provider.rejection.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Rechazar solicitud de proveedor">
+                    <group>
+                        <field name="application_id"/>
+                        <field name="rejection_reason"
+                               placeholder="Indique claramente el motivo del rechazo..."/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm_reject"
+                                string="Confirmar rechazo"
+                                type="object"
+                                class="btn-primary"/>
+                        <button string="Cancelar"
+                                special="cancel"
+                                class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

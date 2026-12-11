@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="view_cun_asset_account_link_wizard_form" model="ir.ui.view">
+    <field name="name">cun.asset.account.link.wizard.form</field>
+    <field name="model">cun.asset.account.link.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Vincular activo contable">
+        <group>
+          <field name="registry_id" readonly="1"/>
+          <field name="company_id" invisible="1"/>
+          <field name="account_asset_id" options="{'no_create': True, 'no_create_edit': True}"/>
+        </group>
+        <footer>
+          <button name="action_confirm" type="object" string="Guardar vínculo" class="btn-primary"/>
+          <button string="Cancelar" special="cancel" class="btn-secondary"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+</odoo>

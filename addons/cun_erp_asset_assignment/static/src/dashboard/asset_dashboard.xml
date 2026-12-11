@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="cun_erp_asset_assignment.AssetDashboard">
+  <div class="o_cun_dashboard">
+    <div class="o_cun_dashboard_header">
+      <div><h2>Inventario de activos</h2><div class="o_cun_dashboard_subtitle">Disponibilidad y asignaciones por sede · Datos de Odoo Inventario</div></div>
+
+    </div>
+    <t t-if="state.loading"><div class="o_cun_dashboard_empty" role="status">Consultando existencias y activos…</div></t>
+    <t t-elif="state.error">
+      <div class="o_cun_dashboard_load_error" role="alert">
+        <i class="fa fa-exclamation-circle" aria-hidden="true"/>
+        <div><strong>No fue posible cargar el inventario de activos.</strong><p>Comprueba tu conexión y vuelve a intentarlo. Si el problema continúa, contacta al administrador.</p></div>
+        <button class="btn btn-primary" t-on-click="() => this.loadData()">Reintentar</button>
+      </div>
+    </t>
+    <t t-else="">
+      <div class="o_cun_dashboard_filters">
+        <div class="o_cun_dashboard_top_filters">
+          <label class="o_cun_dashboard_control o_cun_dashboard_search"><span>Buscar</span><input class="form-control" type="search" placeholder="Producto, referencia, placa, serie o custodio" t-att-value="state.search" t-on-input="(ev) => this.setFilter('search', ev)"/></label>
+          <button class="btn btn-outline-success" t-att-class="state.onlyAvailable ? 'btn-success text-white' : 'btn-outline-success'" t-on-click="toggleAvailable">Solo disponibles</button>
+          <button class="btn btn-outline-secondary" t-on-click="resetFilters">Limpiar filtros</button>
+        </div>
+        <div class="o_cun_dashboard_filter_grid">
+          <div class="o_cun_dashboard_control"><span>Compañía</span><SelectMenu choices="filterChoices.company" value="state.company" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectFilter('company', value)"><t t-esc="filterLabel('company')"/></SelectMenu></div>
+          <div class="o_cun_dashboard_control"><span>Sede / almacén</span><SelectMenu choices="filterChoices.site" value="state.site" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectFilter('site', value)"><t t-esc="filterLabel('site')"/></SelectMenu></div>
+          <div class="o_cun_dashboard_control"><span>Ubicación / área</span><SelectMenu choices="filterChoices.location" value="state.location" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectFilter('location', value)"><t t-esc="filterLabel('location')"/></SelectMenu></div>
+          <div class="o_cun_dashboard_control"><span>Categoría</span><SelectMenu choices="filterChoices.category" value="state.category" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectFilter('category', value)"><t t-esc="filterLabel('category')"/></SelectMenu></div>
+          <div class="o_cun_dashboard_control"><span>Estado</span><SelectMenu choices="filterChoices.status" value="state.status" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectFilter('status', value)"><t t-esc="filterLabel('status')"/></SelectMenu></div>
+
+          <t t-if="state.can_manage"><label class="o_cun_dashboard_control"><span>Colaborador custodio</span><input type="search" class="form-control" placeholder="Buscar por colaborador o ubicación compartida" t-att-value="state.custodian" t-on-input="(ev) => this.setFilter('custodian', ev)" list="cun_asset_custodians" autocomplete="off"/><datalist id="cun_asset_custodians"><t t-foreach="uniqueOptions('custodian')" t-as="name" t-key="name"><option t-att-value="name"/></t></datalist></label></t>
+          <div class="o_cun_dashboard_control"><span>Disponibilidad</span><SelectMenu choices="filterChoices.availability" value="state.availability" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectFilter('availability', value)"><t t-esc="filterLabel('availability')"/></SelectMenu></div>
+        </div>
+      </div>
+      <div class="o_cun_dashboard_kpis">
+        <div class="o_cun_kpi o_cun_kpi_available"><span>Disponibles</span><strong t-esc="formatCount(stats.available)"/></div>
+        <div class="o_cun_kpi o_cun_kpi_assigned"><span>Asignados</span><strong t-esc="formatCount(stats.assigned)"/></div>
+        <button type="button" class="o_cun_kpi o_cun_kpi_review o_cun_kpi_action" t-on-click="openPending" title="Abrir las solicitudes pendientes que coinciden con los filtros"><span>Solicitudes pendientes <i class="fa fa-external-link" aria-hidden="true"/></span><strong t-esc="formatCount(stats.pending)"/></button>
+      </div>
+      <div class="o_cun_dashboard_hint">Disponible: sin custodia, sin reserva y sin solicitud activa. Solicitudes pendientes: expedientes únicos de entrega, firma o devolución; no incluye borradores. Reparación / daño sigue disponible como filtro. Las series con una solicitud abierta, incluso borrador, no se pueden solicitar de nuevo.</div>
+      <div class="o_cun_dashboard_panel o_cun_dashboard_site_panel">
+        <h3>Bienes asignados frente al total por sede</h3>
+        <p class="o_cun_dashboard_hint">Asignados / Total de bienes registrados</p>
+        <t t-foreach="sites" t-as="site" t-key="site.key">
+          <div class="o_cun_dashboard_site_row">
+            <span t-esc="site.name"/><div class="o_cun_dashboard_bar"><div class="o_cun_dashboard_bar_fill" t-att-style="'width:' + site.percentage + '%'"/></div><small><t t-esc="formatCount(site.assigned)"/> / <t t-esc="formatCount(site.total)"/></small>
+          </div>
+        </t>
+        <t t-if="!sites.length"><div class="o_cun_dashboard_empty">No hay existencias para los filtros seleccionados.</div></t>
+      </div>
+      <div class="o_cun_dashboard_panel o_cun_dashboard_table_panel">
+        <div class="o_cun_dashboard_tabs">
+          <button class="btn" t-att-class="state.mode === 'individual' ? 'btn-primary' : 'btn-outline-secondary'" t-on-click="() => this.setMode('individual')">Bienes individuales</button>
+          <button class="btn" t-att-class="state.mode === 'summary' ? 'btn-primary' : 'btn-outline-secondary'" t-on-click="() => this.setMode('summary')">Resumen por producto y sede</button>
+        </div>
+        <div class="o_cun_dashboard_table_controls">
+          <div class="o_cun_dashboard_control"><span>Ordenar por</span><SelectMenu choices="filterChoices.sort" value="state.sort" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectTableOption('sort', value)"><t t-esc="filterLabel('sort')"/></SelectMenu></div>
+          <div class="o_cun_dashboard_control"><span>Dirección</span><SelectMenu choices="filterChoices.direction" value="state.direction" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectTableOption('direction', value)"><t t-esc="filterLabel('direction')"/></SelectMenu></div>
+          <div class="o_cun_dashboard_control"><span>Por página</span><SelectMenu choices="filterChoices.pageSize" value="state.pageSize" searchable="true" required="true" autoSort="false" searchPlaceholder="'Buscar...'" togglerClass="'o_cun_select_toggle'" onSelect="(value) => this.selectTableOption('pageSize', value)"><t t-esc="filterLabel('pageSize')"/></SelectMenu></div>
+        </div>
+        <div class="table-responsive"><table class="table table-hover o_cun_dashboard_table"><thead><tr>
+          <t t-if="state.mode === 'individual'"><th>Placa</th><th>Producto / referencia</th><th>Serie o lote</th><th>Categoría</th><th>Sede / ubicación</th><t t-if="state.can_manage"><th>Custodio</th></t><th>Disponibilidad</th><th>Ficha</th></t>
+          <t t-else=""><th>Producto / referencia</th><th>Categoría</th><th>Sede</th><th>Existencias</th><th>Disponibles</th><th>Asignados</th><th>Acción</th></t>
+        </tr></thead><tbody>
+          <t t-foreach="currentPageRows" t-as="row" t-key="row.key">
+            <tr t-if="state.mode === 'individual'">
+              <td t-esc="row.plaque || 'Sin placa'"/><td><strong t-esc="row.product"/><small t-esc="row.reference"/></td>
+              <td t-esc="row.serial || 'Sin serie'"/><td t-esc="row.category"/><td><t t-esc="row.site"/><small t-esc="row.location"/><small t-if="row.environment"><t t-if="row.state !== 'assigned'">Destino previsto: </t><t t-else="">Ubicación compartida: </t><t t-esc="row.environment"/></small></td>
+              <t t-if="state.can_manage"><td t-esc="row.custodian || '—'"/></t>
+              <td><span class="o_cun_availability" t-att-class="row.state === 'assigned' ? 'is-assigned' : (row.state === 'maintenance' ? 'is-review' : (row.available_qty &gt; 0 ? 'is-available' : 'is-unavailable'))" t-esc="row.state_label"/></td>
+              <td><button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.inspect(row)">Consultar</button></td>
+            </tr>
+            <tr t-else=""><td><strong t-esc="row.product"/><small t-esc="row.reference"/></td><td t-esc="row.category"/><td t-esc="row.site"/><td t-esc="formatCount(row.quantity)"/><td t-esc="formatCount(row.available_qty)"/><td t-esc="formatCount(row.assigned)"/><td><t t-if="row.tracking === 'serial' &amp;&amp; row.available_qty &gt; 0"><button class="btn btn-sm btn-outline-primary" t-on-click="() => this.requestSummary(row)">Solicitar</button></t><t t-else=""><span class="text-muted">Serie / stock requerido</span></t></td></tr>
+          </t>
+          <tr t-if="!currentPageRows.length"><td colspan="8" class="text-center py-4">No se encontraron bienes con los filtros seleccionados.</td></tr>
+        </tbody></table></div>
+        <div class="o_cun_dashboard_pager"><span><t t-esc="displayedRows.length"/> resultados</span><div><button class="btn btn-sm btn-outline-secondary" t-att-disabled="state.page &lt;= 1" t-on-click="() => this.gotoPage(state.page - 1)">Anterior</button><span class="mx-2">Página <t t-esc="state.page"/> de <t t-esc="pageCount"/></span><button class="btn btn-sm btn-outline-secondary" t-att-disabled="state.page &gt;= pageCount" t-on-click="() => this.gotoPage(state.page + 1)">Siguiente</button></div></div>
+      </div>
+      <t t-if="state.truncated"><div class="alert alert-warning">El inventario supera el límite de visualización del panel. Utilice las vistas nativas de Inventario para consultar el detalle completo.</div></t>
+      <t t-if="state.selected"><div class="o_cun_dashboard_modal_backdrop" t-on-click="closeDetail"><div class="o_cun_dashboard_modal" t-on-click.stop="(ev) => ev.stopPropagation()"><div class="o_cun_dashboard_modal_header"><h3>Ficha del bien</h3></div>
+        <h4 t-esc="state.selected.product"/><dl><dt>Referencia</dt><dd t-esc="state.selected.reference || '—'"/><dt>Placa</dt><dd t-esc="state.selected.plaque || 'Sin placa'"/><dt>Número de serie o lote</dt><dd t-esc="state.selected.serial || 'No registrado'"/><dt>Sede</dt><dd t-esc="state.selected.site"/><dt>Ubicación</dt><dd t-esc="state.selected.location"/><t t-if="state.selected.environment"><dt t-if="state.selected.state === 'assigned'">Ubicación compartida</dt><dt t-else="">Destino previsto</dt><dd t-esc="state.selected.environment"/></t><dt>Estado</dt><dd t-esc="state.selected.state_label"/><t t-if="state.selected.assignment_id &amp;&amp; state.selected.assignment_name"><dt>Solicitud vinculada</dt><dd t-esc="state.selected.assignment_name"/></t><t t-if="state.can_manage"><dt>Custodio</dt><dd t-esc="state.selected.custodian || 'Sin asignar'"/></t></dl>
+        <div class="d-flex justify-content-end gap-2"><button t-if="state.can_open_product" class="btn btn-outline-primary" t-on-click="() => this.openProduct(state.selected)">Ver producto</button><t t-if="state.selected.assignment_id"><button class="btn btn-primary" t-on-click="() => this.openAssignment(state.selected)">Ver solicitud</button></t><t t-elif="state.selected.tracking === 'serial' &amp;&amp; state.selected.available_qty &gt; 0"><button class="btn btn-primary" t-on-click="() => this.requestNew(state.selected)">Crear solicitud</button></t><button class="btn btn-outline-secondary" t-on-click="closeDetail">Cerrar</button></div>
+      </div></div></t>
+    </t>
+  </div>
+</t>
+</templates>

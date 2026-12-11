@@ -1,0 +1,312 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <record id="view_cun_asset_assignment_list" model="ir.ui.view">
+    <field name="name">cun.asset.assignment.list</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="arch" type="xml">
+      <list string="Solicitudes de activos" create="1" delete="1" decoration-success="state == 'assigned'" decoration-muted="state in ('returned', 'cancelled', 'rejected')">
+        <field name="name" string="Número de solicitud"/>
+        <field name="operation_label" string="Operación" optional="show"/>
+        <field name="requester_id" string="Solicitante"/>
+        <field name="warehouse_id" string="Sede de origen"/>
+        <field name="company_id" string="Compañía" groups="base.group_multi_company"/>
+        <field name="assignment_type" optional="show"/>
+        <field name="environment_id" optional="show" string="Ubicación compartida"/>
+        <field name="employee_id" string="Colaborador que recibirá el activo"/>
+        <field name="return_parent_id" optional="show" string="Entrega original"/>
+        <field name="state" string="Estado" widget="badge"/>
+        <field name="return_flow_stage" widget="badge" optional="show"/>
+        <field name="pending_return_count" optional="show" string="Devoluciones pendientes"/>
+        <field name="initial_load" string="Carga inicial" optional="hide"/>
+        <field name="create_date" string="Fecha de solicitud"/>
+        <field name="delivered_at" string="Fecha de entrega"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_asset_assignment_list_custody" model="ir.ui.view">
+    <field name="name">cun.asset.assignment.list.custody</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="arch" type="xml">
+      <list string="Equipos entregados a colaboradores" create="0" delete="0" decoration-muted="state == 'returned'">
+        <field name="name" string="Número de asignación"/>
+        <field name="operation_label" string="Operación" optional="show"/>
+        <field name="requester_id" string="Solicitante"/>
+        <field name="warehouse_id" string="Sede de origen"/>
+        <field name="company_id" string="Compañía" groups="base.group_multi_company"/>
+        <field name="assignment_type" optional="show"/>
+        <field name="environment_id" optional="show" string="Ubicación compartida"/>
+        <field name="employee_id" string="Colaborador que recibió"/>
+        <field name="return_parent_id" optional="show" string="Entrega original"/>
+        <field name="state" string="Estado" widget="badge"/>
+        <field name="create_date" string="Fecha de solicitud"/>
+        <field name="delivered_at" string="Fecha de entrega"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_asset_assignment_search" model="ir.ui.view">
+    <field name="name">cun.asset.assignment.search</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="return_parent_id" string="Entrega original"/>
+        <field name="requester_id"/>
+        <field name="employee_id"/>
+        <field name="environment_id" string="Ubicación compartida"/>
+        <field name="assignment_type"/>
+        <field name="warehouse_id"/>
+        <filter name="draft" string="Borradores" domain="[('state','=','draft')]"/>
+        <filter name="rejected_cancelled" string="Rechazadas / Canceladas" domain="[('state','in',('rejected','cancelled'))]"/>
+        <filter name="pending" string="Solicitudes pendientes" domain="[('return_parent_id','=',False), '|', ('state','in',('submitted','approved','preparing','awaiting_signature','return_requested','return_transfer','return_signature')), ('return_child_ids','any',[('state','in',('return_requested','return_transfer','return_signature'))])]"/>
+        <separator/>
+        <filter name="pending_delivery" string="Entregas pendientes" domain="[('state','in',('submitted','approved','preparing','awaiting_signature'))]"/>
+        <filter name="pending_return" string="Devoluciones pendientes" domain="[('return_parent_id','=',False), '|', ('state','in',('return_requested','return_transfer','return_signature')), ('return_child_ids','any',[('state','in',('return_requested','return_transfer','return_signature'))])]"/>
+        <separator/>
+        <filter name="assignment_individual" string="Individual" domain="[('assignment_type','=','individual')]"/>
+        <filter name="assignment_shared" string="Uso compartido" domain="[('assignment_type','=','shared')]"/>
+        <separator/>
+        <filter name="assignments_only" string="Asignaciones originales" domain="[('return_parent_id','=',False)]"/>
+        <separator/>
+        <filter name="return_operations" string="Devoluciones vinculadas" domain="[('return_parent_id','!=',False)]"/>
+        <separator/>
+        <filter name="pending_custodian_change" string="Cambios de responsable pendientes" domain="[('pending_custodian_change','=',True)]" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+        <filter name="in_use" string="En custodia" domain="[('state','=','assigned')]"/>
+        <filter name="returned" string="Devueltos" domain="[('state','=','returned')]"/>
+        <group>
+          <filter name="group_state" string="Estado" context="{'group_by':'state'}"/>
+          <filter name="group_company" string="Compañía" context="{'group_by':'company_id'}"/>
+          <filter name="group_requester" string="Solicitante" context="{'group_by':'requester_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="view_cun_asset_assignment_form" model="ir.ui.view">
+    <field name="name">cun.asset.assignment.form</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="arch" type="xml">
+      <form string="Solicitud y entrega de activo CUN" create="1" delete="1">
+        <header>
+          <button name="action_receive_return" type="object" string="Recibir devolución" class="btn-primary" invisible="state not in ('return_requested','return_transfer') and return_receive_count != 1" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <field name="return_receive_count" invisible="1"/>
+          <field name="return_company_to_sign" invisible="1"/>
+          <field name="return_employee_to_sign" invisible="1"/>
+          <field name="return_nonreturn_count" invisible="1"/>
+          <button name="action_sign_linked_return_company" type="object" string="Firmar recibido (CUN)" class="btn-primary" invisible="return_parent_id or state == 'return_signature' or return_company_to_sign != 1" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_sign_linked_return_employee" type="object" string="Firmar devolución" class="btn-secondary" invisible="return_parent_id or state == 'return_signature' or return_employee_to_sign != 1" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_open_nonreturn" type="object" string="Registrar no devolución" class="btn-secondary" invisible="return_nonreturn_count != 1" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_issue_technology_clearance" type="object" string="Generar paz y salvo" class="btn-primary" invisible="state != 'returned' or assignment_type != 'individual' or return_parent_id or clearance_at" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <field name="clearance_at" invisible="1"/>
+          <button name="action_open_return_origin" type="object" string="Volver a la asignación original" invisible="not return_parent_id" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_submit" type="object" string="Enviar a almacén" class="btn-primary" invisible="state != 'draft'" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_approve" type="object" string="Continuar solicitud antigua" invisible="state != 'submitted'" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_open_rejection_wizard" type="object" string="Rechazar solicitud" invisible="state not in ('submitted', 'approved')" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_prepare_delivery" type="object" string="Preparar entrega" class="btn-primary" invisible="state != 'approved'" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_open_delivery_picking" type="object" string="Validar traslado en Inventario" class="btn-primary" icon="fa-truck" invisible="state != 'preparing' or delivery_transfer_done or delivery_transfer_cancelled or delivery_no_move" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_retry_cancelled_delivery" type="object" string="Recrear traslado cancelado" class="btn-primary" invisible="state != 'preparing' or not delivery_transfer_cancelled" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_confirm_delivery" type="object" string="Continuar a recepción" class="btn-primary" invisible="state != 'preparing' or (not delivery_transfer_done and not delivery_no_move)" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_preview_delivery_acta" type="object" string="Ver acta PDF" class="btn-primary" icon="fa-file-pdf-o" invisible="state != 'awaiting_signature' or receipt_pending" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_sign_delivery_company" type="object" string="Firmar entrega (CUN)" class="btn-secondary" invisible="state != 'awaiting_signature' or delivery_company_signature or not receipt_ready" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_resend_delivery_signed_copy" type="object" string="Reenviar copia de entrega" class="btn-secondary" invisible="not delivery_s3_key" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_resend_return_signed_copy" type="object" string="Reenviar copia de devolución" class="btn-secondary" invisible="not return_s3_key" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_resend_delivery_portal_invitation" type="object" string="Enviar enlace de firma al colaborador" class="btn-secondary" invisible="state != 'awaiting_signature' or delivery_employee_signature or warehouse_shared" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_resend_return_portal_invitation" type="object" string="Enviar enlace de devolución al colaborador" class="btn-secondary" invisible="state != 'return_signature' or return_employee_signature or warehouse_shared" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_open_receipt_wizard" type="object" string="Confirmar recepción" class="btn-primary" invisible="state != 'awaiting_signature' or receipt_decided or delivery_employee_signature or not can_sign_as_employee" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_open_receipt_wizard" type="object" string="Registrar no recepción" class="btn-secondary" invisible="state != 'awaiting_signature' or receipt_decided or delivery_employee_signature or can_sign_as_employee" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_prepare_receipt_rejection" type="object" string="Preparar / ver retorno de no recibidos" class="btn-primary" invisible="state != 'awaiting_signature' or not receipt_pending or delivery_no_move" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_confirm_receipt_rejection" type="object" string="Confirmar retorno de no recibidos" class="btn-secondary" invisible="state != 'awaiting_signature' or not receipt_pending or (not receipt_return_prepared and not delivery_no_move)" groups="cun_erp_asset_assignment.group_cun_asset_manager" confirm="¿Confirma que Almacén recibió físicamente las series rechazadas y verificó su ubicación?"/>
+          <field name="receipt_decided" invisible="1"/>
+          <field name="receipt_pending" invisible="1"/>
+          <field name="receipt_ready" invisible="1"/>
+          <field name="receipt_return_prepared" invisible="1"/>
+          <button name="action_sign_delivery_employee" type="object" string="Firmar recepción" class="btn-secondary" invisible="state != 'awaiting_signature' or delivery_employee_signature or not can_sign_as_employee or not receipt_ready" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_prepare_custody_successor" type="object" string="Preparar nueva asignación" class="btn-primary" invisible="state != 'returned' or not change_target_type or custody_change_next_id" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_open_return_wizard" type="object" string="Solicitud" class="btn-primary" invisible="state != 'assigned' or not has_returnable_lines" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_cancel_legacy_custodian_changes" type="object" string="Cancelar propuestas anteriores" invisible="state != 'assigned' or not pending_custodian_change" groups="cun_erp_asset_assignment.group_cun_asset_manager" confirm="¿Cancelar las propuestas antiguas de cambio sin acta de este expediente? La custodia actual se conserva."/>
+          <button name="action_preview_return_acta" type="object" string="Ver acta de devolución PDF" class="btn-primary" icon="fa-file-pdf-o" invisible="state != 'return_signature'" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <button name="action_sign_return_company" type="object" string="Firmar recibido (CUN)" class="btn-secondary" invisible="state != 'return_signature' or return_company_signature" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          <button name="action_sign_return_employee" type="object" string="Firmar devolución" class="btn-secondary" invisible="state != 'return_signature' or return_employee_signature or not can_sign_as_employee" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+          <field name="can_sign_as_employee" invisible="1"/>
+          <field name="delivery_transfer_done" invisible="1"/>
+          <field name="delivery_no_move" invisible="1"/>
+          <field name="return_no_move" invisible="1"/>
+          <field name="return_transfer_done" invisible="1"/>
+          <field name="state" readonly="1" widget="statusbar" statusbar_visible="draft,approved,preparing,awaiting_signature,assigned,returned" invisible="return_flow_stage or return_parent_id or state in ('return_requested','return_transfer','return_signature')"/>
+          <field name="state" readonly="1" widget="statusbar" statusbar_visible="return_requested,return_transfer,return_signature,returned" invisible="return_flow_stage or (not return_parent_id and state not in ('return_requested','return_transfer','return_signature'))"/>
+          <field name="return_flow_stage" widget="statusbar" readonly="1" statusbar_visible="requested,received,done" invisible="not return_flow_stage"/>
+          <field name="warehouse_shared" invisible="1"/>
+          <field name="legacy_shared_custody" invisible="1"/>
+          <field name="has_returnable_lines" invisible="1"/>
+          <field name="pending_custodian_change" invisible="1"/>
+        </header>
+        <sheet>
+          <div invisible="not receipt_pending" class="text-warning mb-2">
+            <span class="fa fa-exclamation-circle" title="Almacén debe confirmar el retorno físico de los bienes no recibidos antes de firmar o cancelar." role="img" aria-label="Retorno de bienes no recibidos pendiente"/> Retorno pendiente</div>
+          <field name="pending_return_count" invisible="1"/>
+          <div class="oe_button_box" name="button_box">
+            <button name="action_open_inventory_transfers" type="object" class="oe_stat_button" icon="fa-truck" string="Traslados de Inventario" invisible="not delivery_picking_id and not return_picking_id and not return_child_ids" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+          </div>
+          <div class="oe_title">
+            <div class="text-muted" invisible="not return_parent_id">Devolución vinculada a la asignación original</div>
+            <h1>
+              <field name="name" readonly="1" nolabel="1"/>
+            </h1>
+          </div>
+          <group>
+            <group string="Datos de la solicitud">
+              <field name="assignment_type" readonly="custody_change_from_id or state != 'draft'"/>
+              <field name="warehouse_id" string="Sede de origen" readonly="custody_change_from_id or state != 'draft'" required="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+              <field name="source_location_id" string="Ubicación del bien" force_save="1" readonly="custody_change_from_id or state != 'draft' or line_ids" domain="[('id', 'in', available_location_ids)]" options="{'no_create': True, 'no_open': True}"/>
+              <field name="environment_id" required="assignment_type == 'shared'" readonly="custody_change_from_id or state != 'draft'" domain="[('company_id','=',company_id),('active','=',True)]" context="{'cun_asset_show_warehouse': True}" options="{'no_create':True, 'no_open':True}" string="Ubicación compartida"/>
+              <field name="environment_warehouse_id" invisible="not environment_id" readonly="1" options="{'no_open':True}"/>
+              <field name="environment_location_id" invisible="not environment_id"/>
+              <field name="employee_id" invisible="warehouse_shared" required="not warehouse_shared and state != 'draft'" readonly="custody_change_from_id or state != 'draft'" options="{'no_create': True}"/>
+              <field name="environment_snapshot" invisible="1"/>
+              <field name="representative_snapshot" invisible="1"/>
+              <field name="delivery_physical_note" invisible="not delivery_no_move" readonly="state != 'preparing'" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+              <field name="department_id" readonly="1" invisible="warehouse_shared"/>
+              <field name="portal_contact_email" invisible="assignment_type == 'shared'" widget="email" groups="cun_erp_asset_assignment.group_cun_asset_manager" placeholder="Solo si requiere un correo alternativo para firma"/>
+              <field name="delivery_transfer_cancelled" invisible="1"/>
+              <field name="return_transfer_cancelled" invisible="1"/>
+              <field name="available_location_ids" invisible="1"/>
+              <field name="available_product_ids" invisible="1"/>
+              <field name="available_lot_ids" invisible="1"/>
+              <field name="reason" readonly="custody_change_from_id or state != 'draft'" placeholder="Ej.: equipo para ingreso de colaborador"/>
+            </group>
+            <group string="Seguimiento">
+              <field name="requester_id" readonly="1"/>
+              <field name="return_parent_id" invisible="not return_parent_id" readonly="1"/>
+              <field name="change_target_type" invisible="1"/>
+              <field name="change_target_label" invisible="not change_target_type" readonly="1"/>
+              <field name="custody_change_from_id" invisible="not custody_change_from_id" readonly="1"/>
+              <field name="custody_change_next_id" invisible="not custody_change_next_id" readonly="1"/>
+              <field name="company_id" string="Compañía" readonly="custody_change_from_id or state != 'draft'" groups="base.group_multi_company"/>
+              <field name="delivered_at" readonly="1" invisible="not delivered_at"/>
+              <field name="initial_load" readonly="1" invisible="not initial_load"/>
+              <field name="initial_import_id" readonly="1" invisible="not initial_import_id"/>
+              <field name="approver_id" invisible="1"/>
+              <field name="approved_at" invisible="1"/>
+              <field name="rejection_reason" string="Motivo del rechazo" readonly="1" invisible="state not in ('rejected','cancelled')"/>
+              <field name="receipt_reason" readonly="1" invisible="not receipt_reason"/>
+              <field name="receipt_decided_at" readonly="1" invisible="not receipt_decided" string="Fecha de confirmación de recepción"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Bienes de la operación">
+              <field name="line_ids" readonly="custody_change_from_id or state not in ('draft', 'approved')">
+                <list editable="bottom" create="1" delete="1">
+                  <field name="id" column_invisible="True"/>
+                  <field name="product_id" string="Bien disponible (serie única)" readonly="parent.state != 'draft'" domain="[('id', 'in', parent.available_product_ids), ('is_storable', '=', True), ('tracking', '=', 'serial')]" options="{'no_create':True,'no_open':True}"/>
+                  <button name="action_open_product" type="object" icon="fa-external-link" string="Ver producto" invisible="not id" groups="cun_erp_asset_assignment.group_cun_asset_admin"/>
+                  <field name="quantity" readonly="parent.state != 'draft'"/>
+                  <field name="notes" string="Características / observaciones" readonly="parent.state != 'draft'"/>
+                  <field name="lot_id" string="Número de serie disponible" readonly="parent.state != 'draft'" domain="[('id', 'in', parent.available_lot_ids), ('product_id', '=', product_id)]" options="{'no_create': True, 'no_open': True}" required="parent.state == 'draft'"/>
+                  <field name="registry_id" string="Bien patrimonial (si existe)" readonly="parent.state != 'approved'" groups="cun_erp_asset_assignment.group_cun_asset_manager" optional="hide"/>
+                  <field name="patrimonial_code" string="Código patrimonial" readonly="parent.state != 'approved'" groups="cun_erp_asset_assignment.group_cun_asset_manager" optional="hide"/>
+                  <field name="equipment_id" readonly="1" optional="hide" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <field name="purchase_order_id" readonly="1" optional="hide" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <field name="account_asset_id" readonly="0" optional="hide" groups="account.group_account_user"/>
+                  <field name="receipt_status" readonly="1" column_invisible="not parent.receipt_decided"/>
+                  <field name="receipt_damaged" readonly="1" column_invisible="not parent.receipt_decided" optional="hide"/>
+                  <field name="warehouse_custodian_id" readonly="1" column_invisible="True"/>
+                  <field name="requested_custodian_id" readonly="1" column_invisible="True"/>
+                  <field name="return_line_status" readonly="1" column_invisible="parent.state not in ('assigned','returned','return_requested','return_transfer','return_signature')" optional="show"/>
+                  <field name="return_inspection_display" readonly="1" optional="show" column_invisible="parent.state not in ('assigned','returned','return_requested','return_transfer','return_signature')"/>
+                  <field name="return_case_id" readonly="1" column_invisible="True" optional="show" string="Devolución vinculada"/>
+                </list>
+              </field>
+            </page>
+            <page string="Actas e historial">
+              <separator string="Devoluciones" invisible="not return_child_ids or return_parent_id"/>
+              <field name="return_child_ids" readonly="1" nolabel="1" options="{'no_open': True}" invisible="not return_child_ids or return_parent_id" string="Devoluciones">
+                <list create="0" edit="0" delete="0" open_form_view="0">
+                  <field name="nonreturn_at" column_invisible="True"/>
+                  <field name="return_reason"/>
+                  <field name="return_warehouse_id" optional="hide"/>
+                  <field name="state" column_invisible="True"/>
+                  <field name="return_flow_stage" widget="badge" string="Estado"/>
+                  <field name="nonreturn_reason" optional="hide"/>
+                  <field name="returned_at"/>
+                  <field name="return_company_signed_at" column_invisible="True"/>
+                  <field name="return_employee_signed_at" column_invisible="True"/>
+                  <field name="can_sign_as_employee" column_invisible="True"/>
+                  <field name="warehouse_shared" column_invisible="True"/>
+                  <field name="return_s3_key" column_invisible="True"/>
+                  <field name="change_target_type" column_invisible="True"/>
+                  <field name="custody_change_next_id" optional="hide"/>
+                  <button name="action_open_nonreturn" type="object" string="Registrar no devolución" invisible="state != 'return_requested' or nonreturn_at" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <button name="action_receive_return" type="object" string="Recibir devolución" invisible="state not in ('return_requested','return_transfer')" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <button name="action_preview_return_acta" type="object" string="Ver acta" invisible="state != 'return_signature'" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+                  <button name="action_sign_return_company" type="object" string="Firmar recibido (CUN)" invisible="state != 'return_signature' or return_company_signed_at" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <button name="action_sign_return_employee" type="object" string="Firmar devolución" invisible="state != 'return_signature' or return_employee_signed_at or not can_sign_as_employee" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+                  <button name="action_prepare_custody_successor" type="object" string="Preparar nueva asignación" invisible="state != 'returned' or not change_target_type or custody_change_next_id" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <button name="action_resend_return_portal_invitation" type="object" string="Enviar enlace de firma" invisible="state != 'return_signature' or return_employee_signed_at or warehouse_shared" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                </list>
+              </field>
+              <group string="Detalle de devolución" invisible="return_child_ids or state not in ('return_requested','return_transfer','return_signature','returned')">
+                <group>
+                  <field name="return_reason" readonly="1"/>
+                  <field name="return_notes" readonly="1"/>
+                  <field name="return_physical_note" invisible="not return_no_move" readonly="state != 'return_transfer'" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <field name="returned_at" readonly="1" invisible="not returned_at"/>
+                </group>
+                <group>
+                  <field name="return_condition" string="Estado físico recibido" readonly="1" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <field name="return_condition" string="Estado físico recibido" readonly="1" groups="!cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <field name="nonreturn_reason" readonly="1" invisible="not nonreturn_at"/>
+                  <field name="nonreturn_at" readonly="1" invisible="not nonreturn_at"/>
+                  <field name="nonreturn_by" readonly="1" invisible="not nonreturn_at"/>
+                </group>
+              </group>
+              <group string="Entrega">
+                <group>
+                  <field name="delivery_company_signer_id" string="Entregado por CUN" readonly="1"/>
+                  <field name="delivery_company_signed_at" string="Fecha de firma del responsable CUN" readonly="1"/>
+                </group>
+                <group>
+                  <field name="delivery_employee_signer_id" string="Recibido por el receptor" readonly="1"/>
+                  <field name="delivery_employee_witness_id" string="Testigo de la entrega" readonly="1" invisible="not delivery_employee_witness_id"/>
+                  <field name="delivery_employee_signed_at" string="Fecha de firma del receptor" readonly="1"/>
+                </group>
+              </group>
+              <group string="Devolución" invisible="return_child_ids or state not in ('return_requested','return_transfer','return_signature','returned')">
+                <group>
+                  <field name="return_company_signer_id" string="Recibido por CUN" readonly="1"/>
+                  <field name="return_company_signed_at" string="Fecha de firma de recepción CUN" readonly="1"/>
+                  <field name="return_employee_signer_id" string="Receptor que devuelve" readonly="1"/>
+                  <field name="return_employee_witness_id" string="Testigo de devolución" readonly="1" invisible="not return_employee_witness_id"/>
+                  <field name="return_employee_signed_at" string="Fecha de firma de devolución" readonly="1"/>
+                </group>
+              </group>
+              <separator string="Historial de actas firmadas"/>
+              <field name="acta_history_ids" nolabel="1" readonly="1">
+                <list create="0" edit="0" delete="0">
+                  <field name="document_date" string="Fecha del acta"/>
+                  <field name="phase" string="Tipo de acta" widget="badge"/>
+                  <field name="assignment_id" string="Solicitud"/>
+                  <field name="employee_id" string="Colaborador vinculado" optional="hide"/>
+                  <field name="signer_user_id" string="Usuario firmante" optional="show"/>
+                  <field name="picking_id" string="Traslado" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+                  <button name="action_view_acta" type="object" string="Ver acta" icon="fa-file-pdf-o"/>
+                </list>
+              </field>
+              <field name="delivery_s3_key" invisible="1"/>
+              <field name="return_s3_key" invisible="1"/>
+              <field name="delivery_company_signature" invisible="1"/>
+              <field name="delivery_employee_signature" invisible="1"/>
+              <field name="return_company_signature" invisible="1"/>
+              <field name="return_employee_signature" invisible="1"/>
+              <field name="delivery_picking_id" invisible="1"/>
+              <field name="return_picking_id" invisible="1"/>
+              <group string="Paz y salvo de Tecnología" invisible="not clearance_at">
+                <field name="clearance_at" readonly="1"/>
+                <field name="clearance_by" readonly="1"/>
+                <button name="action_view_technology_clearance" type="object" string="Ver paz y salvo" icon="fa-file-pdf-o" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+</odoo>

@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="work_location_cun_ibague_sede" model="hr.work.location">
+            <field name="name">CUN - IBAGUE SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_sincelejo_sede" model="hr.work.location">
+            <field name="name">CUN - SINCELEJO SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_a" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE A</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_ipiales_sede" model="hr.work.location">
+            <field name="name">CUN - IPIALES SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_j" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE J</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_i" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE I</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_l" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE L</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_restrepo" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE RESTREPO</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_neiva_sede" model="hr.work.location">
+            <field name="name">CUN - NEIVA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_f" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE F</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_g" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE G</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_norte_chapinero" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE NORTE - CHAPINERO</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_n" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE N</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_santa_marta_sede" model="hr.work.location">
+            <field name="name">CUN - SANTA MARTA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_d" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE D</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_sur_bosa" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE SUR - BOSA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bquilla_sede" model="hr.work.location">
+            <field name="name">CUN - BQUILLA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_monteria_sede" model="hr.work.location">
+            <field name="name">CUN - MONTERIA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bga_sede" model="hr.work.location">
+            <field name="name">CUN - BGA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_contac" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE CONTAC</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_armenia_sede" model="hr.work.location">
+            <field name="name">CUN - ARMENIA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_villavicencio_sede" model="hr.work.location">
+            <field name="name">CUN - VILLAVICENCIO SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_buenaventura_sede" model="hr.work.location">
+            <field name="name">CUN - BUENAVENTURA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_florencia_sede" model="hr.work.location">
+            <field name="name">CUN - FLORENCIA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_tunja_sede" model="hr.work.location">
+            <field name="name">CUN - TUNJA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_suba" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE SUBA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_norte" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE NORTE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_chia_sede" model="hr.work.location">
+            <field name="name">CUN - CHIA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_yopal_sede" model="hr.work.location">
+            <field name="name">CUN - YOPAL SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_medellin_sede" model="hr.work.location">
+            <field name="name">CUN - MEDELLIN SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_cad_leticia_sede" model="hr.work.location">
+            <field name="name">CUN - CAD LETICIA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_fontibon" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE FONTIBON</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_e" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE E</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_pasto_sede" model="hr.work.location">
+            <field name="name">CUN - PASTO SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_cartagena_sede" model="hr.work.location">
+            <field name="name">CUN - CARTAGENA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_bogota_sede_o" model="hr.work.location">
+            <field name="name">CUN - BOGOTA SEDE O</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_valledupar_sede" model="hr.work.location">
+            <field name="name">CUN - VALLEDUPAR SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_cucuta_sede" model="hr.work.location">
+            <field name="name">CUN - CUCUTA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_granada_sede" model="hr.work.location">
+            <field name="name">CUN - GRANADA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_pereira_sede" model="hr.work.location">
+            <field name="name">CUN - PEREIRA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_popayan" model="hr.work.location">
+            <field name="name">CUN - POPAYAN</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_cali" model="hr.work.location">
+            <field name="name">CUN - CALI</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_mosquera_sede" model="hr.work.location">
+            <field name="name">CUN - MOSQUERA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_quibdo_sede" model="hr.work.location">
+            <field name="name">CUN - QUIBDO SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_manizales_sede" model="hr.work.location">
+            <field name="name">CUN - MANIZALES SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_madrid_sede" model="hr.work.location">
+            <field name="name">CUN - MADRID SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_sede_cajica" model="hr.work.location">
+            <field name="name">CUN - SEDE CAJICA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_sede_funza" model="hr.work.location">
+            <field name="name">CUN - SEDE FUNZA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_fusagasuga_sede" model="hr.work.location">
+            <field name="name">CUN - FUSAGASUGA SEDE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+        <record id="work_location_cun_sede_facatativa" model="hr.work.location">
+            <field name="name">CUN - SEDE FACATATIVA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="address_id" ref="base.main_partner"/>
+            <field name="location_type">office</field>
+            <field name="cun_purchase_site" eval="True"/>
+        </record>
+    </data>
+</odoo>

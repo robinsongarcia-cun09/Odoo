@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Vicerrectorías -->
+        <record id="cun_budget_vicerrectory_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.budget.vicerrectory.list</field>
+            <field name="model">cun.erp.budget.vicerrectory</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="hr_department_id" required="1"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_budget_vicerrectory_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.budget.vicerrectory.form</field>
+            <field name="model">cun.erp.budget.vicerrectory</field>
+            <field name="arch" type="xml">
+                <form string="Vicerrectoría presupuestal CUN">
+                    <sheet>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="hr_department_id" required="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="cun_budget_vicerrectory_action" model="ir.actions.act_window">
+            <field name="name">Vicerrectorías presupuestales</field>
+            <field name="res_model">cun.erp.budget.vicerrectory</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Áreas -->
+        <record id="cun_budget_area_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.budget.area.list</field>
+            <field name="model">cun.erp.budget.area</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="vicerrectory_id"/>
+                    <field name="hr_department_id" required="1"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_budget_area_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.budget.area.form</field>
+            <field name="model">cun.erp.budget.area</field>
+            <field name="arch" type="xml">
+                <form string="Área presupuestal CUN">
+                    <sheet>
+                        <group>
+                            <field name="vicerrectory_id"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="hr_department_id" required="1"/>
+                            <field name="active"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="cun_budget_area_action" model="ir.actions.act_window">
+            <field name="name">Áreas presupuestales</field>
+            <field name="res_model">cun.erp.budget.area</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Proyectos -->
+        <record id="cun_budget_project_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.budget.project.list</field>
+            <field name="model">cun.erp.budget.project</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_budget_project_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.budget.project.form</field>
+            <field name="model">cun.erp.budget.project</field>
+            <field name="arch" type="xml">
+                <form string="Proyecto presupuestal CUN">
+                    <sheet>
+                        <group>
+                            <field name="code" readonly="1"/>
+                            <field name="name"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="cun_budget_project_action" model="ir.actions.act_window">
+            <field name="name">Proyectos presupuestales</field>
+            <field name="res_model">cun.erp.budget.project</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Grupos -->
+        <record id="cun_budget_group_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.budget.group.list</field>
+            <field name="model">cun.erp.budget.group</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_budget_group_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.budget.group.form</field>
+            <field name="model">cun.erp.budget.group</field>
+            <field name="arch" type="xml">
+                <form string="Grupo presupuestal CUN">
+                    <sheet>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="cun_budget_group_action" model="ir.actions.act_window">
+            <field name="name">Grupos presupuestales</field>
+            <field name="res_model">cun.erp.budget.group</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Código completo -->
+        <record id="cun_budget_code_view_list" model="ir.ui.view">
+            <field name="name">cun.erp.budget.code.list</field>
+            <field name="model">cun.erp.budget.code</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="code"/>
+                    <field name="vicerrectory_id"/>
+                    <field name="area_id"/>
+                    <field name="project_id"/>
+                    <field name="group_id"/>
+                    <field name="year"/>
+                    <field name="registration_number" readonly="1"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="cun_budget_code_view_form" model="ir.ui.view">
+            <field name="name">cun.erp.budget.code.form</field>
+            <field name="model">cun.erp.budget.code</field>
+            <field name="arch" type="xml">
+                <form string="Código presupuestal CUN">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="code"/>
+                            <h1>
+                                <field name="code" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="Estructura">
+                                <field name="vicerrectory_id"/>
+                                <field name="area_id"/>
+                                <field name="organizational_block" readonly="1"/>
+                                <field name="project_id"/>
+                                <field name="group_id"/>
+                            </group>
+                            <group string="Ejecución">
+                                <field name="year"/>
+                                <field name="registration_number" readonly="1"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="notes" placeholder="Notas / referencia del catálogo oficial..."/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="cun_budget_code_action" model="ir.actions.act_window">
+            <field name="name">Códigos presupuestales</field>
+            <field name="res_model">cun.erp.budget.code</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Dentro del único addon/app CUN. -->
+        <menuitem id="menu_cun_budget_configuration"
+                  name="Presupuesto CUN"
+                  parent="menu_cun_erp_provider_configuration"
+                  sequence="50"/>
+
+        <menuitem id="menu_cun_budget_codes"
+                  name="Códigos presupuestales"
+                  parent="menu_cun_budget_configuration"
+                  action="cun_budget_code_action"
+                  sequence="10"/>
+
+        <menuitem id="menu_cun_budget_vicerrectories"
+                  name="Vicerrectorías"
+                  parent="menu_cun_budget_configuration"
+                  action="cun_budget_vicerrectory_action"
+                  sequence="20"/>
+
+        <menuitem id="menu_cun_budget_areas"
+                  name="Áreas"
+                  parent="menu_cun_budget_configuration"
+                  action="cun_budget_area_action"
+                  sequence="30"/>
+
+        <menuitem id="menu_cun_budget_projects"
+                  name="Proyectos"
+                  parent="menu_cun_budget_configuration"
+                  action="cun_budget_project_action"
+                  sequence="40"/>
+
+        <menuitem id="menu_cun_budget_groups"
+                  name="Grupos"
+                  parent="menu_cun_budget_configuration"
+                  action="cun_budget_group_action"
+                  sequence="50"/>
+
+    </data>
+</odoo>

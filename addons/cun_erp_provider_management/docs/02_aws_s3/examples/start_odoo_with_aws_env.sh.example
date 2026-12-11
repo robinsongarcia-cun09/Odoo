@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ejemplo de producción. Las credenciales reales viven fuera del repositorio.
+AWS_ENV_FILE="/etc/odoo/cun-s3.env"
+
+set -a
+. "$AWS_ENV_FILE"
+set +a
+
+exec /opt/odoo/venv/bin/python /opt/odoo/odoo-bin \
+    -c /etc/odoo/odoo.conf

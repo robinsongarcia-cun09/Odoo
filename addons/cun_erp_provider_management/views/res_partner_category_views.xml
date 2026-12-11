@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Se conserva el dato visible también cuando una categoría CUN se abre
+             desde una vista estándar de Contactos. -->
+        <record id="res_partner_category_view_list_inherit_cun_erp_provider_management"
+                model="ir.ui.view">
+            <field name="name">res.partner.category.list.inherit.cun.erp.provider.management</field>
+            <field name="model">res.partner.category</field>
+            <field name="inherit_id" ref="base.view_partner_category_list"/>
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="parent_id" optional="show"/>
+                    <field name="cun_external_id" string="ID externo" optional="hide"/>
+                    <field name="cun_external_code" string="Código externo" optional="hide"/>
+                    <field name="cun_is_provider_category" optional="hide"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="res_partner_category_provider_view_list" model="ir.ui.view">
+            <field name="name">res.partner.category.provider.cun.list</field>
+            <field name="model">res.partner.category</field>
+            <field name="arch" type="xml">
+                <list string="Categorías de proveedores CUN">
+                    <field name="name" string="Nombre"/>
+                    <field name="cun_provider_category_type" string="Tipo"/>
+                    <field name="parent_id" string="Categoría padre" optional="show"/>
+                    <field name="cun_external_code" string="Código externo" optional="show"/>
+                    <field name="cun_external_id" string="ID externo" optional="hide"/>
+                    <field name="active" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="res_partner_category_provider_view_form" model="ir.ui.view">
+            <field name="name">res.partner.category.provider.cun.form</field>
+            <field name="model">res.partner.category</field>
+            <field name="arch" type="xml">
+                <form string="Categoría de proveedor CUN">
+                    <sheet>
+                        <field name="cun_is_provider_category" invisible="1"/>
+                        <div class="alert alert-info" role="alert">
+                            <strong>¿Categoría o Subcategoría?</strong><br/>
+                            Para crear una <strong>Categoría principal</strong>, deje
+                            <strong>Categoría padre</strong> vacía.<br/>
+                            Para crear una <strong>Subcategoría</strong>, seleccione la
+                            Categoría principal a la que pertenece.
+                            En el registro del proveedor se seleccionan las
+                            <strong>Subcategorías</strong>.
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name" string="Nombre"/>
+                                <field name="cun_provider_category_type"
+                                       string="Tipo"
+                                       readonly="1"/>
+                                <field name="parent_id"
+                                       string="Categoría padre"
+                                       domain="[('cun_is_provider_category', '=', True),
+                                                ('parent_id', '=', False),
+                                                ('id', '!=', id)]"
+                                       options="{'no_create': True, 'no_create_edit': True}"
+                                       placeholder="Vacío = Categoría principal"/>
+                            </group>
+                            <group>
+                                <field name="cun_external_code" string="Código externo"/>
+                                <field name="cun_external_id" string="ID externo"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="res_partner_category_provider_action" model="ir.actions.act_window">
+            <field name="name">Categorías de proveedores</field>
+            <field name="res_model">res.partner.category</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[("cun_is_provider_category", "=", True)]</field>
+            <field name="context">{'default_cun_is_provider_category': True}</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('res_partner_category_provider_view_list')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('res_partner_category_provider_view_form')})]"/>
+        </record>
+    </data>
+</odoo>

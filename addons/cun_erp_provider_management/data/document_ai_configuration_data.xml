@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cun_document_ai_configuration_default" model="cun.document.ai.configuration">
+        <field name="name">Agente IA Documental CUN</field>
+        <field name="active">True</field>
+        <field name="provider">gemini</field>
+        <field name="base_url">https://generativelanguage.googleapis.com/v1beta</field>
+        <field name="model_name">gemini-2.5-flash</field>
+        <field name="timeout_seconds">45</field>
+        <field name="max_input_chars">24000</field>
+    </record>
+</odoo>

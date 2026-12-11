@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_cun_asset_initial_import_list" model="ir.ui.view">
+    <field name="name">cun.asset.initial.import.list</field>
+    <field name="model">cun.asset.initial.import</field>
+    <field name="arch" type="xml">
+      <list string="Cargas iniciales" decoration-success="state == 'done'" decoration-danger="state == 'error'">
+        <field name="name" string="Número de carga"/>
+        <field name="company_id" string="Compañía" groups="base.group_multi_company"/>
+        <field name="warehouse_id" string="Sede / almacén"/>
+        <field name="counting_date" string="Fecha de referencia"/>
+        <field name="state" string="Estado" widget="badge"/>
+        <field name="validation_error_count" string="Errores"/>
+        <field name="confirmed_by_id" optional="hide"/>
+        <field name="confirmed_at" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_cun_asset_initial_import_form" model="ir.ui.view">
+    <field name="name">cun.asset.initial.import.form</field>
+    <field name="model">cun.asset.initial.import</field>
+    <field name="arch" type="xml">
+      <form string="Carga inicial de activos">
+        <header>
+          <button name="action_open_import_lines" type="object" string="Editar / importar líneas (Excel o CSV)" class="btn-secondary" invisible="state not in ('draft', 'error')"/>
+          <button name="action_validate" type="object" string="Validar y previsualizar" class="btn-primary" invisible="state not in ('draft', 'error')"/>
+          <button name="action_reset_validation" type="object" string="Volver a borrador" invisible="state != 'validated'"/>
+          <button name="action_confirm" type="object" string="Confirmar carga inicial" class="btn-primary" invisible="state != 'validated'" confirm="Solo se registrarán activos y custodias históricas. NO se modificarán las existencias de Inventario. ¿Desea continuar?"/>
+          <field name="state" widget="statusbar" statusbar_visible="draft,validated,done"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+          <group>
+            <group>
+              <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+              <field name="warehouse_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+              <field name="location_config_id" invisible="1"/>
+              <field name="counting_date" readonly="state != 'draft'"/>
+            </group>
+            <group>
+              <field name="validation_error_count" readonly="1"/>
+              <field name="validation_warning_count" readonly="1"/>
+              <field name="confirmed_by_id" readonly="1"/>
+              <field name="confirmed_at" readonly="1"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Activos a cargar">
+              <field name="line_ids" readonly="state not in ('draft', 'error')">
+                <list editable="bottom" import="1" decoration-danger="validation_status == 'error'" decoration-success="validation_status in ('ok', 'processed')">
+                  <field name="source_reference"/>
+                  <field name="load_case"/>
+                  <field name="product_id"/>
+                  <field name="quantity"/>
+                  <field name="serial_number" optional="show"/>
+                  <field name="patrimonial_code" optional="show"/>
+                  <field name="location_id" optional="hide"/>
+                  <field name="physical_state"/>
+                  <field name="assignment_type" optional="show"/><field name="environment_id" string="Ubicación compartida" optional="show" invisible="load_case != 'assigned'"/><field name="employee_id" optional="show" invisible="load_case != 'assigned' or assignment_type == 'shared'"/><field name="eligible_warehouse_custodian_ids" column_invisible="True"/><field name="warehouse_custodian_id" optional="show" domain="[('id', 'in', eligible_warehouse_custodian_ids)]" options="{'no_create': True, 'no_open': True}" invisible="load_case != 'assigned' or assignment_type != 'shared'"/>
+                  <field name="custody_start" optional="show"/>
+                  <field name="initial_value" optional="hide"/>
+                  <field name="currency_id" column_invisible="True"/>
+                  <field name="account_asset_id" optional="hide" groups="account.group_account_user"/>
+                  <field name="validation_status" widget="badge" readonly="1"/>
+                </list>
+              </field>
+            </page>
+            <page string="Resultado de validación">
+              <field name="validation_summary" nolabel="1" readonly="1"/>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_cun_asset_initial_import_line_list" model="ir.ui.view">
+    <field name="name">cun.asset.initial.import.line.list</field>
+    <field name="model">cun.asset.initial.import.line</field>
+    <field name="arch" type="xml">
+      <list string="Líneas de carga inicial" import="1" editable="bottom" decoration-danger="validation_status == 'error'" decoration-success="validation_status in ('ok', 'processed')">
+        <field name="import_id"/>
+        <field name="source_reference"/>
+        <field name="load_case"/>
+        <field name="product_id"/>
+        <field name="quantity"/>
+        <field name="serial_number" optional="show"/>
+        <field name="patrimonial_code" optional="show"/>
+        <field name="location_id" optional="hide"/>
+        <field name="physical_state"/>
+        <field name="assignment_type" optional="show"/><field name="environment_id" string="Ubicación compartida" optional="show" invisible="load_case != 'assigned'"/><field name="employee_id" optional="show" invisible="load_case != 'assigned' or assignment_type == 'shared'"/><field name="eligible_warehouse_custodian_ids" column_invisible="True"/><field name="warehouse_custodian_id" optional="show" domain="[('id', 'in', eligible_warehouse_custodian_ids)]" options="{'no_create': True, 'no_open': True}" invisible="load_case != 'assigned' or assignment_type != 'shared'"/>
+        <field name="custody_start" optional="show"/>
+        <field name="initial_value" optional="hide"/>
+        <field name="currency_id" column_invisible="True"/>
+        <field name="account_asset_id" optional="hide" groups="account.group_account_user"/>
+        <field name="notes" optional="hide"/>
+        <field name="validation_status" widget="badge" readonly="1"/>
+        <field name="validation_message" optional="hide" readonly="1"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_cun_asset_initial_import_line_form" model="ir.ui.view">
+    <field name="name">cun.asset.initial.import.line.form</field>
+    <field name="model">cun.asset.initial.import.line</field>
+    <field name="arch" type="xml">
+      <form string="Línea de carga inicial">
+        <sheet>
+          <group>
+            <group>
+              <field name="import_id"/>
+              <field name="source_reference"/>
+              <field name="load_case"/>
+              <field name="product_id"/>
+              <field name="quantity"/>
+              <field name="serial_number" invisible="not product_id"/>
+              <field name="patrimonial_code"/>
+            </group>
+            <group>
+              <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+              <field name="location_id" optional="hide"/>
+              <field name="physical_state"/>
+              <field name="assignment_type" invisible="load_case != 'assigned'"/><field name="environment_id" string="Ubicación compartida" invisible="load_case != 'assigned'"/><field name="employee_id" string="Colaborador custodio" invisible="load_case != 'assigned' or assignment_type == 'shared'"/><field name="eligible_warehouse_custodian_ids" invisible="1"/><field name="warehouse_custodian_id" domain="[('id', 'in', eligible_warehouse_custodian_ids)]" options="{'no_create': True, 'no_open': True}" invisible="load_case != 'assigned' or assignment_type != 'shared'"/>
+              <field name="custody_start" invisible="load_case != 'assigned'"/>
+              <field name="initial_value"/>
+              <field name="currency_id" invisible="1"/>
+              <field name="account_asset_id" groups="account.group_account_user"/>
+            </group>
+          </group>
+          <group>
+            <field name="notes"/>
+            <!-- Las evidencias oficiales se almacenan en S3; no adjuntar a PostgreSQL. -->
+          </group>
+          <group string="Resultado">
+            <field name="validation_status" readonly="1"/>
+            <field name="validation_message" readonly="1"/>
+            <field name="lot_id" readonly="1"/>
+            <field name="registry_id" readonly="1"/>
+            <field name="assignment_id" readonly="1"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_cun_asset_initial_import" model="ir.actions.act_window">
+    <field name="name">Carga inicial de activos</field>
+    <field name="res_model">cun.asset.initial.import</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

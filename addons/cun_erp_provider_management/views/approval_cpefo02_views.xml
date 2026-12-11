@@ -1,0 +1,664 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <data>
+        <record id="approval_request_view_form_cun_cpefo02" model="ir.ui.view">
+            <field name="name">approval.request.form.cun.cpefo02.organized</field>
+            <field name="model">approval.request</field>
+            <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+            <field name="priority" eval="50"/>
+            <field name="arch" type="xml">
+
+                <!--
+                    CUN 146 - mantener el chatter nativo a la derecha.
+                    Aprobaciones nativas incluye una previsualización de adjuntos
+                    (o_attachment_preview) que ocupa el lateral del formulario
+                    y desplaza el chatter debajo cuando hay archivos como PNG.
+                    En requisiciones CUN ocultamos SOLO esta previsualización:
+                    los archivos continúan disponibles desde el chatter y las
+                    restantes categorías de aprobación conservan su visor.
+                    El propio renderer de Odoo controla el diseño responsive.
+                -->
+                <xpath expr="//div[hasclass('o_attachment_preview')]" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <!-- Technical helper fields only. -->
+                <xpath expr="//sheet" position="inside">
+                    <field name="cun_is_cpe_request" invisible="1"/>
+                    <field name="cun_user_is_integral_manager" invisible="1"/>
+                    <field name="cun_reason_missing" invisible="1"/>
+                    <field name="cun_can_return_for_correction" invisible="1"/>
+                    <field name="cun_procurement_state" invisible="1"/>
+                    <field name="cun_procurement_display_state" invisible="1"/>
+                    <field name="cun_comparator_tab_visible" invisible="1"/>
+                    <field name="cun_purchase_order_count" invisible="1"/>
+                    <field name="cun_oc_dispatch_state" invisible="1"/>
+                    <field name="cun_active_purchase_order_id" invisible="1"/>
+                    <field name="cun_has_only_cancelled_purchase_orders" invisible="1"/>
+                    <field name="cun_can_recover_cancelled_purchase_order" invisible="1"/>
+                    <field name="cun_provider_application_count" invisible="1"/>
+                    <field name="cun_pending_approver_user_ids" invisible="1"/>
+                    <field name="cun_approved_approver_user_ids" invisible="1"/>
+                    <div class="o_cun_cpe_dom_marker" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;" invisible="not cun_is_cpe_request">CPE</div>
+                    <!-- Indicador de interfaz: no bloquea guardar ni afecta otras categorías.
+                         La comprobación obligatoria continúa en action_confirm(). -->
+                    <div class="o_cun_reason_tab_missing_marker" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;" invisible="not cun_is_cpe_request or request_status != 'new' or not cun_reason_missing">JUSTIFICACION_PENDIENTE</div>
+                </xpath>
+
+
+                <!-- En Odoo 19 el button_box se coloca DIRECTAMENTE bajo <form>,
+                     antes del <sheet>. Asi el renderer lo monta en la zona
+                     de acciones superior, junto al breadcrumb, como una OC. -->
+                <xpath expr="//form/sheet" position="before">
+                    <div name="button_box" class="oe_button_box button_box cun-cpe-buttonbox" invisible="not cun_is_cpe_request or cun_purchase_order_count == 0">
+                        <button name="action_cun_open_purchase_documents" type="object" class="oe_stat_button" icon="fa-truck" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,cun_erp_provider_management.group_cun_adjudication_validator,cun_erp_provider_management.group_cun_accounting_flow_user,purchase.group_purchase_manager,base.group_system">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Órdenes de compra</span>
+                                <span class="o_stat_value"><field name="cun_oc_sent_count" readonly="1"/> / <field name="cun_oc_dispatch_total" readonly="1"/></span>
+                                <span class="o_stat_subtext"><field name="cun_oc_dispatch_label" readonly="1"/></span>
+                            </div>
+                        </button>
+                        <button name="action_cun_open_related_vendor_bills" type="object" class="oe_stat_button" icon="fa-pencil-square-o" groups="account.group_account_manager,base.group_system">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Facturas de proveedores</span>
+                                <span class="o_stat_value"><field name="cun_bill_registered_count" readonly="1"/> / <field name="cun_oc_dispatch_total" readonly="1"/></span>
+                                <span class="o_stat_subtext"><field name="cun_bill_document_label" readonly="1"/></span>
+                            </div>
+                        </button>
+                        <button name="action_cun_open_paid_vendor_bills" type="object" class="oe_stat_button" icon="fa-dollar" groups="account.group_account_manager,base.group_system">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Estado de pagos</span>
+                                <span class="o_stat_value"><field name="cun_bill_paid_count" readonly="1"/> / <field name="cun_oc_dispatch_total" readonly="1"/></span>
+                                <span class="o_stat_subtext"><field name="cun_payment_status_label" readonly="1"/></span>
+                            </div>
+                        </button>
+                    </div>
+                </xpath>
+
+                <!-- Primer bloqueo declarativo. La vista final de prioridad 999
+                     repite el modifier y un fallback JS lo refuerza solo en CPE. -->
+                <xpath expr="//header/widget[@name='attach_document']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+                <!-- Una vez terminada la aprobación CPE, el statusbar principal
+                     pasa a ser el de Compras para evitar duplicidad visual. -->
+                <xpath expr="//header/field[@name='request_status']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request and request_status == 'approved'" separator=" or "/>
+                </xpath>
+
+                <!-- Keep standard header/actions and add only the correction action. -->
+                <xpath expr="//header" position="inside">
+                    <button name="action_cun_return_for_correction" type="object" string="Devolver para corrección" class="btn-secondary" invisible="not cun_can_return_for_correction"/>
+                    <button name="action_cun_integral_approve_request" type="object" string="Aprobar como Gestor integral" class="btn-primary" groups="cun_erp_provider_management.group_cun_integral_flow_manager" invisible="not cun_is_cpe_request or request_status != 'pending'" confirm="Esta es una excepción operativa. Aprobará las aprobaciones pendientes sin cambiar los responsables originales. ¿Desea continuar?"/>
+                    <button name="action_cun_open_cancel_quotation_wizard" type="object" string="Cancelar requisición" class="btn-secondary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,purchase.group_purchase_manager,base.group_system" invisible="not cun_is_cpe_request or request_status != 'approved' or cun_procurement_state not in ['quotation_management','quotation_sent','waiting_proposals','proposal_evaluation']"/>
+                    <button name="action_cun_generate_rfq" type="object" string="Reintentar preparación OC" class="btn-primary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,purchase.group_purchase_manager,base.group_system" invisible="not cun_is_cpe_request or cun_procurement_state != 'ready_for_rfq' or cun_purchase_order_count != 0"/>
+                    <button name="action_cun_generate_rfq" type="object" string="Preparar nueva OC" class="btn-primary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,purchase.group_purchase_manager,base.group_system" invisible="not cun_is_cpe_request or cun_procurement_state != 'ready_for_rfq' or cun_purchase_order_count == 0"/>
+                    <button name="action_cun_reopen_after_po_cancel" type="object" string="Reabrir adjudicación" class="btn-primary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,purchase.group_purchase_manager,base.group_system" invisible="not cun_is_cpe_request or cun_procurement_state != 'oc_cancelled_reaward' or not cun_can_recover_cancelled_purchase_order"/>
+                    <button name="action_cun_open_purchase_documents" type="object" string="Ver OC" class="btn-secondary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,cun_erp_provider_management.group_cun_adjudication_validator,cun_erp_provider_management.group_cun_accounting_flow_user,purchase.group_purchase_manager,base.group_system" invisible="not cun_is_cpe_request or cun_purchase_order_count == 0"/>
+                    <button name="action_cun_open_provider_applications" type="object" string="Ver solicitud de proveedor" class="btn-secondary" groups="cun_erp_provider_management.group_cun_erp_provider_approver,base.group_system" invisible="not cun_is_cpe_request or cun_provider_application_count == 0"/>
+                    <button name="action_cun_open_winner_provider_record" type="object" string="Ver proveedor" class="btn-secondary" groups="cun_erp_provider_management.group_cun_erp_provider_approver,base.group_system" invisible="not cun_is_cpe_request or not cun_winner_partner_id or cun_provider_application_count != 0"/>
+                    <button name="action_cun_delete_cancelled_requisition" type="object" string="Eliminar requisición" class="btn-danger" groups="purchase.group_purchase_manager,base.group_system" invisible="not cun_is_cpe_request or cun_procurement_state != 'cancelled'" confirm="Esta acción eliminará definitivamente la Requisición cancelada y sus datos técnicos de cotización. No elimina proveedores. ¿Desea continuar?"/>
+                    <field name="cun_procurement_display_state" widget="statusbar" statusbar_visible="waiting_assignment,quotation,adjudication_preparation,adjudication_validation,waiting_provider_registration,ready_for_rfq,rfq_created,purchase_order,oc_cancelled_reaward,receipt_partial,receipt_completed,vendor_bill_draft,vendor_bill_posted,payment_in_process,payment_partial,paid,cancelled" invisible="not cun_is_cpe_request or request_status != 'approved'"/>
+                </xpath>
+
+
+                <!-- SOLICITANTE:
+                     integrate the CPE data into the existing standard top area. -->
+                <!-- CPE-FO02 / REQUISICIÓN DE COMPRAS:
+                     organizar visualmente sin alterar las demás categorías. -->
+                <!-- Limpiar el encabezado estándar SOLO para Requisición.
+                     Se preservan las reglas de visibilidad originales usando add/or. -->
+                <xpath expr="//label[@for='name'] | //field[@name='name']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <xpath expr="//label[@for='request_owner_id'] | //field[@name='request_owner_id']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <xpath expr="//label[@for='reference'] | //field[@name='reference']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <xpath expr="//label[@for='category_id'] | //field[@name='category_id']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <!-- En la vista padre Odoo 19 no existe un nodo label
+                     explícito para date_confirmed. Solo se modifica el field. -->
+                <xpath expr="//field[@name='date_confirmed']" position="attributes">
+                    <attribute name="invisible">cun_is_cpe_request or not date_confirmed</attribute>
+                </xpath>
+
+                <!-- Studio confirmó que el valor residual bajo CPE000xx
+                     es el `date` nativo de approval.request. Sobrescribir el
+                     modifier de forma explícita; no usar add/separator aquí. -->
+                <xpath expr="//label[@for='date']" position="attributes">
+                    <attribute name="invisible">cun_is_cpe_request or has_date == 'no'</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='date']" position="attributes">
+                    <attribute name="invisible">cun_is_cpe_request or has_date == 'no'</attribute>
+                </xpath>
+
+                <xpath expr="//label[@for='company_id'] | //field[@name='company_id']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <xpath expr="//notebook" position="before">
+                    <group string="SOLICITANTE" invisible="not cun_is_cpe_request">
+                        <group>
+                            <field name="cun_requester_employee_id" string="Solicitante"
+                                   readonly="request_status != 'new'"
+                                   domain="[('active', '=', True), ('company_id', '=', company_id)]"
+                                   options="{'no_create': True, 'no_create_edit': True}"
+                                   help="Seleccione el empleado para quien se registra la requisición. El jefe y la Vicerrectoría se obtienen de su organigrama."/>
+                            <field name="cun_request_date" string="Fecha de creación" readonly="1"/>
+                            <field name="cun_filing_date" string="Fecha de radicación" readonly="1" invisible="not cun_filing_date"/>
+                            <field name="category_id" string="Categoría" readonly="1"/>
+                            <field name="cun_vicerrectory_department_id" string="Vicerrectoría" readonly="request_status != 'new'" required="cun_is_cpe_request and request_status == 'new'" context="{'hierarchical_naming': False}" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="cun_vicerrector_employee_id" string="Vicerrector(a)" readonly="1"/>
+                            <field name="cun_manager_employee_id" string="Jefe inmediato" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="cun_site_id" string="Sede" readonly="request_status != 'new'" required="cun_is_cpe_request and request_status == 'new'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="cun_site" string="Sede histórica" readonly="1" invisible="cun_site_id or request_status == 'new'"/>
+                            <field name="cun_requester_department_id" string="Dirección" readonly="1" context="{'hierarchical_naming': False}"/>
+                        </group>
+                    </group>
+
+                    <group string="VALIDACIÓN TÉCNICA" invisible="not cun_is_cpe_request">
+                        <group>
+                            <field name="cun_requires_technical_validation" string="Requiere validación técnica" readonly="request_status != 'new'"/>
+                        </group>
+                        <div class="alert alert-info" role="alert" colspan="2" invisible="not cun_requires_technical_validation">
+                            <strong>Información de soporte.</strong>
+                            La validación técnica se registra como una evidencia previa de la solicitud y
+                            <strong>no agrega aprobadores ni etapas</strong> al flujo.
+                        </div>
+                        <!-- v140: diseño vertical y ordenado. La evidencia ocupa el ancho completo
+                             del formulario para evitar columnas estrechas y textos partidos. -->
+                        <div invisible="not cun_requires_technical_validation" colspan="2" class="w-100 mt-2">
+                            <div class="mb-4">
+                                <h5 class="mb-3">VALIDACIONES REALIZADAS</h5>
+                                <div class="d-flex flex-wrap align-items-center gap-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="cun_technical_marketing" nolabel="1" readonly="request_status != 'new'"/>
+                                        <label for="cun_technical_marketing" string="Mercadeo" class="mb-0"/>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="cun_technical_technology" nolabel="1" readonly="request_status != 'new'"/>
+                                        <label for="cun_technical_technology" string="Tecnología" class="mb-0"/>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="cun_technical_infrastructure" nolabel="1" readonly="request_status != 'new'"/>
+                                        <label for="cun_technical_infrastructure" string="Infraestructura" class="mb-0"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h5 class="mb-3">EVIDENCIA DE LA VALIDACIÓN</h5>
+                                <div class="mb-3 w-100">
+                                    <label for="cun_technical_validation_justification" string="Justificación / resultado" class="fw-bold mb-2"/>
+                                    <field name="cun_technical_validation_justification" nolabel="1" class="w-100" readonly="request_status != 'new'" placeholder="Explique brevemente la validación técnica realizada..."/>
+                                </div>
+                                <div class="w-100">
+                                    <field name="cun_technical_validation_support_filename" invisible="1"/>
+                                    <label for="cun_technical_validation_support" string="Soporte" class="fw-bold mb-2"/>
+                                    <field name="cun_technical_validation_support" nolabel="1" class="w-100" filename="cun_technical_validation_support_filename" readonly="request_status != 'new'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger" role="alert" colspan="2" invisible="request_status != 'new' or not cun_requires_technical_validation or cun_technical_marketing or cun_technical_technology or cun_technical_infrastructure">
+                            Seleccione al menos una validación realizada: <strong>Mercadeo, Tecnología o Infraestructura</strong>.
+                        </div>
+                        <div class="alert alert-danger" role="alert" colspan="2" invisible="request_status != 'new' or not cun_requires_technical_validation or cun_technical_validation_justification or cun_technical_validation_support">
+                            Adjunte un <strong>soporte</strong> o registre una <strong>justificación / resultado</strong> de la validación técnica.
+                        </div>
+                    </group>
+
+                    <!-- Campos históricos ocultos desde v138. Se conservan en el modelo
+                         para no perder datos de requisiciones creadas anteriormente. -->
+                    <field name="cun_goods" invisible="1"/>
+                    <field name="cun_services" invisible="1"/>
+                    <field name="cun_cunad" invisible="1"/>
+                    <field name="cun_request_cost_center_id" invisible="1"/>
+                    <field name="cun_phone_extension" invisible="1"/>
+                    <field name="cun_technical_department_ids" invisible="1"/>
+
+                    <!-- Campo legado oculto: no se usa en nuevas requisiciones. -->
+                    <field name="cun_site_location" invisible="1"/>
+                </xpath>
+
+                <!-- PRODUCTOS:
+                     Odoo 19 does not expose the nested list architecture inside
+                     approval_request_view_form, so do NOT inherit
+                     product_line_ids/list/... . Replace only the x2many field,
+                     keeping the standard columns shown by Odoo and adding the
+                     CPE-FO02 columns in the same Products tab. -->
+                <!-- PRODUCTOS:
+                     IMPORTANTE: no reemplazar el x2many estándar globalmente.
+                     Otras categorías de Approval deben conservar exactamente
+                     la subvista estándar de Odoo. -->
+                <xpath expr="//field[@name='product_line_ids']" position="attributes">
+                    <attribute name="invisible">cun_is_cpe_request</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='product_line_ids']" position="after">
+                    <field name="product_line_ids" invisible="not cun_is_cpe_request" readonly="request_status != 'new' and not (request_status == 'approved' and cun_can_manage_quotation and cun_procurement_state in ['quotation_management','quotation_sent','waiting_proposals','proposal_evaluation'] and cun_adjudication_state in ['draft','correction_required'])">
+                        <list editable="bottom">
+                            <field name="company_id" column_invisible="True"/>
+                            <field name="approval_request_id" column_invisible="True"/>
+                            <field name="product_id" string="Productos" optional="show" domain="[('purchase_ok', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" required="parent.cun_is_cpe_request"/>
+                            <field name="description" string="Descripción"/>
+                            <field name="product_uom_id" string="Unidad de compra" optional="show"/>
+                            <field name="quantity" string="Cantidad"/>
+                            <field name="cun_currency_id" column_invisible="True"/>
+                            <field name="cun_approved_budget_vat" string="Presupuesto aprobado incluido IVA" optional="show" sum="Total presupuesto" required="parent.cun_is_cpe_request and (parent.request_status == 'new' or (parent.request_status == 'approved' and parent.cun_can_manage_quotation and parent.cun_procurement_state in ['quotation_management','quotation_sent','waiting_proposals','proposal_evaluation'] and parent.cun_adjudication_state in ['draft','correction_required']))"/>
+                            <field name="cun_cost_center_id" string="Centro de costo" optional="show"/>
+                        </list>
+                    </field>
+
+                    <field name="cun_currency_id" invisible="1"/>
+                    <field name="cun_total_approved_budget" string="Total presupuesto para compra" invisible="not cun_is_cpe_request" readonly="1"/>
+                </xpath>
+
+                <!-- Actualización v136 sobre pestañas NATIVAS de approvals.
+                     Renombrar el tab de reason directamente desde la vista,
+                     sin depender del fallback JS ni alterar la descripción de cada línea.
+                     Ocultar Aprobadores solo en requisiciones CUN y para quienes
+                     NO tengan el grupo integral asignado de forma explícita.
+                     Las otras categorías Approval mantienen su pestaña nativa. -->
+                <xpath expr="//page[.//field[@name='reason']]" position="attributes">
+                    <attribute name="string">Justificación</attribute>
+                </xpath>
+                <xpath expr="//page[.//field[@name='approver_ids']]" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request and not cun_user_is_integral_manager" separator=" or "/>
+                </xpath>
+
+                <!-- DESCRIPCIÓN:
+                     El reason estándar se reutiliza; solo cambia la presentación
+                     de la Requisición. El editor queda a ancho completo. -->
+                <xpath expr="//field[@name='reason']" position="attributes">
+                    <attribute name="invisible" add="cun_is_cpe_request" separator=" or "/>
+                </xpath>
+
+                <xpath expr="//field[@name='reason']" position="after">
+                    <!-- Validación combinada: SIN required en reason. La sección
+                         solo aparece en rojo mientras el HTML está vacío en borrador.
+                         La regla obligatoria se valida en action_confirm(). -->
+                    <separator string="JUSTIFICACIÓN DE LA ADQUISICIÓN DEL BIEN Y/O CONTRATACIÓN DEL SERVICIO *"
+                               class="text-danger"
+                               invisible="not cun_is_cpe_request or request_status != 'new' or not cun_reason_missing"/>
+                    <separator string="JUSTIFICACIÓN DE LA ADQUISICIÓN DEL BIEN Y/O CONTRATACIÓN DEL SERVICIO"
+                               invisible="not cun_is_cpe_request or (request_status == 'new' and cun_reason_missing)"/>
+                    <field name="reason" widget="html" nolabel="1" colspan="4"
+                           class="w-100 o_cun_reason_editor"
+                           invisible="not cun_is_cpe_request" readonly="request_status != 'new'"
+                           placeholder="Explique la necesidad, finalidad y alcance de la adquisición o contratación..."/>
+
+                    <separator string="INFORMACIÓN COMPLEMENTARIA" invisible="not cun_is_cpe_request"/>
+                    <group invisible="not cun_is_cpe_request">
+                        <field name="cun_observations" string="Observaciones del solicitante" readonly="request_status != 'new'" placeholder="Observaciones adicionales..."/>
+                        <field name="cun_commercial_conditions" string="Condiciones comerciales especiales" readonly="request_status != 'new'" placeholder="Condiciones comerciales especiales, si aplican..."/>
+                    </group>
+                </xpath>
+
+                <!-- APROBADORES:
+                     Mostrar antes del listado estándar quién se agregará
+                     automáticamente al pulsar Enviar. Esta vista previa NO crea
+                     approval.approver virtuales durante onchange. -->
+                <xpath expr="//field[@name='approver_ids']" position="before">
+                    <group string="Aprobadores automáticos del CPE-FO02" invisible="not cun_is_cpe_request">
+                        <field name="cun_integral_approver_user_id" string="Gestor integral CUN" readonly="1" invisible="not cun_integral_approver_user_id"/>
+                        <field name="cun_manager_approver_user_id" string="Jefe inmediato" readonly="1" invisible="cun_integral_approver_user_id"/>
+                        <field name="cun_vicerrector_approver_user_id" string="Vicerrector(a)" readonly="1" invisible="cun_integral_approver_user_id"/>
+                        <field name="cun_admin_approver_user_ids" string="Adicionales configurados por administrador" widget="many2many_tags" readonly="1" invisible="cun_integral_approver_user_id"/>
+                    </group>
+                    <separator string="Aprobadores de la solicitud" invisible="not cun_is_cpe_request"/>
+                </xpath>
+
+
+                <xpath expr="//page[.//field[@name='approver_ids']]" position="after">
+                    <page string="Cotización" name="cun_quotation" invisible="not cun_is_cpe_request or request_status != 'approved'" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,cun_erp_provider_management.group_cun_adjudication_validator,purchase.group_purchase_manager,base.group_system">
+
+                        <field name="cun_adjudication_state" invisible="1"/><field name="cun_adjudication_validator_user_ids" invisible="1"/><field name="cun_can_validate_adjudication" invisible="1"/><field name="cun_can_manage_quotation" invisible="1"/><field name="cun_has_pending_quotation_invitations" invisible="1"/>
+                        <details class="cun-ux-section border rounded-3 p-3 mb-3" colspan="2" open="open"><summary class="fw-semibold py-2">1. Asignación y condiciones  <span class="fa fa-info-circle text-muted ms-2" title="Datos de cotizador, recepción y condiciones de referencia para los proveedores." role="img"/></summary><group>
+                            <group string="Asignación">
+                                <field name="cun_procurement_display_state" string="Estado de compras" readonly="1"/>
+                                <field name="cun_quoting_user_id" string="Cotizador asignado" readonly="1"/>
+                                <field name="cun_quoting_assigned_at" string="Fecha de asignación" readonly="1"/>
+                            </group>
+                            <group string="Control de recepción">
+                                <field name="cun_quotation_deadline" string="Fecha límite para presentar cotización" required="cun_can_manage_quotation and cun_procurement_state == 'quotation_management'" readonly="not cun_can_manage_quotation or cun_procurement_state != 'quotation_management'"/>
+                                <button name="action_cun_retry_quoting_assignment" type="object" string="Reintentar asignación" class="btn-secondary" groups="purchase.group_purchase_manager" invisible="cun_procurement_state != 'waiting_assignment' or cun_quoting_user_id"/>
+                            </group>
+                        </group>
+                        <separator string="Condiciones solicitadas a los proveedores"/>
+                        <group col="4">
+                            <field name="cun_delivery_location_display" string="Lugar / sede de entrega" readonly="1" colspan="2"/>
+                            <field name="cun_delivery_address" string="Dirección física de entrega" placeholder="Ej. Calle 75 # 00-00, Bogotá D.C." readonly="not cun_can_manage_quotation or cun_procurement_state != 'quotation_management'" colspan="2"/>
+                            <field name="cun_min_offer_validity_days" string="Validez de referencia (días)" placeholder="0 = sin referencia" readonly="not cun_can_manage_quotation or cun_procurement_state != 'quotation_management'"/>
+                            <field name="cun_min_warranty_months" string="Garantía de referencia (meses)" placeholder="0 = sin referencia" readonly="not cun_can_manage_quotation or cun_procurement_state != 'quotation_management'"/>
+                        </group>
+
+                        <group string="Cancelación" invisible="cun_procurement_state != 'cancelled'">
+                <group>
+                    <field name="cun_quotation_cancelled_at" readonly="1"/>
+                    <field name="cun_quotation_cancelled_by_id" readonly="1"/>
+                </group>
+                <group>
+                    <field name="cun_quotation_cancellation_reason" readonly="1" nolabel="1"/>
+                </group>
+            </group></details><details class="cun-ux-section border rounded-3 p-3 mb-3" colspan="2" open="open"><summary class="fw-semibold py-2">2. Proveedores y recepción de ofertas  <span class="fa fa-info-circle text-muted ms-2" title="Invite y revise propuestas, y cierre la recepción para avanzar a la adjudicación." role="img"/></summary>
+                        <div class="d-flex align-items-center gap-2 mb-2"><strong>Proveedores / candidatos</strong><span class="fa fa-info-circle text-muted" role="img" title="Proveedor existente: selecciónelo del maestro Odoo. Proveedor nuevo: registre razón social, NIT con dígito, correo y teléfono. Si gana deberá completar la aprobación CUN."/></div><field name="cun_quotation_vendor_ids" nolabel="1" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,cun_erp_provider_management.group_cun_adjudication_validator,purchase.group_purchase_manager,base.group_system" readonly="not cun_can_manage_quotation or cun_procurement_state != 'quotation_management'">
+                            <list editable="bottom">
+                                <field name="proposal_pdf_available" column_invisible="1"/><field name="provider_type" string="Tipo"/>
+                                <field name="partner_id" string="Proveedor Odoo" domain="[('active', '=', True),                                                 ('supplier_rank', '&gt;', 0),                                                 '|',                                                 ('company_id', '=', False),                                                 ('company_id', '=', parent.company_id)]" options="{'no_create': True, 'no_create_edit': True}" invisible="provider_type != 'existing'"/>
+                                <field name="cun_supplier_eval_color" column_invisible="True"/>
+                                <field name="cun_supplier_eval_label" string="Desempeño CUN" readonly="1" widget="badge" optional="show"
+                                       invisible="provider_type != 'existing'"
+                                       decoration-success="cun_supplier_eval_color == 'success'"
+                                       decoration-info="cun_supplier_eval_color == 'info'"
+                                       decoration-warning="cun_supplier_eval_color == 'warning'"
+                                       decoration-danger="cun_supplier_eval_color == 'danger'"
+                                       help="Clasificación de las evaluaciones CUN finalizadas del semestre más reciente. No aplica a candidatos nuevos ni reemplaza la validación de documentos."/>
+                                <field name="cun_supplier_eval_detail" string="Resultado CUN" readonly="1" optional="hide"
+                                       invisible="provider_type != 'existing'"/>
+                                <field name="name" string="Nombre / razón social" readonly="provider_type == 'existing'"/>
+                                <field name="vat" string="NIT / documento" readonly="provider_type == 'existing'" help="Para candidato nuevo se exige NIT colombiano válido con dígito de verificación, por ejemplo 213123432-1."/>
+                                <field name="email" string="Correo" readonly="provider_type == 'existing'"/>
+                                <field name="phone" string="Teléfono" readonly="provider_type == 'existing'"/>
+                                <field name="invitation_state" string="Invitación" readonly="1" widget="badge" decoration-success="invitation_state in ['sent', 'opened']" decoration-warning="invitation_state in ['draft', 'expired']" decoration-danger="invitation_state == 'cancelled'" column_invisible="1"/>
+                                <field name="email_state" string="Correo" readonly="1" widget="badge" decoration-success="email_state == 'delivered'" decoration-info="email_state == 'sent'" decoration-warning="email_state == 'pending'" decoration-danger="email_state == 'error'" column_invisible="1"/>
+                                <field name="proposal_state" string="Propuesta" readonly="1" widget="badge" decoration-success="proposal_state in ['received', 'winner']" decoration-warning="proposal_state == 'pending'" decoration-muted="proposal_state == 'not_selected'" column_invisible="1"/>
+                                <field name="invitation_semaphore" string="Invitación ?" readonly="1" class="cun_quotation_traffic_light" decoration-success="invitation_semaphore == 'green'" decoration-warning="invitation_semaphore == 'yellow'" decoration-danger="invitation_semaphore == 'red'" decoration-muted="invitation_semaphore == 'neutral'"/><field name="email_semaphore" string="Correo ?" readonly="1" class="cun_quotation_traffic_light" decoration-success="email_semaphore == 'green'" decoration-warning="email_semaphore == 'yellow'" decoration-danger="email_semaphore == 'red'" decoration-muted="email_semaphore == 'neutral'"/><field name="whatsapp_semaphore" string="WhatsApp ?" readonly="1" class="cun_quotation_traffic_light" decoration-success="whatsapp_semaphore == 'green'" decoration-warning="whatsapp_semaphore == 'yellow'" decoration-danger="whatsapp_semaphore == 'red'" decoration-muted="whatsapp_semaphore == 'neutral'"/><field name="proposal_semaphore" string="Propuesta ?" readonly="1" class="cun_quotation_traffic_light" decoration-success="proposal_semaphore == 'green'" decoration-warning="proposal_semaphore == 'yellow'" decoration-danger="proposal_semaphore == 'red'" decoration-muted="proposal_semaphore == 'neutral'"/><button name="action_view_proposal_pdf" type="object" string="Ver PDF" icon="fa-file-pdf-o" class="btn-link" invisible="not proposal_pdf_available"/><field name="proposal_version" string="Versión" readonly="1" optional="hide"/>
+                            </list>
+                            <form string="Proveedor / propuesta">
+                                <field name="proposal_pdf_available" invisible="1"/>
+                                <field name="proposal_source_pdf_available" invisible="1"/>
+                                <group>
+                                    <group string="Proveedor">
+                                        <field name="provider_type" readonly="1"/>
+                                        <field name="partner_id" string="Proveedor Odoo" readonly="1" invisible="provider_type != 'existing'"/>
+                                        <field name="cun_supplier_eval_label" string="Desempeño CUN" readonly="1" invisible="provider_type != 'existing'"/>
+                                        <field name="cun_supplier_eval_detail" string="Resultado / semestre" readonly="1" invisible="provider_type != 'existing'"/>
+                                        <field name="name" readonly="1"/>
+                                        <field name="vat" readonly="1"/>
+                                        <field name="email" readonly="1"/>
+                                        <field name="phone" readonly="1"/>
+                                    </group>
+                                    <group string="Estado">
+                                        <field name="invitation_state" readonly="1"/>
+                                        <field name="email_state" readonly="1"/>
+                                        <field name="whatsapp_state" readonly="1"/>
+                                        <field name="proposal_state" readonly="1"/>
+                                        <field name="proposal_version" readonly="1"/>
+                                        <field name="proposal_submitted_at" readonly="1"/>
+                                    </group>
+                                </group>
+
+                                <group string="Documentos del proveedor">
+                                    <group>
+                                        <field name="proposal_source_pdf_filename" string="PDF original cargado" readonly="1" invisible="not proposal_source_pdf_available"/>
+                                        <field name="proposal_source_pdf_uploaded_at" string="Cargado el" readonly="1" invisible="not proposal_source_pdf_available"/>
+                                        <button name="action_view_source_pdf" type="object" string="Ver PDF original del proveedor" icon="fa-file-pdf-o" class="btn-secondary" invisible="not proposal_source_pdf_available"/>
+                                    </group>
+                                    <group>
+                                        <field name="proposal_source_pdf_prefill_state" string="Precarga desde PDF" readonly="1" invisible="not proposal_source_pdf_available"/>
+                                        <field name="proposal_source_pdf_prefill_message" string="Resultado" readonly="1" nolabel="1" invisible="not proposal_source_pdf_available"/>
+                                    </group>
+                                </group>
+
+                                <group string="Propuesta oficial CUN" invisible="proposal_version == 0">
+                <group>
+                    <field name="proposal_filename" readonly="1"/>
+                    <field name="proposal_validity_days" readonly="1"/>
+                    <field name="proposal_payment_term_id" readonly="1"/>
+                    <field name="proposal_delivery_days" readonly="1"/>
+                    <field name="proposal_transport_included" readonly="1"/>
+                    <field name="proposal_total_in_words" readonly="1"/>
+                    <button name="action_view_proposal_pdf" type="object" string="Ver PDF de propuesta" icon="fa-file-pdf-o" class="btn-secondary" invisible="not proposal_pdf_available"/>
+                </group>
+                <group>
+                    <field name="proposal_warranty_months" readonly="1"/>
+                    <field name="proposal_warranty_type" readonly="1"/>
+                    <field name="proposal_warranty_type_other" readonly="1" invisible="proposal_warranty_type != 'other'"/>
+                    <field name="proposal_warranty_coverage" readonly="1"/>
+                    <field name="proposal_service_center_city" readonly="1"/>
+                    <field name="proposal_service_center_address" readonly="1"/>
+                    <field name="proposal_preventive_maintenance" readonly="1"/>
+                    <field name="proposal_authorized_distributor" readonly="1"/>
+                    <field name="proposal_notes" readonly="1"/>
+                </group>
+            </group></form>
+                        </field>
+
+                        <div class="mt-3 mb-2" name="cun_quotation_phase_controls"
+                             invisible="not cun_can_manage_quotation or cun_procurement_state not in ['quotation_management', 'quotation_sent', 'waiting_proposals'] or (cun_procurement_state == 'quotation_management' and not cun_has_pending_quotation_invitations)">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <strong>Acciones de recepción de ofertas</strong>
+                                <span class="fa fa-info-circle text-muted" role="img" title="Envíe invitaciones cuando los proveedores y la fecha límite estén listos. Revise las propuestas PDF recibidas; al cerrar recepción, ya no podrán reemplazarse hasta que Compras reabra el plazo."/>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 py-2 border-top">
+                                <button name="action_cun_send_quotation_requests" type="object" string="Enviar solicitud de cotización" class="btn-primary" invisible="not cun_can_manage_quotation or cun_procurement_state != 'quotation_management' or not cun_has_pending_quotation_invitations"/>
+                                <button name="action_cun_send_quotation_requests" type="object" string="Reintentar envíos pendientes" class="btn-secondary" invisible="not cun_can_manage_quotation or cun_procurement_state not in ['quotation_sent', 'waiting_proposals'] or not cun_has_pending_quotation_invitations"/>
+                                <button name="action_cun_start_adjudication_preparation" type="object" string="Cerrar recepción y preparar adjudicación" class="btn-secondary" invisible="not cun_can_manage_quotation or cun_procurement_state not in ['quotation_sent','waiting_proposals']" confirm="Al continuar se cerrará la recepción de propuestas. Los proveedores no podrán enviar ni reemplazar PDF hasta que un Gerente de Compras la reabra. ¿Desea continuar?"/>
+                            </div>
+                        </div></details><details class="cun-ux-section border rounded-3 p-3 mb-3" colspan="2" open="open" invisible="cun_procurement_state not in ['proposal_evaluation', 'waiting_provider_registration', 'ready_for_rfq']"><summary class="fw-semibold py-2">3. Preparación y validación de adjudicación  <span class="fa fa-info-circle text-muted ms-2" title="Primero elija la modalidad y compare ofertas; luego verifique valores y envíe a validación." role="img"/></summary><group string="Preparación y validación de adjudicación" name="cun_adjudication_block" invisible="cun_procurement_state not in ['proposal_evaluation','waiting_provider_registration','ready_for_rfq']">
+
+        <field name="cun_last_onboarding_rejection_at" invisible="1"/><field name="cun_last_onboarding_rejection_reason" invisible="1"/><field name="cun_last_onboarding_rejection_reference" invisible="1"/>        <!-- Orientación breve: las reglas completas se comprueban al enviar a validación. -->
+        <div class="alert alert-info p-3" colspan="2" invisible="cun_adjudication_state != 'pending_validation'">
+            <h4 class="mb-2">4. Validación de adjudicación</h4>
+            <p class="mb-0">
+                La información quedó bloqueada para el Cotizador. El Validador
+                asignado debe revisar la propuesta en la tabla superior, la
+                justificación y los valores. Puede aprobar o devolver al
+                Cotizador con motivo obligatorio.
+            </p>
+        </div>
+
+        <div data-cun-onboarding-rejection="1" class="alert alert-warning p-3" colspan="2" invisible="not cun_last_onboarding_rejection_reference or cun_adjudication_state != 'draft'">
+        <h5 class="mb-2">El proveedor ganador anterior fue rechazado en onboarding</h5>
+        <p>
+            <strong>Solicitud rechazada:</strong>
+            <field name="cun_last_onboarding_rejection_reference" readonly="1" nolabel="1"/>
+        </p>
+        <p>
+            <strong>Motivo:</strong>
+            <field name="cun_last_onboarding_rejection_reason" readonly="1" nolabel="1"/>
+        </p>
+        <p class="mb-0">
+            Seleccione nuevamente un proveedor, justifique la decisión, registre
+            los valores económicos y envíe una nueva adjudicación al Validador.
+            Puede escoger otro proveedor o volver a proponer el mismo proveedor.
+        </p>
+    </div><details class="cun-ux-section border rounded-3 mb-3 p-3" open="open" colspan="2">
+            <summary class="fw-semibold py-2">1. Modalidad y elección de proveedores</summary>
+            <div class="d-flex flex-wrap align-items-center gap-3 py-2 border-bottom mb-2" colspan="2" invisible="cun_procurement_state != 'proposal_evaluation' or cun_adjudication_state not in ['draft','correction_required']">
+            <div class="flex-grow-1"><strong>Modalidad de adjudicación</strong>
+                <field name="cun_award_mode" nolabel="1" readonly="not cun_can_manage_quotation or cun_adjudication_state not in ['draft','correction_required']"/>
+            </div>
+            <button name="action_cun_open_price_comparison" type="object" string="Comparar ofertas y elegir proveedores" icon="fa-table" class="btn-primary" invisible="not cun_can_manage_quotation"/>
+            <span class="fa fa-info-circle text-muted" title="Primero elija la modalidad. En el comparador seleccione un proveedor general o elija la oferta de cada producto; después revise la adjudicación y envíe a validar."/>
+        </div>
+        <group string="Ganador de la requisición" invisible="cun_award_mode == 'product'">
+            <field name="cun_proposed_winner_invitation_id" string="Proveedor propuesto" placeholder="Seleccione un proveedor con propuesta recibida..." options="{'no_create': True, 'no_create_edit': True}" class="o_required_modifier" readonly="not cun_can_manage_quotation or cun_adjudication_state not in ['draft','correction_required']"/>
+            <!-- El comparador necesita poder guardar y abrir sin justificación.
+                 La justificación se valida en Python al enviar la adjudicación a validación. -->
+            <field name="cun_selection_reason" string="Justificación de selección *" placeholder="Explique por qué se propone este proveedor..." class="cun_selection_reason_attention" readonly="not cun_can_manage_quotation or cun_adjudication_state not in ['draft','correction_required']"/>
+
+        </group>
+
+        <group string="Justificación general de adjudicación" invisible="cun_award_mode != 'product'">
+            <field name="cun_selection_reason" string="Motivo de adjudicación por producto *" placeholder="Explique los criterios de adjudicación de las ofertas seleccionadas..." class="cun_selection_reason_attention" readonly="not cun_can_manage_quotation or cun_adjudication_state not in ['draft','correction_required']"/>
+        </group>
+
+        </details>
+
+        <details class="cun-ux-section border rounded-3 mb-3 p-3" open="open" colspan="2">
+            <summary class="fw-semibold py-2">2. Productos y valores adjudicados</summary>
+            <details class="mt-2 mb-2">
+            <summary class="fw-semibold py-2">Resumen económico · Ver presupuesto y total</summary>
+            <group>
+                <field name="cun_total_approved_budget" string="Presupuesto aprobado" readonly="1"/>
+                <field name="cun_adjudication_total_amount" string="Total adjudicado" readonly="1"/>
+            </group>
+        </details>
+
+        <div class="d-flex align-items-center gap-2 mt-2" colspan="2">
+            <strong>Detalle de productos</strong>
+            <span class="fa fa-info-circle text-muted" role="img" title="En modalidad por producto, asigne un proveedor ganador a cada línea. Puede usar Comparación de ofertas para consultar precios e incorporar la oferta elegida sin modificar las demás líneas."/>
+        </div>
+        <separator string="Productos a adjudicar"/>
+
+        <field name="product_line_ids" nolabel="1" colspan="2" readonly="not cun_can_manage_quotation or cun_adjudication_state not in ['draft','correction_required']">
+            <list editable="bottom" create="0" delete="0">
+                <field name="product_id" string="Producto" readonly="1"/>
+                <field name="quantity" string="Cantidad" readonly="1"/>
+                <field name="cun_approved_budget_vat" string="Presupuesto aprobado" readonly="1"/>
+                <field name="approval_request_id" column_invisible="True"/><field name="cun_awarded_vendor_id" string="Proveedor ganador" required="parent.cun_award_mode == 'product'" domain="[('request_id', '=', parent.id), ('proposal_state', 'in', ['received', 'winner'])]" column_invisible="parent.cun_award_mode != 'product'" options="{'no_create': True}"/>
+                <field name="cun_awarded_price_unit" string="Precio unitario" class="o_required_modifier"/>
+                <field name="cun_awarded_tax_ids" string="Impuestos" widget="many2many_tags" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="cun_awarded_total_amount" string="Total" readonly="1" sum="Total adjudicado"/>
+            </list>
+        </field>
+        </details>
+
+        <details class="cun-ux-section border rounded-3 mb-3 p-3" open="open" colspan="2">
+            <summary class="fw-semibold py-2">3. Revisión y validación</summary>
+        <group string="Revisión y envío">
+            <field name="cun_adjudication_validator_user_id" string="Validador de adjudicación" placeholder="Seleccione el responsable..." options="{'no_create': True, 'no_create_edit': True}" readonly="not cun_can_manage_quotation or cun_adjudication_state not in ['draft','correction_required']"/>
+        </group>
+
+        <group string="Trazabilidad de validación" invisible="not cun_adjudication_submitted_at and not cun_adjudication_validated_at">
+            <field name="cun_adjudication_submitted_at" readonly="1" invisible="not cun_adjudication_submitted_at"/>
+            <field name="cun_adjudication_submitted_by_id" readonly="1" invisible="not cun_adjudication_submitted_by_id"/>
+            <field name="cun_adjudication_validated_at" readonly="1" invisible="not cun_adjudication_validated_at"/>
+            <field name="cun_adjudication_validated_by_id" readonly="1" invisible="not cun_adjudication_validated_by_id"/>
+            <field name="cun_winner_partner_id" string="Proveedor ganador" readonly="1" invisible="not cun_winner_partner_id"/>
+        </group>
+
+        <div class="alert alert-danger p-3" colspan="2" invisible="cun_adjudication_total_amount &lt;= cun_total_approved_budget">
+            <strong>Presupuesto excedido.</strong>
+            El total adjudicado supera el presupuesto aprobado. No se permite
+            enviar a validación hasta corregir los valores.
+        </div>
+
+        <div class="alert alert-warning p-3" colspan="2" invisible="cun_adjudication_state != 'correction_required'">
+            <h5>Corrección requerida por el Validador</h5>
+            <field name="cun_adjudication_return_reason" readonly="1" nolabel="1"/>
+        </div>
+
+        <div class="d-flex gap-2 mt-2" colspan="2" invisible="not cun_can_validate_adjudication or cun_adjudication_state != 'pending_validation'">
+            <button name="action_cun_approve_adjudication" type="object" string="Aprobar adjudicación" class="btn-primary"/>
+            <button name="action_cun_open_adjudication_return_wizard" type="object" string="Devolver al Cotizador" class="btn-secondary"/>
+        </div>
+
+        <div class="alert alert-success p-3" colspan="2" invisible="cun_adjudication_state != 'approved'">
+            <h4 class="mb-2">Adjudicación aprobada</h4>
+            <span invisible="cun_procurement_state != 'waiting_provider_registration'">
+                El ganador todavía debe completar y obtener aprobación en el
+                registro de proveedores CUN antes de continuar a compra.
+            </span>
+            <div invisible="cun_procurement_state != 'ready_for_rfq'">
+                <p>
+                    El proveedor ganador ya está aprobado. La Requisición está
+                    <strong>Lista para compra</strong>. La Orden inicial se prepara
+                    automáticamente. Si la generación automática falló, puede
+                    reintentar desde esta misma Requisición CUN.
+                </p>
+                <button name="action_cun_generate_rfq" type="object" string="Reintentar preparación OC" class="btn-primary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,purchase.group_purchase_manager,base.group_system" invisible="cun_purchase_order_count != 0"/>
+                <button name="action_cun_generate_rfq" type="object" string="Preparar nueva OC" class="btn-primary" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,purchase.group_purchase_manager,base.group_system" invisible="cun_purchase_order_count == 0"/>
+            </div>
+            <span invisible="cun_procurement_state != 'rfq_created'">
+                La Orden de compra estándar Odoo ya fue preparada. Revise el documento y continúe
+                con el flujo estándar de Compras.
+                <field name="cun_active_purchase_order_id" readonly="1" nolabel="1" options="{'no_create': True, 'no_create_edit': True}"/>
+            </span>
+            <span invisible="cun_procurement_state not in ['purchase_order','receipt_partial','receipt_completed','vendor_bill_draft','vendor_bill_posted','payment_in_process','payment_partial','paid']">
+                La Orden de compra continúa mediante los documentos estándar de Odoo.
+                El estado superior refleja ahora recepción, factura y pago sin duplicar
+                información contable o de inventario.
+                <field name="cun_active_purchase_order_id" readonly="1" nolabel="1" options="{'no_create': True, 'no_create_edit': True}"/>
+            </span>
+        </div>
+    <div class="mt-3" invisible="cun_procurement_state != 'waiting_provider_registration'">
+            <div class="alert alert-warning p-3">
+                <h5 class="mb-2">Proveedor ganador pendiente de registro</h5>
+                <p>
+                    Odoo continuará automáticamente cuando exista un proveedor CUN
+                    aprobado con el mismo NIT del candidato ganador.
+                </p>
+                <p class="mb-0">
+                    Si el proveedor ya fue aprobado y el estado no cambió, use
+                    <strong>Verificar registro del ganador</strong>. Si no coincide,
+                    Odoo mostrará el NIT esperado y no permitirá vincular un proveedor
+                    con identidad diferente.
+                </p>
+            </div>
+            <button name="action_cun_check_winner_provider_registration" type="object" string="Verificar registro del ganador" class="btn-secondary" invisible="not cun_can_manage_quotation"/>
+        </div>
+        </details></group>
+    </details><div class="mt-3 mb-3" name="cun_adjudication_unified_actions" invisible="cun_procurement_state != 'proposal_evaluation' or cun_adjudication_state not in ['draft','correction_required']">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <strong>Revisar y enviar</strong>
+            <span class="fa fa-info-circle text-muted" role="img" title="Comparación de ofertas permite contrastar las propuestas. Reabrir recepción permite recibir o corregir propuestas; al reabrir se limpian las selecciones preliminares y los valores de adjudicación. Enviar a validación remite la selección al validador asignado."/>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 py-2 border-top">
+            <button name="action_cun_open_quotation_reopen_wizard" type="object" string="Reabrir recepción" class="btn-secondary" groups="purchase.group_purchase_manager"/>
+            <span class="flex-grow-1"/>
+            <button name="action_cun_submit_adjudication" type="object" string="Enviar a validación" class="btn-primary" invisible="not cun_can_manage_quotation"/>
+        </div>
+    </div>
+    <div class="alert alert-danger mt-3" invisible="cun_procurement_state != 'cancelled'">
+                Esta Requisición fue cancelada. La recepción de propuestas
+                está cerrada y los accesos enviados a proveedores/candidatos
+                ya no son válidos.
+            </div></page>
+                    <page string="Comparación de ofertas" name="cun_comparator_pdf" invisible="not cun_is_cpe_request or not cun_comparator_tab_visible" groups="cun_erp_provider_management.group_cun_requisition_quoting_user,cun_erp_provider_management.group_cun_adjudication_validator,cun_erp_provider_management.group_cun_integral_flow_manager,purchase.group_purchase_manager,base.group_system">
+                        <field name="cun_comparator_html" widget="html" nolabel="1" readonly="1"/>
+                        <separator string="PDF originales de proveedores"/>
+                        <field name="cun_quotation_vendor_ids" nolabel="1" readonly="1">
+                            <list create="0" edit="0" delete="0">
+                                <field name="name" string="Proveedor"/>
+                                <field name="proposal_state" string="Estado" widget="badge"/>
+                                <field name="proposal_total_amount" string="Oferta completa (PDF)"/>
+                                <field name="cun_selected_amount_display" string="Total seleccionado"/>
+                                <field name="proposal_pdf_available" column_invisible="True"/>
+                                <button name="action_view_proposal_pdf" type="object" string="Ver PDF" icon="fa-file-pdf-o" invisible="not proposal_pdf_available"/>
+                            </list>
+                        </field>
+                    </page>
+
+                </xpath>
+
+                <!-- La lista estándar approval.approver permanece intacta.
+                     Al pulsar Enviar se sincronizan aquí el jefe y los gerentes
+                     técnicos, todos con Requerido=True. -->
+
+            </field>
+        </record>
+
+        <record id="approval_request_view_form_cun_hide_attach_document_final" model="ir.ui.view">
+            <field name="name">approval.request.form.cun.hide.attach.document.final</field>
+            <field name="model">approval.request</field>
+            <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+            <field name="priority" eval="999"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="inside">
+                    <field name="cun_is_cpe_request" invisible="1"/>
+                </xpath>
+                <xpath expr="//header/widget[@name='attach_document']" position="attributes">
+                    <attribute name="invisible">cun_is_cpe_request</attribute>
+                </xpath>
+
+                <!-- Flujo CUN: Anular/Cancelar nativos se ocultan mediante el
+                     fallback backend JS, únicamente cuando el formulario contiene el
+                     marcador CPE. No se seleccionan botones heredados por @string:
+                     Odoo 19 prohíbe usar el atributo string como selector de herencia. -->
+            </field>
+        </record>
+    </data>
+</odoo>

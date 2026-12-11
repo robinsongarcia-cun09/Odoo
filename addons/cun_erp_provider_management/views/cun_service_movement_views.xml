@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_cun_service_movement_list" model="ir.ui.view">
+    <field name="name">cun.purchase.service.movement.list</field>
+    <field name="model">cun.purchase.service.movement</field>
+    <field name="arch" type="xml">
+      <list string="Movimientos de servicio CUN" create="0" edit="0" delete="0">
+        <field name="name" string="Consecutivo"/>
+        <field name="order_id" string="Orden de compra"/>
+        <field name="operation" widget="badge" string="Movimiento"/>
+        <field name="signed_at" string="Fecha de registro"/>
+        <field name="signed_by" string="Responsable"/>
+        <field name="pdf_storage_key" column_invisible="1"/>
+        <button name="action_view_pdf" type="object" string="Ver PDF" icon="fa-eye" invisible="not pdf_storage_key"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_cun_service_movement_form" model="ir.ui.view">
+    <field name="name">cun.purchase.service.movement.form</field>
+    <field name="model">cun.purchase.service.movement</field>
+    <field name="arch" type="xml">
+      <form string="Movimiento de servicio CUN" create="0" edit="0" delete="0">
+        <header>
+          <field name="pdf_storage_key" invisible="1"/>
+          <button name="action_view_pdf" string="Ver PDF" type="object" icon="fa-eye" class="btn-primary" invisible="not pdf_storage_key"/>
+          <button name="action_download_pdf" string="Descargar" type="object" icon="fa-download" invisible="not pdf_storage_key"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="name" string="Consecutivo"/>
+            <field name="order_id" string="Orden de compra"/>
+            <field name="operation" string="Movimiento"/>
+            <field name="signed_at" string="Fecha de registro"/>
+            <field name="signed_by" string="Responsable"/>
+            <field name="signer_name" string="Responsable CUN"/>
+            <field name="reason" string="Motivo / observaciones"/>
+          </group>
+          <field name="line_ids" nolabel="1">
+            <list create="0" edit="0" delete="0">
+              <field name="description" string="Servicio"/>
+              <field name="quantity" string="Cantidad"/>
+              <field name="product_uom_id" string="Unidad"/>
+            </list>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+</odoo>

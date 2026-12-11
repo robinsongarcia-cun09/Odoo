@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mail_template_provider_change_submission" model="mail.template">
+        <field name="name">CUN - Nueva solicitud de cambio de proveedor</field>
+        <field name="model_id" ref="model_cun_erp_provider_change_request"/>
+        <field name="subject">Nueva solicitud de cambio CUN - {{ object.name }}</field>
+        <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted }}</field>
+        <field name="body_html" type="html">
+            <div style="font-family:Arial,sans-serif;color:#263244;">
+                <h2 style="color:#17659b;">Nueva solicitud de cambio de proveedor</h2>
+                <p>Se recibió una solicitud para modificar información de un proveedor CUN.</p>
+                <p><strong>Solicitud:</strong> <t t-out="object.name"/></p>
+                <p><strong>Proveedor:</strong> <t t-out="object.partner_id.display_name"/></p>
+                <p><strong>Documento:</strong> <t t-out="object.partner_id.vat"/></p>
+                <p><strong>Bloques:</strong> <t t-out="', '.join(object._selected_blocks())"/></p>
+                <p>
+                    <a t-att-href="object._get_backend_url()"
+                       style="display:inline-block;padding:10px 18px;background:#17659b;color:#fff;text-decoration:none;border-radius:5px;">
+                        Revisar solicitud
+                    </a>
+                </p>
+                <hr/>
+                <small>Este correo fue generado automáticamente por el Centro de Asistencia CUN.</small>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_provider_change_approved" model="mail.template">
+        <field name="name">CUN - Solicitud de cambio aprobada</field>
+        <field name="model_id" ref="model_cun_erp_provider_change_request"/>
+        <field name="subject">Solicitud de cambio aprobada - {{ object.name }}</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted }}</field>
+        <field name="body_html" type="html">
+            <div style="font-family:Arial,sans-serif;color:#263244;">
+                <h2 style="color:#168a49;">Solicitud de cambio aprobada</h2>
+                <p>Hola <strong><t t-out="object.partner_id.display_name"/></strong>,</p>
+                <p>Tu solicitud <strong><t t-out="object.name"/></strong> fue aprobada y los cambios ya fueron aplicados.</p>
+                <p><strong>Bloques:</strong> <t t-out="', '.join(object._selected_blocks())"/></p>
+                <p>
+                    <a t-att-href="object._get_portal_url()"
+                       style="display:inline-block;padding:10px 18px;background:#17659b;color:#fff;text-decoration:none;border-radius:5px;">
+                        Ver solicitud
+                    </a>
+                </p>
+                <hr/>
+                <small>Este correo fue generado automáticamente por el Centro de Asistencia CUN.</small>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_provider_change_rejected" model="mail.template">
+        <field name="name">CUN - Solicitud de cambio rechazada</field>
+        <field name="model_id" ref="model_cun_erp_provider_change_request"/>
+        <field name="subject">Solicitud de cambio rechazada - {{ object.name }}</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted }}</field>
+        <field name="body_html" type="html">
+            <div style="font-family:Arial,sans-serif;color:#263244;">
+                <h2 style="color:#c62828;">Solicitud de cambio rechazada</h2>
+                <p>Hola <strong><t t-out="object.partner_id.display_name"/></strong>,</p>
+                <p>Tu solicitud <strong><t t-out="object.name"/></strong> fue rechazada.</p>
+                <p><strong>Motivo:</strong> <t t-out="object.rejection_reason"/></p>
+                <p>
+                    <a t-att-href="object._get_portal_url()"
+                       style="display:inline-block;padding:10px 18px;background:#17659b;color:#fff;text-decoration:none;border-radius:5px;">
+                        Ver solicitud
+                    </a>
+                </p>
+                <hr/>
+                <small>Este correo fue generado automáticamente por el Centro de Asistencia CUN.</small>
+            </div>
+        </field>
+    </record>
+
+</odoo>

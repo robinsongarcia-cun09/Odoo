@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cun_contract_dossier_list" model="ir.ui.view">
+        <field name="active" eval="False"/>
+        <field name="name">cun.contract.dossier.list</field>
+        <field name="model">cun.contract.dossier</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="requisition_id"/>
+                <field name="company_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cun_contract_supplier_form" model="ir.ui.view">
+        <field name="active" eval="False"/>
+        <field name="name">cun.contract.supplier.form</field>
+        <field name="model">cun.contract.supplier</field>
+        <field name="arch" type="xml">
+            <form string="Contrato CUN con proveedor">
+                <header>
+                    <button name="action_start" type="object" string="Activar contrato y habilitar actas"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_purchase_order" type="object" string="Nueva OC del contrato"
+                            class="btn-secondary" invisible="state != 'active'"/>
+                    <button name="action_finish" type="object" string="Cerrar contrato"
+                            invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        <strong>Contrato pendiente de activación.</strong> Defina la vigencia y active el contrato.
+                        Odoo habilitará las Actas CUN ya existentes en la Orden de compra; no debe subir archivos de Acta.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="dossier_id"/>
+                            <field name="partner_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                        <group>
+                            <field name="currency_id"/>
+                            <field name="contract_amount"/>
+                            <field name="amount_ordered" readonly="1"/>
+                            <field name="amount_remaining" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Órdenes ejecutadas">
+                            <field name="order_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_order"/>
+                                    <field name="amount_total"/>
+                                    <field name="cun_require_initial_act" string="Acta Inicial"/>
+                                    <field name="cun_require_final_act" string="Acta Final"/>
+                                    <field name="cun_required_acts_complete" string="Actas firmadas"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Actas CUN">
+                            <field name="act_ids" readonly="1" nolabel="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="order_id" string="Orden"/>
+                                    <field name="act_type" string="Tipo"/>
+                                    <field name="is_required" column_invisible="True"/>
+                                    <field name="order_cancelled" column_invisible="True"/>
+                                    <field name="po_sent_at" column_invisible="True"/>
+                                    <field name="state" widget="badge"
+                                           decoration-warning="state in ('pending_cun','pending_provider')"
+                                           decoration-success="state == 'signed'"
+                                           decoration-muted="state == 'cancelled'"/>
+                                    <field name="cun_signed_by_name" string="Firmante CUN" optional="show"/>
+                                    <field name="provider_signed_by_name" string="Firmante proveedor" optional="show"/>
+                                    <button name="action_view_pdf" type="object" string="Visualizar" icon="fa-eye"/>
+                                    <button name="action_download_pdf" type="object" string="Descargar" icon="fa-download"/>
+                                    <button name="action_open_cun_signature" type="object" string="Firmar CUN" icon="fa-pencil"
+                                            groups="cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                            invisible="state != 'pending_cun' or not is_required or order_cancelled or not po_sent_at"/>
+                                    <button name="action_send_to_provider" type="object" string="Enviar proveedor" icon="fa-paper-plane"
+                                            groups="purchase.group_purchase_user,cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                            invisible="state != 'pending_provider' or not is_required or order_cancelled or not po_sent_at"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cun_contract_dossier_form" model="ir.ui.view">
+        <field name="active" eval="False"/>
+        <field name="name">cun.contract.dossier.form</field>
+        <field name="model">cun.contract.dossier</field>
+        <field name="arch" type="xml">
+            <form string="Expediente contractual CUN">
+                <header>
+                    <button name="action_activate" type="object" string="Iniciar ejecución" invisible="state != 'draft'"/>
+                    <button name="action_close" type="object" string="Cerrar expediente" invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="requisition_id"/>
+                        <field name="company_id" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Contratos individuales">
+                            <field name="contract_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="contract_amount"/>
+                                    <field name="amount_remaining"/>
+                                    <field name="state"/>
+                                    <button name="action_start" type="object" string="Activar contrato" icon="fa-check-circle" invisible="state != 'draft'"/>
+                                    <button name="action_create_purchase_order" type="object" string="Nueva OC" icon="fa-shopping-cart" invisible="state != 'active'"/>
+                                    <button name="action_finish" type="object" string="Cerrar contrato" icon="fa-flag-checkered" invisible="state != 'active'"/>
+                                </list>
+                                <form string="Contrato individual por proveedor">
+                                    <header>
+                                        <button name="action_start" type="object" string="Activar contrato y habilitar actas" class="btn-primary" invisible="state != 'draft'"/>
+                                        <button name="action_create_purchase_order" type="object" string="Nueva OC del contrato" invisible="state != 'active'"/>
+                                        <button name="action_finish" type="object" string="Cerrar contrato" invisible="state != 'active'"/>
+                                        <field name="state" widget="statusbar"/>
+                                    </header>
+                                    <sheet>
+                                        <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                                            Defina la vigencia y active el contrato para habilitar las Actas CUN de sus Órdenes.
+                                            Las Actas se generan y firman desde Odoo; no se cargan como adjuntos.
+                                        </div>
+                                        <group>
+                                            <group>
+                                                <field name="name"/>
+                                                <field name="partner_id"/>
+                                                <field name="date_start"/>
+                                                <field name="date_end"/>
+                                            </group>
+                                            <group>
+                                                <field name="currency_id"/>
+                                                <field name="contract_amount"/>
+                                                <field name="amount_ordered" readonly="1"/>
+                                                <field name="amount_remaining" readonly="1"/>
+                                            </group>
+                                        </group>
+                                        <notebook>
+                                            <page string="Órdenes de compra del contrato">
+                                                <field name="order_ids" readonly="1">
+                                                    <list>
+                                                        <field name="name"/>
+                                                        <field name="state"/>
+                                                        <field name="amount_total"/>
+                                                        <field name="cun_require_initial_act" string="Acta Inicial"/>
+                                                        <field name="cun_require_final_act" string="Acta Final"/>
+                                                        <field name="cun_required_acts_complete" string="Actas firmadas"/>
+                                                    </list>
+                                                </field>
+                                            </page>
+                                            <page string="Actas CUN">
+                                                <field name="act_ids" readonly="1" nolabel="1">
+                                                    <list create="0" edit="0" delete="0">
+                                                        <field name="order_id" string="Orden"/>
+                                                        <field name="act_type" string="Tipo"/>
+                                                        <field name="state" widget="badge"/>
+                                                        <field name="cun_signed_by_name" string="Firmante CUN" optional="show"/>
+                                                        <field name="provider_signed_by_name" string="Firmante proveedor" optional="show"/>
+                                                        <button name="action_view_pdf" type="object" string="Visualizar" icon="fa-eye"/>
+                                                        <button name="action_download_pdf" type="object" string="Descargar" icon="fa-download"/>
+                                                    </list>
+                                                </field>
+                                            </page>
+                                        </notebook>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

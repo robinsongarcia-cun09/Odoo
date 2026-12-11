@@ -1,0 +1,26 @@
+<odoo>
+  <record id="action_report_technology_clearance" model="ir.actions.report">
+    <field name="name">Paz y salvo de Tecnología</field>
+    <field name="model">cun.asset.assignment</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">cun_erp_asset_assignment.report_technology_clearance_document</field>
+    <field name="report_file">cun_erp_asset_assignment.report_technology_clearance_document</field>
+  </record>
+  <template id="report_technology_clearance_document">
+    <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+      <div class="page">
+        <h2>PAZ Y SALVO DE TECNOLOGÍA</h2>
+        <t t-if="o.clearance_at and o.clearance_by">
+          <p><strong>Colaborador:</strong> <span t-field="o.clearance_employee"/></p>
+          <p><strong>Compañía:</strong> <span t-field="o.company_id"/></p>
+          <p><strong>Referencia:</strong> <span t-field="o.name"/></p>
+          <p><strong>Fecha de emisión:</strong> <span t-field="o.clearance_at"/></p>
+          <p>Se deja constancia de que, a la fecha de emisión, no figuran bienes de asignación individual pendientes de devolución ni expedientes abiertos para el colaborador en el módulo de activos de esta compañía.</p>
+          <p>Este certificado se limita al control de activos de Tecnología registrado en el sistema. No certifica obligaciones de otras áreas ni autorizaciones de descuentos.</p>
+          <p><strong>Emitido por:</strong> <span t-field="o.clearance_by"/></p>
+          <p>Documento institucional generado y archivado por el sistema CUN.</p>
+        </t><p t-else="">Documento no emitido.</p>
+      </div>
+    </t></t></t>
+  </template>
+</odoo>

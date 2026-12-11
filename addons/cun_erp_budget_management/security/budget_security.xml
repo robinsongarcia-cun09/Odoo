@@ -1,0 +1,94 @@
+<odoo>
+    <record id="module_category_cun_budget" model="ir.module.category">
+        <field name="name">Gestión Presupuestal CUN</field>
+        <field name="sequence">45</field>
+    </record>
+    <record id="privilege_budget_user" model="res.groups.privilege">
+        <field name="name">Gestión presupuestal</field>
+        <field name="category_id" ref="module_category_cun_budget"/>
+    </record>
+    <record id="group_budget_user" model="res.groups">
+        <field name="name">Solicitante</field>
+        <field name="privilege_id" ref="privilege_budget_user"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="group_budget_reviewer" model="res.groups">
+        <field name="name">Gestor</field>
+        <field name="privilege_id" ref="privilege_budget_user"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('group_budget_user')])]"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="group_budget_finance" model="res.groups">
+        <field name="name">CUN presupuesto · rol financiero retirado</field>
+        <field name="privilege_id" eval="False"/>
+        <field name="implied_ids" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="group_budget_manager" model="res.groups">
+        <field name="name">Administrador</field>
+        <field name="privilege_id" ref="privilege_budget_user"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="rule_request_company" model="ir.rule">
+        <field name="name">CUN request por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_request"/>
+        <field name="domain_force">[('company_id','in',company_ids)]</field>
+    </record>
+    <record id="rule_request_line_company" model="ir.rule">
+        <field name="name">CUN request_line por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_request_line"/>
+        <field name="domain_force">[('company_id','in',company_ids)]</field>
+    </record>
+    <record id="rule_org_company" model="ir.rule">
+        <field name="name">CUN org por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_org"/>
+        <field name="domain_force">[('company_id','in',company_ids)]</field>
+    </record>
+    <record id="rule_code_company" model="ir.rule">
+        <field name="name">CUN code por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_code"/>
+        <field name="domain_force">[('company_id','in',company_ids)]</field>
+    </record>
+    <record id="rule_request_user" model="ir.rule">
+        <field name="name">CUN request user</field>
+        <field name="model_id" ref="model_cun_erp_budget_request"/>
+        <field name="groups" eval="[(4, ref('group_budget_user'))]"/>
+        <field name="domain_force">['|',('requester_id','=',user.id),('create_uid','=',user.id)]</field>
+    </record>
+    <record id="rule_request_reviewer" model="ir.rule">
+        <field name="name">CUN request reviewer</field>
+        <field name="model_id" ref="model_cun_erp_budget_request"/>
+        <field name="groups" eval="[(4, ref('group_budget_reviewer'))]"/>
+        <field name="domain_force">['&amp;',('state','!=','draft'),'|',('state','=','review'),('review_user_id','=',user.id)]</field>
+    </record>
+    <record id="rule_request_finance" model="ir.rule">
+        <field name="name">CUN administración presupuestal por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_request"/>
+        <field name="groups" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_request_line_user" model="ir.rule">
+        <field name="name">CUN request_line user</field>
+        <field name="model_id" ref="model_cun_erp_budget_request_line"/>
+        <field name="groups" eval="[(4, ref('group_budget_user'))]"/>
+        <field name="domain_force">['|',('request_id.requester_id','=',user.id),('request_id.create_uid','=',user.id)]</field>
+    </record>
+    <record id="rule_request_line_reviewer" model="ir.rule">
+        <field name="name">CUN request_line reviewer</field>
+        <field name="model_id" ref="model_cun_erp_budget_request_line"/>
+        <field name="groups" eval="[(4, ref('group_budget_reviewer'))]"/>
+        <field name="domain_force">['&amp;',('request_id.state','!=','draft'),'|',('request_id.state','=','review'),('request_id.review_user_id','=',user.id)]</field>
+    </record>
+    <record id="rule_request_line_finance" model="ir.rule">
+        <field name="name">CUN administración presupuestal por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_request_line"/>
+        <field name="groups" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_budget_notification_company" model="ir.rule">
+        <field name="name">Configuración de correo presupuestal por compañía</field>
+        <field name="model_id" ref="model_cun_erp_budget_notification_config"/>
+        <field name="domain_force">[('company_id','in',company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="cun_erp_asset_assignment.AssetPdf">
+    <div class="o_cun_pdf_deferred">
+      <iframe t-if="url" t-att-src="url" title="Documento PDF" loading="eager" referrerpolicy="no-referrer"/>
+      <span t-else="" class="text-muted">Documento no disponible.</span>
+    </div>
+  </t>
+</templates>

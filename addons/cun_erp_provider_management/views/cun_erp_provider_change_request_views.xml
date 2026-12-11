@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="cun_erp_provider_change_request_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.provider.change.request.list</field>
+        <field name="model">cun.erp.provider.change.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="request_type"/>
+                <field name="submitted_at"/>
+                <field name="requested_by_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_change_request_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.provider.change.request.form</field>
+        <field name="model">cun.erp.provider.change.request</field>
+        <field name="arch" type="xml">
+            <form string="Solicitud de cambio de proveedor">
+                <header>
+                    <button name="action_start_review"
+                            string="Iniciar revisión"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'sent'"
+                            groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+                    <button name="action_approve"
+                            string="Aprobar y aplicar"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'under_review'"
+                            groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+                    <button name="action_open_reject_wizard"
+                            string="Rechazar"
+                            type="object"
+                            invisible="state != 'under_review'"
+                            groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+                    <button name="action_open_partner"
+                            string="Abrir proveedor"
+                            type="object"/>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,sent,under_review,approved,rejected"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Proveedor">
+                            <field name="partner_id" readonly="1"/>
+                            <field name="application_id" readonly="1"/>
+                            <field name="request_type" readonly="1"/>
+                            <field name="requested_by_id" readonly="1"/>
+                        </group>
+                        <group string="Fechas">
+                            <field name="submitted_at"/>
+                            <field name="review_started_at"/>
+                            <field name="approved_at"/>
+                            <field name="approved_by_id"/>
+                            <field name="rejected_at"/>
+                            <field name="rejected_by_id"/>
+                        </group>
+                    </group>
+
+                    <group string="Bloques solicitados">
+                        <field name="change_categories" readonly="1"/>
+                        <field name="change_tax" readonly="1"/>
+                        <field name="change_bank" readonly="1"/>
+                        <field name="change_documents" readonly="1"/>
+                    </group>
+
+                    <group string="Categorías propuestas" invisible="not change_categories">
+                        <field name="proposed_category_ids"
+                               widget="many2many_tags"
+                               readonly="1"/>
+                    </group>
+
+                    <group string="Información tributaria propuesta" invisible="not change_tax">
+                        <field name="proposed_major_contributor" readonly="1"/>
+                        <field name="proposed_self_retainer" readonly="1"/>
+                        <field name="proposed_tax_company_type" readonly="1"/>
+                        <field name="proposed_vat_regime" readonly="1"/>
+                    </group>
+
+                    <group string="Información bancaria propuesta" invisible="not change_bank">
+                        <field name="proposed_bank_id" readonly="1"/>
+                        <field name="proposed_bank_account_number" readonly="1"/>
+                        <field name="proposed_bank_account_type" readonly="1"/>
+                        <field name="proposed_bank_account_name" readonly="1"/>
+                    </group>
+
+                    <group string="Documentos pendientes" invisible="not change_documents">
+                        <field name="pending_document_ids" readonly="1" nolabel="1" colspan="2" class="cun_provider_document_table">
+                            <list create="false" edit="false" delete="false">
+                                <field name="document_type" width="170px"/>
+                                <field name="filename" width="440px"/>
+                                <field name="expedition_date" width="140px"/>
+                                <field name="s3_state" string="Estado del documento" width="170px"/>
+                                <field name="cleanup_error" optional="hide"/>
+                                <button name="action_view_pdf"
+                                        string="Ver PDF"
+                                        type="object"
+                                        icon="fa-eye"
+                                        invisible="s3_state == 'deleted'"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Rechazo" invisible="state != 'rejected'">
+                        <field name="rejection_reason"/>
+                    </group>
+
+                    <group string="Notificaciones">
+                        <field name="submission_email_state"/>
+                        <field name="submission_email_error"
+                               invisible="submission_email_state != 'error'"/>
+                        <field name="submission_activity_state"/>
+                        <field name="submission_activity_error"
+                               invisible="submission_activity_state != 'error'"/>
+                        <field name="decision_email_state"/>
+                        <field name="decision_email_error"
+                               invisible="decision_email_state != 'error'"/>
+                    </group>
+                </sheet>
+
+                <chatter>
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </chatter>
+            </form>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_change_request_view_search" model="ir.ui.view">
+        <field name="name">cun.erp.provider.change.request.search</field>
+        <field name="model">cun.erp.provider.change.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="request_type"/>
+                <filter name="type_categories" string="Categorías" domain="[('request_type','=','categories')]"/>
+                <filter name="type_tax" string="Tributaria" domain="[('request_type','=','tax')]"/>
+                <filter name="type_bank" string="Bancaria" domain="[('request_type','=','bank')]"/>
+                <filter name="type_documents" string="Documentos" domain="[('request_type','=','documents')]"/>
+                <separator/>
+                <filter name="sent" string="Enviadas" domain="[('state','=','sent')]"/>
+                <filter name="under_review" string="En revisión" domain="[('state','=','under_review')]"/>
+                <filter name="approved" string="Aprobadas" domain="[('state','=','approved')]"/>
+                <filter name="rejected" string="Rechazadas" domain="[('state','=','rejected')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_change_request_action" model="ir.actions.act_window">
+        <field name="name">Solicitudes de cambio</field>
+        <field name="res_model">cun.erp.provider.change.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_cun_erp_provider_change_requests"
+              name="Solicitudes de cambio"
+              parent="cun_erp_provider_management.menu_cun_erp_provider_management_root"
+              action="cun_erp_provider_change_request_action"
+              sequence="20"/>
+
+</odoo>

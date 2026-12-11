@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="cun_purchase_order_receipt_wizard_view_form" model="ir.ui.view">
+            <field name="name">cun.purchase.order.receipt.wizard.form</field>
+            <field name="model">cun.purchase.order.receipt.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Registrar recepción CUN">
+                    <sheet>
+                        <field name="order_id" invisible="1"/>
+                        <div class="alert alert-info" role="alert">
+                            <strong>Paso 3 · Recepción.</strong>
+                            Este asistente se usa únicamente para productos o servicios cuya recepción en Odoo es manual.
+                            Las líneas que generan movimientos de inventario continúan usando la Recepción estándar de Odoo.
+                        </div>
+                        <field name="line_ids" nolabel="1">
+                            <list create="0" delete="0" editable="bottom">
+                                <field name="purchase_line_id" column_invisible="True"/>
+                                <field name="product_id" readonly="1"/>
+                                <field name="ordered_qty" readonly="1"/>
+                                <field name="received_qty" readonly="1"/>
+                                <field name="remaining_qty" readonly="1"/>
+                                <field name="qty_to_receive"/>
+                                <field name="product_uom_id" readonly="1"/>
+                            </list>
+                        </field>
+                    </sheet>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Registrar recepción" class="btn-primary"/>
+                        <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

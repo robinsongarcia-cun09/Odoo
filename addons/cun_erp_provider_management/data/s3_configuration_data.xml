@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="cun_s3_configuration_default" model="cun.s3.configuration">
+            <field name="name">Almacenamiento AWS S3 CUN</field>
+            <field name="auth_mode">managed</field>
+            <field name="region">us-east-1</field>
+            <field name="presigned_expires">360</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

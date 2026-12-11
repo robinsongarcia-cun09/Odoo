@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="approval_category_cun_goods_services" model="approval.category">
+            <field name="name">Requisición de compras</field>
+            <field name="description">
+                Requisición de compras CUN basada en el formato CPE-FO02 e integrada
+                con Aprobaciones estándar. Las nuevas requisiciones usan consecutivo RQ. El Jefe inmediato
+                y el Vicerrector(a) se derivan del organigrama. La validación técnica,
+                cuando aplique, es información de soporte y no genera aprobadores. Los
+                aprobadores configurados por el administrador son adicionales. Cuando el
+                solicitante tiene el rol Gestor integral CUN, se habilita la alternativa
+                integral de un único aprobador para completar el flujo de punta a punta.
+            </field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="sequence" eval="90"/>
+            <field name="approval_minimum" eval="1"/>
+            <field name="has_date">required</field>
+            <field name="has_period">no</field>
+            <field name="has_quantity">required</field>
+            <field name="has_amount">no</field>
+            <field name="has_reference">no</field>
+            <field name="has_partner">no</field>
+            <field name="has_payment_method">no</field>
+            <field name="has_location">no</field>
+            <field name="has_product">optional</field>
+            <field name="requirer_document">optional</field>
+            <field name="approval_type" eval="False"/>
+            <field name="sequence_code">RQ</field>
+            <field name="automated_sequence" eval="True"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

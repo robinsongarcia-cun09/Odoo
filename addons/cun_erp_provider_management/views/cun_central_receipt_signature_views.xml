@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="cun_stock_picking_central_signature_view" model="ir.ui.view">
+    <field name="name">stock.picking.form.cun.central.signature</field>
+    <field name="model">stock.picking</field>
+    <field name="inherit_id" ref="stock.view_picking_form"/>
+    <field name="arch" type="xml">
+      <!-- El campo nativo lot_ids NO muestra lot_name durante la entrada:
+           conservarlo para operaciones ajenas a CUN y mostrar la vista
+           de etiquetas CUN únicamente para recibos de requisiciones. -->
+      <xpath expr="//header" position="inside">
+        <field name="cun_can_offer_replacement_receipt" invisible="1"/>
+        <button name="action_cun_generate_new_receipt" type="object"
+                string="Recibir nuevamente" class="btn-primary" icon="fa-refresh"
+                groups="stock.group_stock_user"
+                invisible="not cun_can_offer_replacement_receipt"/>
+      </xpath>
+      <xpath expr="//sheet/notebook" position="before">
+        <field name="cun_central_receipt_required" invisible="1"/>
+        <field name="cun_has_service_receipt_overview" invisible="1"/>
+      </xpath>
+      <xpath expr="//field[@name='move_ids']/list/field[@name='lot_ids']" position="before">
+        <!-- column_invisible avoids the unwanted Estado de... column -->
+        <field name="cun_serial_status" column_invisible="True"/>
+        <field name="cun_serial_display" string="Números de serie / lote"
+               widget="cun_receipt_serial_tags" readonly="1"
+               optional="show" width="300px"
+               groups="stock.group_production_lot"
+               column_invisible="not parent.cun_central_receipt_required"/>
+      </xpath>
+      <xpath expr="//field[@name='move_ids']/list/field[@name='lot_ids']" position="attributes">
+        <!-- One native column remains for non-CUN pickings. -->
+        <attribute name="column_invisible">parent.cun_central_receipt_required or parent.state == 'draft'</attribute>
+      </xpath>
+      <xpath expr="//sheet/notebook" position="inside">
+        <!-- Visualizar el recibido de servicios junto a la recepción física.
+             Es una pestaña INFORMATIVA: no crea stock.move ni inventario de servicios. -->
+        <page string="Servicios recibidos CUN"
+              invisible="not cun_central_receipt_required or not cun_has_service_receipt_overview">
+          <field name="cun_service_receipt_overview" widget="html" readonly="1" nolabel="1"/>
+        </page>
+        <page string="Recepción CUN" invisible="not cun_central_receipt_required">
+          <group>
+            <field name="cun_central_receipt_required" invisible="1"/>
+            <field name="cun_central_receiver_signature" widget="signature" readonly="1" help="La firma se recoge en un modal al pulsar Validar; esta pestaña conserva la evidencia sin permitir sobrescribirla."/>
+            <field name="cun_central_receipt_observations" readonly="state in ('done','cancel')"/>
+            <field name="cun_central_receiver_name" readonly="1"/>
+            <field name="cun_central_receiver_user_id" readonly="1"/>
+            <field name="cun_central_received_at" readonly="1"/>
+          </group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+</odoo>

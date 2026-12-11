@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+ <record id="cun_minimum_wage_2026" model="cun.minimum.wage"><field name="year">2026</field><field name="amount">1750905</field><field name="currency_id" ref="base.COP"/></record>
+</odoo>

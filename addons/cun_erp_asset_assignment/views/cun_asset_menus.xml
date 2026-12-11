@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <record id="action_cun_asset_my_assignments" model="ir.actions.act_window">
+    <field name="name">Mis solicitudes</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('requester_id', '=', uid), ('return_parent_id', '=', False)]</field>
+    <field name="context">{'default_requester_id': uid}</field>
+  </record>
+  <record id="action_cun_asset_create" model="ir.actions.act_window">
+    <field name="name">Crear solicitud</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">form</field>
+    <field name="context">{'default_requester_id': uid}</field>
+  </record>
+  <record id="action_cun_asset_all_assignments" model="ir.actions.act_window">
+    <field name="name">Todas las solicitudes</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+  <field name="context">{'search_default_assignments_only': 1}</field></record>
+  <record id="action_cun_asset_pending" model="ir.actions.act_window">
+    <field name="name">Solicitudes pendientes</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('return_parent_id','=',False), '|', ('state','in',('submitted','approved','preparing','awaiting_signature','return_requested','return_transfer','return_signature')), ('return_child_ids','any',[('state','in',('return_requested','return_transfer','return_signature'))])]</field>
+  </record>
+  <record id="action_cun_asset_warehouse" model="ir.actions.act_window">
+    <field name="name">Entregas pendientes</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('state', 'in', ('approved', 'preparing', 'awaiting_signature'))]</field>
+  </record>
+  <record id="action_cun_asset_returns" model="ir.actions.act_window">
+    <field name="name">Devoluciones</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('state', 'in', ('return_requested','return_transfer','return_signature'))]</field>
+  </record>
+  <record id="action_cun_asset_in_custody" model="ir.actions.act_window">
+    <field name="name">Equipos entregados a colaboradores</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('state', '=', 'assigned')]</field>
+  </record>
+  <record id="action_cun_asset_in_custody_list_view" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="view_cun_asset_assignment_list_custody"/>
+    <field name="act_window_id" ref="action_cun_asset_in_custody"/>
+  </record>
+  <record id="action_cun_asset_returned" model="ir.actions.act_window">
+    <field name="name">Devoluciones finalizadas</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('state', '=', 'returned')]</field>
+  </record>
+  <record id="action_cun_asset_returned_list_view" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="view_cun_asset_assignment_list_custody"/>
+    <field name="act_window_id" ref="action_cun_asset_returned"/>
+  </record>
+  <record id="action_cun_asset_dashboard" model="ir.actions.client">
+    <field name="name">Inventario de activos</field>
+    <field name="tag">cun_erp_asset_assignment.asset_dashboard</field>
+  </record>
+  <menuitem id="menu_cun_asset_root" name="Asignación de Activos CUN" sequence="58" action="action_cun_asset_dashboard" groups="cun_erp_asset_assignment.group_cun_asset_user" web_icon="cun_erp_asset_assignment,static/description/icon.png"/>
+  <!-- Odoo 19: ir.ui.menu usa group_ids (no groups_id).
+       En upgrades reemplazamos toda la relacion M2M: los menus existentes
+       pudieron conservar permisos de Contabilidad desde versiones anteriores. -->
+  <record id="menu_cun_asset_root" model="ir.ui.menu">
+    <field name="group_ids" eval="[(6, 0, [ref('group_cun_asset_user')])]"/>
+  </record>
+  <menuitem id="menu_cun_asset_dashboard" name="Panel" parent="menu_cun_asset_root" action="action_cun_asset_dashboard" sequence="1" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+  <menuitem id="menu_cun_asset_requests" name="Solicitudes" parent="menu_cun_asset_root" sequence="10" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+  <menuitem id="menu_cun_asset_new" name="Crear solicitud" parent="menu_cun_asset_requests" action="action_cun_asset_create" sequence="5"/>
+  <menuitem id="menu_cun_asset_my" name="Mis solicitudes" parent="menu_cun_asset_requests" action="action_cun_asset_my_assignments" sequence="10"/>
+  <menuitem id="menu_cun_asset_all" name="Todas las solicitudes" parent="menu_cun_asset_requests" action="action_cun_asset_all_assignments" sequence="20" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_approvals" name="Solicitudes pendientes" parent="menu_cun_asset_requests" action="action_cun_asset_pending" sequence="15" groups="cun_erp_asset_assignment.group_cun_asset_user"/>
+  <record id="menu_cun_asset_approvals" model="ir.ui.menu"><field name="active" eval="True"/><field name="group_ids" eval="[(6,0,[ref('group_cun_asset_user')])]"/></record>
+  <menuitem id="menu_cun_asset_logistics" name="Almacén" parent="menu_cun_asset_root" sequence="20" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_warehouse" name="Entregas pendientes" parent="menu_cun_asset_logistics" action="action_cun_asset_warehouse" sequence="10" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_returns" name="Devoluciones pendientes" parent="menu_cun_asset_logistics" action="action_cun_asset_returns" sequence="20" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_custody" name="Custodia" parent="menu_cun_asset_root" sequence="30" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_in_custody" name="Bienes asignados" parent="menu_cun_asset_custody" action="action_cun_asset_in_custody" sequence="10" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_registry" name="Registro patrimonial" parent="menu_cun_asset_custody" action="action_cun_asset_registry" sequence="15" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_returned" name="Historial de devoluciones" parent="menu_cun_asset_custody" action="action_cun_asset_returned" sequence="20" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_accounting" name="Contabilidad" parent="menu_cun_asset_root" sequence="35" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_account_assets" name="Activos y depreciación" parent="menu_cun_asset_accounting" action="action_cun_asset_registry" sequence="10" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <record id="menu_cun_asset_accounting" model="ir.ui.menu"><field name="active" eval="False"/></record>
+  <record id="menu_cun_asset_account_assets" model="ir.ui.menu"><field name="active" eval="False"/></record>
+  <menuitem id="menu_cun_asset_initial" name="Carga inicial" parent="menu_cun_asset_custody" sequence="30" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_initial_import" name="Importar activos existentes" parent="menu_cun_asset_initial" action="action_cun_asset_initial_import" sequence="10" groups="cun_erp_asset_assignment.group_cun_asset_manager"/>
+  <menuitem id="menu_cun_asset_configuration" name="Administración" parent="menu_cun_asset_root" sequence="90" groups="cun_erp_asset_assignment.group_cun_asset_admin"/>
+  <menuitem id="menu_cun_asset_location_config" name="Parámetros técnicos de Inventario" parent="menu_cun_asset_configuration" action="action_cun_asset_location_config" sequence="10" groups="cun_erp_asset_assignment.group_cun_asset_admin"/>
+  <menuitem id="menu_cun_asset_products" name="Preferencias heredadas de productos" parent="menu_cun_asset_configuration" action="action_cun_asset_eligible_products" sequence="20" groups="cun_erp_asset_assignment.group_cun_asset_admin"/>
+  <record id="menu_cun_asset_products" model="ir.ui.menu"><field name="active" eval="False"/></record>
+  <!-- Configuración técnica automática: no cargar menús de ubicación al usuario final. -->
+  <record id="menu_cun_asset_configuration" model="ir.ui.menu"><field name="active" eval="True"/><field name="name">Configuración</field><field name="group_ids" eval="[(6, 0, [ref('group_cun_asset_admin')])]"/></record>
+  <record id="menu_cun_asset_location_config" model="ir.ui.menu"><field name="active" eval="True"/><field name="name">Responsables de almacén</field><field name="group_ids" eval="[(6, 0, [ref('group_cun_asset_admin')])]"/></record>
+<record id="menu_cun_asset_dashboard" model="ir.ui.menu"><field name="name">Panel</field></record><record id="menu_cun_asset_logistics" model="ir.ui.menu"><field name="name">Almacén</field></record><record id="menu_cun_asset_custody" model="ir.ui.menu"><field name="name">Custodia</field></record><record id="menu_cun_asset_in_custody" model="ir.ui.menu"><field name="name">Bienes asignados</field></record><record id="menu_cun_asset_requests" model="ir.ui.menu"><field name="name">Solicitudes</field></record><record id="menu_cun_asset_initial" model="ir.ui.menu"><field name="parent_id" ref="menu_cun_asset_custody"/><field name="sequence" eval="30"/></record><record id="menu_cun_asset_root" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_user')])]"/></record><record id="menu_cun_asset_dashboard" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_user')])]"/></record><record id="menu_cun_asset_requests" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_user')])]"/></record><record id="menu_cun_asset_new" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_user')])]"/></record><record id="menu_cun_asset_my" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_user')])]"/></record><record id="menu_cun_asset_all" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_approvals" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_user')])]"/></record><record id="menu_cun_asset_logistics" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_warehouse" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_returns" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_custody" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_in_custody" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_registry" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_returned" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_accounting" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_account_assets" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_initial" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_initial_import" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_manager')])]"/></record><record id="menu_cun_asset_products" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('cun_erp_asset_assignment.group_cun_asset_admin')])]"/></record><record id="menu_cun_asset_logistics" model="ir.ui.menu"><field name="active" eval="False"/></record><record id="menu_cun_asset_warehouse" model="ir.ui.menu"><field name="active" eval="False"/></record><record id="menu_cun_asset_returns" model="ir.ui.menu"><field name="active" eval="False"/></record><record id="menu_cun_asset_custody" model="ir.ui.menu"><field name="active" eval="False"/></record><record id="menu_cun_asset_in_custody" model="ir.ui.menu"><field name="active" eval="False"/></record><record id="menu_cun_asset_returned" model="ir.ui.menu"><field name="active" eval="False"/></record><record id="menu_cun_asset_registry" model="ir.ui.menu"><field name="parent_id" ref="menu_cun_asset_requests"/><field name="active" eval="True"/><field name="sequence" eval="30"/></record><record id="menu_cun_asset_initial" model="ir.ui.menu"><field name="parent_id" ref="menu_cun_asset_requests"/><field name="active" eval="True"/><field name="sequence" eval="40"/></record></odoo>

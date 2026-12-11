@@ -1,0 +1,126 @@
+<odoo>
+    <data noupdate="1">
+
+    <record id="mail_template_provider_submission" model="mail.template">
+        <field name="name">CUN - Nueva solicitud de proveedor</field>
+        <field name="model_id" ref="model_cun_erp_provider_application"/>
+        <field name="subject">Nueva solicitud de proveedor CUN - {{ object.name }}</field>
+        <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; color: #263238; max-width: 640px; margin: 0 auto;">
+                <div style="text-align: center; padding: 24px 0; border-bottom: 4px solid #0b5a8f;">
+                    <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')" alt="CUN" style="max-width: 220px;"/>
+                </div>
+                <div style="padding: 28px 18px;">
+                    <h1 style="color: #0b5a8f; font-size: 24px;">Nueva solicitud de proveedor</h1>
+                    <p>Se ha recibido una nueva solicitud para revisión.</p>
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                        <tr>
+                            <td style="padding: 7px 0; font-weight: bold;">Solicitud:</td>
+                            <td style="padding: 7px 0;"><t t-out="object.name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 7px 0; font-weight: bold;">Proveedor:</td>
+                            <td style="padding: 7px 0;"><t t-out="object.provider_name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 7px 0; font-weight: bold;">Documento:</td>
+                            <td style="padding: 7px 0;"><t t-out="object.vat"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 7px 0; font-weight: bold;">Sector económico:</td>
+                            <td style="padding: 7px 0;"><t t-out="object.economic_sector_id.display_name"/></td>
+                        </tr>
+                    </table>
+                    <div style="text-align: center; margin: 28px 0;">
+                        <a t-att-href="object._get_backend_url()"
+                           style="display: inline-block; background: #0b5a8f; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 4px; font-weight: bold;">
+                            Revisar solicitud
+                        </a>
+                    </div>
+                </div>
+                <div style="background: #f1f5f7; padding: 18px; text-align: center; font-size: 12px;">
+                    Este correo fue generado automáticamente por el Centro de Asistencia CUN.
+                </div>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_provider_rejection" model="mail.template">
+        <field name="name">CUN - Rechazo de solicitud de proveedor</field>
+        <field name="model_id" ref="model_cun_erp_provider_application"/>
+        <field name="subject">Solicitud de proveedor CUN Rechazada - {{ object.name }}</field>
+        <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+        <field name="email_to">{{ object.email or '' }}</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; color: #263238; max-width: 640px; margin: 0 auto;">
+                <div style="text-align: center; padding: 24px 0; border-bottom: 4px solid #0b5a8f;">
+                    <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')" alt="CUN" style="max-width: 220px;"/>
+                </div>
+                <div style="padding: 28px 18px;">
+                    <h1 style="color: #0b5a8f; font-size: 24px;">Solicitud de proveedor Rechazada</h1>
+                    <p>¡HOLA! <t t-out="object.provider_name"/></p>
+                    <p>Te informamos que tu solicitud <strong><t t-out="object.name"/></strong> ha sido rechazada.</p>
+                    <p><strong>Motivo:</strong></p>
+                    <p style="white-space: pre-wrap;"><t t-out="object.rejection_reason"/></p>
+                    <p>Si deseas presentar nuevamente tu propuesta, deberás realizar una nueva solicitud.</p>
+                </div>
+                <div style="background: #f1f5f7; padding: 18px; text-align: center; font-size: 12px;">
+                    Este correo fue generado automáticamente por el Centro de Asistencia CUN.
+                </div>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_provider_approval" model="mail.template">
+        <field name="name">CUN - Aprobación de proveedor y acceso Portal</field>
+        <field name="model_id" ref="model_cun_erp_provider_application"/>
+        <field name="subject">Solicitud de proveedor CUN Aprobada - {{ object.name }}</field>
+        <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+        <field name="email_to">{{ object.email or '' }}</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; color: #37474f; max-width: 660px; margin: 0 auto;">
+                <div style="text-align:center; padding:24px 0; border-bottom:3px solid #7ac943;">
+                    <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')"
+                         alt="CUN"
+                         style="max-width:240px;"/>
+                </div>
+                <div style="padding:30px 22px;">
+                    <h1 style="text-align:center; color:#00843d; font-size:25px;">
+                        Solicitud de proveedor Aprobada
+                    </h1>
+                    <p style="font-size:16px;">
+                        ¡HOLA! <strong><t t-out="object.provider_name"/></strong>,
+                        tu solicitud <strong><t t-out="object.name"/></strong> fue aprobada.
+                    </p>
+                    <div style="background:#f3f7f8; padding:16px; border-radius:6px; margin:18px 0;">
+                        <strong>Usuario:</strong> <t t-out="object.email"/>
+                    </div>
+                    <p t-if="object._get_portal_access_mode() == 'new'">
+                        Por seguridad no enviamos contraseñas por correo.
+                        Utiliza el botón para crear tu contraseña y activar tu acceso.
+                    </p>
+                    <p t-if="object._get_portal_access_mode() == 'existing'">
+                        Tu cuenta Portal ya existe. Ingresa con tus credenciales actuales.
+                    </p>
+                    <div style="text-align:center; margin:28px 0;">
+                        <a t-att-href="object._get_portal_access_url()"
+                           style="display:inline-block; background:#2f5bea; color:#fff;
+                                  text-decoration:none; padding:13px 26px; border-radius:5px;
+                                  font-weight:bold;">
+                            <t t-out="object._get_portal_button_label()"/>
+                        </a>
+                    </div>
+                </div>
+                <div style="background:#f1f5f7; padding:18px; text-align:center; font-size:12px;">
+                    Este correo fue generado automáticamente por el Centro de Asistencia CUN.
+                </div>
+            </div>
+        </field>
+    </record>
+
+    </data>
+</odoo>

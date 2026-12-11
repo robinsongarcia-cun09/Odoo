@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_stock_picking_form_asset_source_lock" model="ir.ui.view">
+    <field name="name">stock.picking.form.cun.asset.source.lock</field>
+    <field name="model">stock.picking</field>
+    <field name="inherit_id" ref="stock.view_picking_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet" position="inside">
+        <field name="cun_asset_assignment_id" invisible="1"/>
+        <field name="cun_asset_origin_location_id" invisible="1"/>
+      </xpath>
+      <!-- Odoo 19 presenta dos location_id, uno oculto y otro visible según
+           el grupo de ubicaciones múltiples. Bloquear ambos, no las líneas
+           de otros pickings o productos. -->
+      <xpath expr="//field[@name='location_id'][@groups='!stock.group_stock_multi_locations']" position="attributes">
+        <attribute name="readonly">cun_asset_assignment_id or state == 'done'</attribute>
+      </xpath>
+      <xpath expr="//field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+        <attribute name="readonly">cun_asset_assignment_id or state == 'done'</attribute>
+      </xpath>
+    </field>
+  </record>
+</odoo>

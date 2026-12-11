@@ -1,0 +1,138 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <data>
+    <record id="cun_erp_provider_application_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.provider.application.list</field>
+        <field name="model">cun.erp.provider.application</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="provider_name"/><field name="vat"/><field name="economic_sector_id"/><field name="company_id"/><field name="state"/><field name="create_date"/></list></field>
+    </record>
+    <record id="cun_erp_provider_application_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.provider.application.form</field>
+        <field name="model">cun.erp.provider.application</field>
+        <field name="arch" type="xml">
+            <form string="Solicitud de proveedor">
+                <header>
+                    <button name="action_submit" string="Enviar solicitud" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_start_review" string="Iniciar revisión" type="object" class="oe_highlight" invisible="state != 'sent'"/>
+                    <button name="action_retry_submission_email" string="Reintentar correo a aprobadores" type="object" invisible="state == 'draft' or submission_email_state != 'error'"/>
+                    <button name="action_open_reject_wizard" string="Rechazar" type="object" class="btn-secondary" invisible="state != 'under_review'"/>
+                    <button name="action_approve" string="Aprobar" type="object" class="oe_highlight" invisible="state != 'under_review'" groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+                    <button name="action_retry_approval_sync" string="Reintentar aprobación" type="object" class="oe_highlight" invisible="state != 'sync_error'" groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+                    <button name="action_open_approved_partner" string="Abrir proveedor" type="object" invisible="state != 'approved'"/>
+                    <button name="action_sync_approved_partner" string="Sincronizar con proveedor Odoo" type="object" class="btn-secondary" invisible="state != 'approved'" groups="cun_erp_provider_management.group_cun_erp_provider_approver,base.group_system"/><button name="action_retry_approval_email" string="Reenviar correo de acceso" type="object" invisible="state != 'approved'"/>
+                    <button name="action_retry_rejection_email" string="Reintentar notificación" type="object" invisible="state != 'rejected' or rejection_email_state != 'error'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,under_review,approved,rejected,sync_error"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group string="Identificación">
+                        <field name="identification_type_id" domain="[('l10n_co_document_code', 'in', ['rut', 'national_citizen_id'])]" readonly="state == 'approved'"/>
+                        <field name="vat" readonly="state == 'approved'"/>
+                        <field name="approved_partner_id" string="Proveedor Odoo vinculado" readonly="1" invisible="state != 'approved'"/><field name="cun_adjudication_request_id" string="Requisición origen" readonly="1" invisible="not cun_adjudication_request_id"/><field name="provider_person_type" widget="radio" options="{'horizontal': true}" readonly="state == 'approved'"/>
+                        <field name="is_company" invisible="1"/>
+                    </group>
+                    <group string="Datos básicos"><div class="alert alert-info" colspan="2" invisible="state != 'approved'">
+        <strong>Proveedor conectado con Odoo.</strong>
+        Los cambios guardados en nombre, correo, teléfono, dirección, ciudad y
+        sector económico se sincronizan automáticamente con el proveedor estándar
+        de Odoo y dejan trazabilidad en ambos chatter. La identidad legal
+        (tipo de documento, NIT/documento y tipo de persona) queda protegida
+        después de la aprobación.
+    </div><field name="provider_name" required="1"/><field name="email" required="1"/><field name="phone"/></group>
+                    <group string="Dirección"><field name="street"/><field name="street2"/><field name="zip"/><field name="country_id"/><field name="state_id" domain="[('country_id', '=', country_id)]"/><field name="city_id" domain="[('state_id', '=', state_id)]"/></group>
+                    <group string="Sector económico"><field name="economic_sector_id" required="1"/><field name="company_id" readonly="state == 'approved'"/></group>
+                    <group string="Categorías">
+                        <div class="alert alert-light border" colspan="2" invisible="state != 'approved'">
+                    Para un proveedor aprobado, estos datos deben modificarse
+                    mediante <strong>Solicitudes de cambio</strong> para conservar
+                    aprobación, trazabilidad y sincronización con Odoo.
+                </div><field name="category_ids" string="Subcategorías de proveedor" widget="many2many_tags" domain="[('cun_is_provider_category', '=', True), ('parent_id', '!=', False)]" readonly="state == 'approved'"/>
+                    </group>
+                    <group string="Información tributaria">
+                        <div class="alert alert-light border" colspan="2" invisible="state != 'approved'">
+                    Para un proveedor aprobado, estos datos deben modificarse
+                    mediante <strong>Solicitudes de cambio</strong> para conservar
+                    aprobación, trazabilidad y sincronización con Odoo.
+                </div><field name="major_contributor" widget="radio" options="{'horizontal': true}" readonly="state == 'approved'"/>
+                        <field name="self_retainer" widget="radio" options="{'horizontal': true}" readonly="state == 'approved'"/>
+                        <field name="tax_company_type" widget="radio" readonly="state == 'approved'"/>
+                        <field name="vat_regime" widget="radio" readonly="state == 'approved'"/>
+                    </group>
+                    <group string="Información bancaria">
+                        <div class="alert alert-light border" colspan="2" invisible="state != 'approved'">
+                    Para un proveedor aprobado, estos datos deben modificarse
+                    mediante <strong>Solicitudes de cambio</strong> para conservar
+                    aprobación, trazabilidad y sincronización con Odoo.
+                </div><field name="bank_id" readonly="state == 'approved'"/>
+                        <field name="bank_account_number" readonly="state == 'approved'"/>
+                        <field name="bank_account_type" widget="radio" options="{'horizontal': true}" readonly="state == 'approved'"/>
+                        <field name="bank_account_name" readonly="state == 'approved'"/>
+                    </group>
+                    <group string="Documentos">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Los tres documentos son obligatorios y deben superar <strong>Agente IA Documental + reglas CUN</strong>. No basta con que el archivo tenga extensión PDF. La Referencia bancaria no puede tener más de 30 días.
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap" colspan="2" invisible="state != 'draft'">
+                            <button name="action_upload_rut" string="Cargar / actualizar RUT" type="object" class="btn-secondary"/>
+                            <button name="action_upload_identity_document" string="Cargar / actualizar documento de identidad" type="object" class="btn-secondary"/>
+                            <button name="action_upload_bank_reference" string="Cargar / actualizar referencia bancaria" type="object" class="btn-secondary"/>
+                        </div>
+                        <field name="document_ids" nolabel="1" colspan="2" readonly="1" class="cun_provider_document_table">
+                            <list create="false" edit="false" delete="false">
+                                <field name="document_type" width="160px"/>
+                                <field name="filename" width="380px"/>
+                                <field name="expedition_date" width="135px"/>
+                                <field name="upload_state" width="120px"/>
+                                <field name="content_validation_state" width="190px"/>
+                                <field name="ai_agent_used" optional="show"/>
+                                <field name="ai_decision" optional="show"/>
+                                <field name="ai_confidence" optional="show"/>
+                                <field name="ai_model" optional="hide"/>
+                                <field name="document_class" optional="hide"/>
+                                <field name="validation_summary" optional="show"/>
+                                <field name="uploaded_at" width="155px"/>
+                                <field name="storage_key" string="Archivo S3" optional="hide"/>
+                                <field name="s3_bucket" optional="hide"/>
+                                <button name="action_view_pdf" string="Ver PDF" type="object" icon="fa-file-pdf-o"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Estado / revisión">
+                        <field name="submitted_at"/>
+                        <field name="review_started_at"/>
+                        <field name="rejected_at"/>
+                        <field name="rejected_by_id"/>
+                        <field name="rejection_reason" readonly="1" invisible="state != 'rejected'"/>
+                    </group>
+                    <group string="Notificación a aprobadores" invisible="state == 'draft'">
+                        <field name="submission_email_state"/>
+                        <field name="submission_email_error" invisible="submission_email_state != 'error'"/>
+                        <field name="submission_email_sent_at"/>
+                        <field name="submission_activity_state"/>
+                        <field name="submission_activity_error" invisible="submission_activity_state != 'error'"/>
+                    </group>
+                    <group string="Notificación de rechazo" invisible="state != 'rejected'">
+                        <field name="rejection_email_state"/>
+                        <field name="rejection_email_error" invisible="rejection_email_state != 'error'"/>
+                        <field name="rejection_email_sent_at"/>
+                    </group>
+                </sheet>
+                <chatter><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></chatter>
+            </form>
+        </field>
+    </record>
+    <record id="cun_erp_provider_application_view_search" model="ir.ui.view">
+        <field name="name">cun.erp.provider.application.search</field>
+        <field name="model">cun.erp.provider.application</field>
+        <field name="arch" type="xml">
+            <search><field name="name"/><field name="provider_name"/><field name="vat"/><field name="economic_sector_id"/><field name="company_id"/>
+                <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/><filter name="sent" string="Enviada" domain="[('state', '=', 'sent')]"/><filter name="under_review" string="En revisión" domain="[('state', '=', 'under_review')]"/><filter name="approved" string="Aprobada" domain="[('state', '=', 'approved')]"/><filter name="rejected" string="Rechazada" domain="[('state', '=', 'rejected')]"/><filter name="sync_error" string="Error de sincronización" domain="[('state', '=', 'sync_error')]"/><filter name="archived" string="Archivadas" domain="[('active', '=', False)]" context="{'active_test': False}"/>
+            </search>
+        </field>
+    </record>
+    <record id="cun_erp_provider_application_action" model="ir.actions.act_window">
+        <field name="name">Solicitudes de proveedor</field><field name="res_model">cun.erp.provider.application</field><field name="view_mode">list,form</field><field name="help" type="html"><p>Gestione las solicitudes de proveedores CUN.</p></field>
+    </record>
+    </data>
+</odoo>

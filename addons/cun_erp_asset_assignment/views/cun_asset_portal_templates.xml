@@ -1,0 +1,104 @@
+<odoo>
+  <template id="portal_acta_sign_page" name="CUN — Firma segura de acta">
+    <html lang="es">
+      <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="referrer" content="no-referrer"/>
+        <title>Firma de acta — CUN</title>
+        <style>
+          * {box-sizing:border-box}
+          body{background:#f4f6f8;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#253447;margin:0;line-height:1.5}
+          .top{background:white;border-bottom:1px solid #dbe1e6;padding:16px 28px;display:flex;align-items:center;gap:12px}
+          .top img{height:38px;width:38px;object-fit:contain}
+          .top strong{font-size:17px}
+          .main{max-width:1260px;margin:24px auto;padding:0 16px}
+          .header{margin-bottom:18px}
+          h1{font-size:25px;margin:0 0 7px}
+          .desc{color:#5a6572;margin:0}
+          .columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);gap:18px;align-items:start}
+          .panel{background:white;border:1px solid #dce2e8;border-radius:12px;padding:20px;box-shadow:0 3px 12px #1c2b3408}
+          h2{font-size:17px;margin:0 0 12px}
+          .pdf{display:block;width:100%;height:670px;border:1px solid #dce2e8;border-radius:6px;background:#fff}
+          .meta{font-size:14px;color:#57616c;margin:0 0 17px}
+          .canvas-wrap{border:1px solid #b6c2cb;border-radius:8px;background:#fff;overflow:hidden}
+          canvas{display:block;width:100%;height:210px;touch-action:none;cursor:crosshair}
+          .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:13px 0 18px}
+          .btn{border:1px solid #cbd3da;border-radius:7px;padding:11px 17px;background:#fff;cursor:pointer;font-size:14px}
+          .btn.primary{background:#714b67;border-color:#714b67;color:white;font-weight:600}
+          .btn.primary:disabled{opacity:.48;cursor:default}
+          label.confirm{display:flex;gap:10px;align-items:flex-start;padding:14px 0;font-size:14px}
+          label.confirm input{height:19px;width:19px;flex:0 0 auto;margin:1px 0 0}
+          .legal{font-size:12px;color:#64707b;margin:0 0 16px}
+          .step{display:inline-flex;align-items:center;justify-content:center;background:#eef0f4;color:#4d5661;border-radius:50%;width:26px;height:26px;margin-right:8px}
+          .error{color:#a82a2a;font-weight:600;min-height:1.6em}
+          @media(max-width:860px){.columns{grid-template-columns:1fr}.pdf{height:440px}.top{padding:12px 16px}.main{margin:15px auto}}
+        </style>
+        <script defer="defer" src="/cun_erp_asset_assignment/static/src/portal/asset_portal_signature.js"></script>
+      </head>
+      <body>
+        <header class="top">
+          <img alt="CUN Activos" src="/cun_erp_asset_assignment/static/description/icon.png"/>
+          <strong>CUN · Actas de activos</strong>
+        </header>
+        <main class="main">
+          <div class="header">
+            <h1>Revisar y firmar acta</h1>
+            <p class="desc">Solicitud <strong t-esc="assignment.name"/> · <t t-if="phase == 'delivery'">Entrega de activos</t><t t-else="">Devolución de activos</t> · Receptor: <strong t-esc="assignment.employee_id.name"/><t t-if="assignment.environment_id"> · Ubicación de asignación: <strong t-esc="assignment.environment_snapshot"/></t></p>
+          </div>
+          <div class="columns">
+            <section class="panel">
+              <h2><span class="step">1</span>Lea el acta completa</h2>
+              <iframe class="pdf" title="Acta CUN para revisión" t-att-src="pdf_url"></iframe>
+            </section>
+            <section class="panel">
+              <h2><span class="step">2</span>Dibuje su firma</h2>
+              <p class="meta">Utilice el mouse, el dedo o un lápiz táctil. No es necesario crear usuario en Odoo.</p>
+              <form id="cunAssetPortalSignatureForm" t-att-action="'/cun/activos/firmar/%s/confirmar' % token" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="csrf_token_value"/><input type="hidden" name="receipt_revision" t-att-value="assignment.receipt_revision"/>
+                <input type="hidden" id="cunSignatureValue" name="signature"/>
+                <div class="canvas-wrap"><canvas id="cunSignatureCanvas" aria-label="Zona para dibujar su firma"/></div>
+                <div class="actions"><button type="button" class="btn" id="cunClearSignature">Limpiar firma</button></div>
+                <h2><span class="step">3</span>Confirme</h2>
+                <label class="confirm">
+                  <input type="checkbox" name="acceptance" id="cunAccept"/>
+                  <span>He leído el acta y confirmo que la información de los bienes es correcta. Esta es mi firma manuscrita.</span>
+                </label>
+                <p class="legal">El enlace es personal, vence en siete días y se desactiva después de firmar. El PDF definitivo se enviará cuando CUN y el colaborador hayan firmado.</p>
+                <div class="error" id="cunSignatureError" role="alert"/>
+                <button class="btn primary" id="cunConfirmButton" type="submit">Firmar y confirmar acta</button>
+              </form>
+            </section>
+          </div>
+        </main>
+      </body>
+    </html>
+  </template>
+  <template id="portal_acta_receipt_page" name="CUN — Confirmar recepción">
+    <html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="referrer" content="no-referrer"/><title>Recepción de activos CUN</title><style>body{font:15px system-ui,Arial,sans-serif;background:#f5f6f8;color:#283344;margin:0;padding:20px}main{max-width:900px;margin:20px auto;background:white;padding:24px;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}select,textarea,button{font:inherit;padding:8px}textarea{width:95%}button{background:#714b67;color:white;border:0;border-radius:6px;cursor:pointer}</style></head><body><main><h1>Confirmar recepción de bienes</h1><p>Solicitud: <strong t-esc="assignment.name"/> · Receptor: <strong t-esc="assignment.receiver_name"/></p>
+      <t t-if="assignment.receipt_pending"><h2>Retorno pendiente de Almacén</h2><p>Su decisión se registró. Almacén debe confirmar el retorno de los bienes no recibidos. Si aceptó algún bien, vuelva a abrir este enlace después de la confirmación para firmar. Si no aceptó ninguno, la asignación se cancelará.</p></t>
+      <t t-else=""><p>Seleccione el resultado de cada serie. El acta se formalizará exclusivamente para los bienes recibidos.</p><form method="post" t-att-action="'/cun/activos/firmar/%s/recepcion' % token"><input type="hidden" name="csrf_token" t-att-value="csrf_token_value"/><table><thead><tr><th>Bien / serie</th><th>Cantidad</th><th>Decisión</th></tr></thead><tbody><tr t-foreach="assignment.line_ids" t-as="line"><td><t t-esc="line.product_id.display_name"/><br/><t t-esc="line.lot_id.name"/></td><td t-esc="line.quantity"/><td><select required="required" t-att-name="'decision_%s' % line.id"><option value="">Seleccione</option><option value="accepted">Recibido</option><option value="rejected">No recibido</option><option value="damaged">No recibido por daño</option></select></td></tr></tbody></table><p><label>Motivo (obligatorio si rechaza bienes)<br/><textarea name="reason" rows="3"/></label></p><button type="submit">Confirmar recepción</button></form></t>
+    </main></body></html>
+  </template>
+  <template id="portal_acta_signed_page" name="CUN — Acta firmada">
+    <html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+      <title>Acta firmada CUN</title><style>body{font-family:system-ui,Arial,sans-serif;color:#283344;background:#f5f6f8;margin:0;padding:24px}.card{background:white;max-width:680px;margin:9vh auto;padding:36px;border:1px solid #dbe2e7;border-radius:12px}h1{font-size:24px;color:#28765c}</style>
+    </head><body><main class="card">
+      <h1>Firma registrada correctamente</h1>
+      <p>Su firma del acta <strong t-esc="reference"/> quedó registrada.</p>
+      <p t-if="completed">El responsable CUN también firmó. El acta definitiva fue archivada y sus copias se han puesto en cola para envío por correo.</p>
+      <p t-else="">Una vez que firme el responsable CUN, recibirá la copia definitiva en los correos registrados.</p>
+      <p>Puede cerrar esta ventana. No necesitará iniciar sesión en Odoo.</p>
+    </main></body></html>
+  </template>
+  <template id="portal_acta_error_page" name="CUN — Enlace de firma no disponible">
+    <html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+      <title>Enlace no disponible — CUN</title>
+      <style>body{margin:0;padding:25px;background:#f4f6f8;color:#273344;font-family:system-ui,Arial,sans-serif}.card{max-width:620px;margin:10vh auto;padding:30px;border:1px solid #e0e5e8;border-radius:12px;background:white}.card h1{font-size:23px;margin-top:0}.card p{line-height:1.6}.note{color:#5c6874}</style>
+    </head><body><main class="card">
+      <h1>No fue posible continuar con la firma</h1>
+      <p t-esc="message"/>
+      <p class="note">Si necesita ayuda, contacte al responsable de activos de CUN. No es necesario crear una cuenta en Odoo.</p>
+    </main></body></html>
+  </template>
+</odoo>

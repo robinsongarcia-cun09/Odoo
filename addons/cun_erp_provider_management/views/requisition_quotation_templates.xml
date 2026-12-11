@@ -1,0 +1,576 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+
+    <!-- External candidate access by secure token -->
+    <template id="cun_quotation_invitation_access_v148" name="Solicitud de cotización CUN - Acceso">
+        <t t-call="website.layout">
+            <t t-set="title" t-value="page_title"/>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+
+            <main style="background:#f4f7f8;min-height:100vh;padding:40px 16px;">
+                <section style="max-width:1120px;margin:0 auto;background:white;                                 border-radius:8px;padding:30px;                                 box-shadow:0 4px 18px rgba(0,0,0,.08);">
+                    <div style="text-align:center;border-bottom:3px solid #17659b;                                 padding-bottom:18px;margin-bottom:24px;">
+                        <img src="/cun_erp_provider_management/static/src/img/cun_logo.png" alt="CUN" style="max-width:210px;"/>
+                    </div>
+
+                    <t t-if="status in ['invalid', 'forbidden']">
+                        <h2 style="color:#b71c1c;">No fue posible abrir la solicitud</h2>
+                        <p t-out="message"/>
+                    </t>
+
+                    <t t-else="">
+                        <h1 style="color:#17659b;margin-bottom:8px;">
+                            Solicitud de cotización
+                        </h1>
+                        <p>
+                            Requisición:
+                            <strong t-out="requisition.name"/>
+                        </p>
+                        <p>
+                            Proveedor / candidato:
+                            <strong t-out="invitation.name"/>
+                        </p>
+                        <p>
+                            Fecha límite:
+                            <strong><span t-field="requisition.cun_quotation_deadline"/></strong>
+                        </p>
+
+                        <t t-if="error">
+                            <div class="alert alert-danger mt-4" t-out="error"/>
+                        </t>
+                        <t t-if="saved">
+                            <div class="alert alert-success mt-4">
+                                Propuesta enviada correctamente. El PDF oficial CUN fue generado y registrado.
+                            </div>
+                        </t>
+                        <t t-if="draft_saved">
+                            <div class="alert alert-info mt-4">
+                                Borrador guardado. La propuesta todavía no ha sido enviada a Compras.
+                            </div>
+                        </t>
+                        <t t-if="pdf_prefilled">
+                            <div class="alert alert-success mt-4">
+                                PDF cargado. Se precargaron los datos detectados en el formulario.
+                                <strong>Revise y ajuste la información antes de enviar.</strong>
+                            </div>
+                        </t>
+
+                        <t t-if="status == 'expired' or expired">
+                            <div class="alert alert-warning mt-4">
+                                La fecha límite de esta invitación ya venció.
+                                El Gerente de Compras deberá reabrir la recepción
+                                para permitir una nueva propuesta.
+                            </div>
+                        </t>
+                        <t t-if="status != 'expired' and not expired">
+                            <t t-set="proposal_action_url" t-value="'/proveedores/cotizacion/%s/propuesta' % token"/>
+                            <t t-set="proposal_pdf_url" t-value="'/proveedores/cotizacion/%s/pdf' % token"/>
+                            <t t-set="proposal_source_pdf_url" t-value="'/proveedores/cotizacion/%s/pdf-proveedor' % token"/>
+                            <t t-call="cun_erp_provider_management.cun_structured_proposal_form_v148"/>
+                        </t></t>
+                </section>
+            </main>
+        </t>
+    </template>
+
+
+    <!-- Shared structured quotation form (external candidate + authenticated provider portal) -->
+    <template id="cun_structured_proposal_form_v148" name="CUN - Formulario estructurado de propuesta">
+        <form t-att-action="proposal_action_url"
+              method="post"
+              enctype="multipart/form-data"
+              class="mt-4 o_cun_structured_proposal cun-quote-form"
+              t-att-data-currency-code="invitation.proposal_currency_id.name or 'COP'">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+            <div class="cun-quote-hero">
+                <div>
+                    <span class="cun-quote-eyebrow">PROPUESTA COMERCIAL</span>
+                    <h2>Completa tu cotización para la CUN</h2>
+                    <p>
+                        Puedes diligenciar el formulario manualmente o cargar tu PDF
+                        para que intentemos precargar precios, IVA y algunas condiciones.
+                    </p>
+                </div>
+                <div class="cun-quote-hero-badge">
+                    <i class="fa fa-file-text-o"/>
+                    <span t-out="requisition.name"/>
+                </div>
+            </div>
+
+            <section class="cun-quote-section">
+                <div class="cun-quote-section-head">
+                    <div class="cun-quote-step">1</div>
+                    <div>
+                        <h3>Condiciones solicitadas por la CUN</h3>
+                        <p>Estas condiciones vienen de la Requisición y sirven como referencia para tu oferta.</p>
+                    </div>
+                </div>
+
+                <div class="cun-quote-requirements-grid">
+                    <article class="cun-quote-requirement cun-quote-requirement-wide">
+                        <div class="cun-quote-icon"><i class="fa fa-map-marker"/></div>
+                        <div>
+                            <span>Lugar de entrega</span>
+                            <strong t-out="requisition.cun_delivery_location_display or 'Por definir'"/>
+                            <small t-if="requisition.cun_delivery_address">
+                                <t t-out="requisition.cun_delivery_address"/>
+                            </small>
+                        </div>
+                    </article>
+                    <article class="cun-quote-requirement">
+                        <div class="cun-quote-icon"><i class="fa fa-calendar-check-o"/></div>
+                        <div>
+                            <span>Validez de referencia</span>
+                            <strong t-if="requisition.cun_min_offer_validity_days">
+                                <t t-out="requisition.cun_min_offer_validity_days"/> días
+                            </strong>
+                            <strong t-else="">Sin referencia definida</strong>
+                        </div>
+                    </article>
+                    <article class="cun-quote-requirement">
+                        <div class="cun-quote-icon"><i class="fa fa-shield"/></div>
+                        <div>
+                            <span>Garantía de referencia</span>
+                            <strong t-if="requisition.cun_min_warranty_months">
+                                <t t-out="requisition.cun_min_warranty_months"/> meses
+                            </strong>
+                            <strong t-else="">Sin referencia definida</strong>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="cun-quote-section cun-quote-source-pdf">
+                <div class="cun-quote-section-head">
+                    <div class="cun-quote-step">2</div>
+                    <div>
+                        <h3>¿Ya tienes tu propuesta en PDF?</h3>
+                        <p>
+                            Si ya tienes una propuesta comercial en PDF, puedes cargarla
+                            para intentar precargar algunos datos del formulario.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="cun-quote-upload-box">
+                    <div class="cun-quote-upload-copy">
+                        <i class="fa fa-file-pdf-o"/>
+                        <div>
+                            <strong>PDF original del proveedor</strong>
+                            <span>Máximo recomendado: 15 MB. Debe contener texto para poder precargar datos.</span>
+                        </div>
+                    </div>
+                    <div class="cun-quote-upload-actions">
+                        <input type="file"
+                               name="proposal_source_pdf"
+                               accept="application/pdf,.pdf"
+                               class="form-control"/>
+                        <button type="submit"
+                                name="proposal_action"
+                                value="extract_pdf"
+                                class="btn btn-outline-primary">
+                            <i class="fa fa-magic me-1"/>
+                            Cargar y precargar datos
+                        </button>
+                    </div>
+                </div>
+
+                <div t-if="invitation.proposal_source_pdf_available"
+                     class="cun-quote-source-status mt-3">
+                    <div>
+                        <i class="fa fa-check-circle text-success me-1"/>
+                        PDF guardado:
+                        <strong t-out="invitation.proposal_source_pdf_filename"/>
+                    </div>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary o_cun_open_pdf_dialog"
+                            t-att-data-pdf-url="proposal_source_pdf_url"
+                            data-pdf-title="PDF original del proveedor">
+                        Ver PDF original
+                    </button>
+                </div>
+                <div t-if="invitation.proposal_source_pdf_prefill_message"
+                     t-attf-class="alert mt-3 mb-0 #{'alert-warning' if invitation.proposal_source_pdf_prefill_state in ['partial','error'] else 'alert-success'}">
+                    <strong>Resultado de la precarga:</strong>
+                    <t t-out="invitation.proposal_source_pdf_prefill_message"/>
+                </div>
+            </section>
+
+            <section class="cun-quote-section">
+                <div class="cun-quote-section-head">
+                    <div class="cun-quote-step">3</div>
+                    <div>
+                        <h3>Detalle económico de la propuesta</h3>
+                        <p>
+                            Los productos, cantidades y unidades los define la CUN.
+                            Revisa los datos precargados o diligencia precio unitario e IVA.
+                        </p>
+                    </div>
+                </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered o_cun_proposal_table">
+                    <thead>
+                        <tr>
+                            <th>Descripción <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Descripción" aria-describedby="cun-quote-help-description">?<span id="cun-quote-help-description" class="cun-help-tooltip-box" role="tooltip">Bien o servicio definido por la CUN. El proveedor no puede cambiarlo.</span></span></th>
+                            <th>Unidad <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Unidad" aria-describedby="cun-quote-help-unit">?<span id="cun-quote-help-unit" class="cun-help-tooltip-box" role="tooltip">Unidad de medida definida por la CUN.</span></span></th>
+                            <th class="text-end">Cantidad <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Cantidad" aria-describedby="cun-quote-help-quantity">?<span id="cun-quote-help-quantity" class="cun-help-tooltip-box" role="tooltip">Cantidad solicitada por la CUN. No se modifica desde esta propuesta.</span></span></th>
+                            <th>Precio unitario <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Precio unitario" aria-describedby="cun-quote-help-price">?<span id="cun-quote-help-price" class="cun-help-tooltip-box" role="tooltip">Solo números, sin signo $, sin separadores de miles ni notación científica. Puedes usar coma o punto decimal (ej.: 125000,50). Mayor que cero al enviar.</span></span></th>
+                            <th>IVA (%) <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: IVA" aria-describedby="cun-quote-help-tax">?<span id="cun-quote-help-tax" class="cun-help-tooltip-box" role="tooltip">Solo números del 0 al 100. Puedes usar coma o punto decimal (ej.: 19, 7,5 o 0). Sin letras ni símbolo %.</span></span></th>
+                            <th class="text-end" style="min-width:150px;">Total <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Total" aria-describedby="cun-quote-help-total">?<span id="cun-quote-help-total" class="cun-help-tooltip-box" role="tooltip">Total calculado automáticamente: cantidad por precio unitario, más IVA.</span></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="product_lines" t-as="line" class="o_cun_proposal_line"
+                            t-att-data-quantity="line.quantity">
+                            <td>
+                                <strong t-out="line.external_description"/>
+                            </td>
+                            <td t-out="line.uom_id.display_name"/>
+                            <td class="text-end" t-out="line.quantity"/>
+                            <td>
+                                <input type="text" inputmode="decimal" data-cun-format="decimal"
+                                       pattern="[0-9]+([.,][0-9]+)?"
+                                       autocomplete="off"
+                                       class="form-control o_cun_price_unit"
+                                       t-att-name="'price_unit_%s' % line.id"
+                                       t-att-value="line.draft_price_unit if line.draft_price_unit else ''"
+                                       placeholder="Ej.: 125000,50"/>
+                            </td>
+                            <td>
+                                <div class="input-group">
+                                    <input type="text"
+                                           inputmode="decimal"
+                                           data-cun-format="percent"
+                                           pattern="[0-9]+([.,][0-9]+)?"
+                                           autocomplete="off"
+                                           class="form-control o_cun_tax_percent"
+                                           t-att-name="'tax_percent_%s' % line.id"
+                                           t-att-value="line.draft_tax_percent if line.draft_tax_percent is not None else 0"
+                                           placeholder="Ej.: 19"/>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </td>
+                            <td class="text-end fw-semibold o_cun_line_total">—</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="text-end fw-semibold">Subtotal</td>
+                            <td class="text-end fw-semibold o_cun_subtotal">—</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-end fw-semibold">Impuestos</td>
+                            <td class="text-end fw-semibold o_cun_tax_total">—</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-end fs-5 fw-bold">TOTAL PROPUESTA</td>
+                            <td class="text-end fs-5 fw-bold o_cun_grand_total">—</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            </section>
+
+            <section class="cun-quote-section">
+                <div class="cun-quote-section-head">
+                    <div class="cun-quote-step">4</div>
+                    <div>
+                        <h3>Condiciones comerciales ofrecidas</h3>
+                        <p>
+                            Diligencia únicamente las condiciones que apliquen a tu propuesta.
+                            <strong>Todos estos campos son opcionales.</strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="row g-3 cun-quote-conditions-grid">
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Validez de la oferta (días calendario) <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Validez de la oferta (días calendario)" aria-describedby="cun-quote-help-validity">?<span id="cun-quote-help-validity" class="cun-help-tooltip-box" role="tooltip">Solo números enteros no negativos, sin puntos, comas ni símbolos. Ej.: 30. La CUN puede indicar una validez de referencia.</span></span></label></div><input type="text" inputmode="numeric" data-cun-format="integer" pattern="[0-9]+" autocomplete="off" placeholder="Ej.: 30" class="form-control" name="proposal_validity_days"
+ t-att-value="invitation.proposal_draft_validity_days or ''"/>
+ <small t-if="requisition.cun_min_offer_validity_days" class="cun-quote-reference">Referencia CUN: <strong><t t-out="requisition.cun_min_offer_validity_days"/> días</strong>.</small></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Forma de pago ofrecida <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Forma de pago ofrecida" aria-describedby="cun-quote-help-payment">?<span id="cun-quote-help-payment" class="cun-help-tooltip-box" role="tooltip">Selecciona la forma de pago que ofreces. Si no aplica, puedes dejarla sin seleccionar.</span></span></label></div><select name="proposal_payment_term_id" class="form-select">
+ <option value="">Seleccione...</option>
+ <option t-foreach="payment_terms" t-as="term" t-att-value="term.id"
+ t-att-selected="'selected' if invitation.proposal_draft_payment_term_id == term else None"><t t-out="term.display_name"/></option>
+ </select></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Plazo de entrega (días calendario desde la OC) <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Plazo de entrega (días calendario desde la OC)" aria-describedby="cun-quote-help-delivery">?<span id="cun-quote-help-delivery" class="cun-help-tooltip-box" role="tooltip">Escribe solo números enteros no negativos, sin puntos, comas ni símbolos. Ej.: 15 días desde la OC.</span></span></label></div><input type="text" inputmode="numeric" data-cun-format="integer" pattern="[0-9]+" autocomplete="off" placeholder="Ej.: 15" class="form-control" name="proposal_delivery_days"
+ t-att-value="invitation.proposal_draft_delivery_days or ''"/></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Transporte, cargue y descargue en el sitio <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Transporte, cargue y descargue en el sitio" aria-describedby="cun-quote-help-transport">?<span id="cun-quote-help-transport" class="cun-help-tooltip-box" role="tooltip">Indica si el precio ofertado incluye transporte y todas las maniobras de entrega en la ubicación solicitada.</span></span></label></div><select name="proposal_transport_included" class="form-select">
+ <option value="">Seleccione...</option>
+ <option value="yes" t-att-selected="'selected' if invitation.proposal_draft_transport_included == 'yes' else None">Sí</option>
+ <option value="no" t-att-selected="'selected' if invitation.proposal_draft_transport_included == 'no' else None">No</option>
+ </select></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Garantía ofrecida (meses) <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Garantía ofrecida (meses)" aria-describedby="cun-quote-help-warranty-months">?<span id="cun-quote-help-warranty-months" class="cun-help-tooltip-box" role="tooltip">Solo meses enteros no negativos, sin letras ni símbolos. Ej.: 12. Puede compararse con la referencia CUN.</span></span></label></div><input type="text" inputmode="numeric" data-cun-format="integer" pattern="[0-9]+" autocomplete="off" placeholder="Ej.: 12" class="form-control" name="proposal_warranty_months"
+ t-att-value="invitation.proposal_draft_warranty_months if invitation.proposal_draft_warranty_months else ''"/>
+ <small t-if="requisition.cun_min_warranty_months" class="cun-quote-reference">Referencia CUN: <strong><t t-out="requisition.cun_min_warranty_months"/> meses</strong>.</small></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Tipo de garantía <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Tipo de garantía" aria-describedby="cun-quote-help-warranty-type">?<span id="cun-quote-help-warranty-type" class="cun-help-tooltip-box" role="tooltip">Selecciona la clase de garantía que ofrece tu empresa. Si eliges Otra, describe su alcance en la ventana emergente.</span></span></label></div><select name="proposal_warranty_type" class="form-select o_cun_warranty_type">
+ <option value="">Seleccione...</option>
+ <option value="manufacturer" t-att-selected="'selected' if invitation.proposal_draft_warranty_type == 'manufacturer' else None">Garantía de fabricante</option>
+ <option value="supplier" t-att-selected="'selected' if invitation.proposal_draft_warranty_type == 'supplier' else None">Garantía del proveedor / distribuidor</option>
+ <option value="integral" t-att-selected="'selected' if invitation.proposal_draft_warranty_type == 'integral' else None">Garantía integral (partes y mano de obra)</option>
+ <option value="extended" t-att-selected="'selected' if invitation.proposal_draft_warranty_type == 'extended' else None">Garantía extendida</option>
+ <option value="service" t-att-selected="'selected' if invitation.proposal_draft_warranty_type == 'service' else None">Garantía de servicio</option>
+ <option value="other" t-att-selected="'selected' if invitation.proposal_draft_warranty_type == 'other' else None">Otra</option>
+ </select></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Cobertura de la garantía <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Cobertura de la garantía" aria-describedby="cun-quote-help-proposal_warranty_coverage">?<span id="cun-quote-help-proposal_warranty_coverage" class="cun-help-tooltip-box" role="tooltip">Describe partes, mano de obra, atención en sitio o taller, exclusiones y demás condiciones. Máximo 1.000 caracteres.</span></span></label><small class="cun-quote-char-counter" data-cun-quote-count-for="proposal_warranty_coverage" aria-live="polite"></small></div><textarea name="proposal_warranty_coverage" rows="3" maxlength="1000" class="form-control cun-quote-textarea"
+ placeholder="Cobertura, exclusiones y condiciones de atención."><t t-out="invitation.proposal_draft_warranty_coverage or ''"/></textarea></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Centro de servicio técnico - ciudad <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Centro de servicio técnico - ciudad" aria-describedby="cun-quote-help-proposal_service_center_city">?<span id="cun-quote-help-proposal_service_center_city" class="cun-help-tooltip-box" role="tooltip">Nombre de la ciudad: letras (incluidas tildes), espacios, comas, guiones y puntos. No números ni símbolos como @ o #. Máximo 120 caracteres.</span></span></label><small class="cun-quote-char-counter" data-cun-quote-count-for="proposal_service_center_city" aria-live="polite"></small></div><input type="text" name="proposal_service_center_city" maxlength="120" class="form-control"
+ t-att-value="invitation.proposal_draft_service_center_city or ''" placeholder="Ej.: Bogotá" data-cun-format="city"/></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Centro de servicio técnico - dirección <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Centro de servicio técnico - dirección" aria-describedby="cun-quote-help-proposal_service_center_address">?<span id="cun-quote-help-proposal_service_center_address" class="cun-help-tooltip-box" role="tooltip">Dirección física. Se permiten letras, números, espacios y signos habituales de direcciones (#, -, /, punto, coma). Máximo 240 caracteres.</span></span></label><small class="cun-quote-char-counter" data-cun-quote-count-for="proposal_service_center_address" aria-live="polite"></small></div><input type="text" name="proposal_service_center_address" maxlength="240" class="form-control"
+ t-att-value="invitation.proposal_draft_service_center_address or ''" placeholder="Ej.: Cra. 7 # 123-45, oficina 302" data-cun-format="address"/></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Mantenimiento preventivo durante la garantía <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Mantenimiento preventivo durante la garantía" aria-describedby="cun-quote-help-maintenance">?<span id="cun-quote-help-maintenance" class="cun-help-tooltip-box" role="tooltip">Indica si se ofrece mantenimiento preventivo durante el periodo de garantía.</span></span></label></div><select name="proposal_preventive_maintenance" class="form-select">
+ <option value="">Seleccione...</option>
+ <option value="yes" t-att-selected="'selected' if invitation.proposal_draft_preventive_maintenance == 'yes' else None">Sí</option>
+ <option value="no" t-att-selected="'selected' if invitation.proposal_draft_preventive_maintenance == 'no' else None">No</option>
+ </select></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Distribuidor autorizado del fabricante <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Distribuidor autorizado del fabricante" aria-describedby="cun-quote-help-distributor">?<span id="cun-quote-help-distributor" class="cun-help-tooltip-box" role="tooltip">Indica si cuentas con autorización del fabricante para distribuir los bienes ofertados.</span></span></label></div><select name="proposal_authorized_distributor" class="form-select">
+ <option value="">Seleccione...</option>
+ <option value="yes" t-att-selected="'selected' if invitation.proposal_draft_authorized_distributor == 'yes' else None">Sí</option>
+ <option value="no" t-att-selected="'selected' if invitation.proposal_draft_authorized_distributor == 'no' else None">No</option>
+ </select></div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-label-row"><label class="form-label">Observaciones <span class="text-muted fw-normal">(opcional)</span> <span class="cun-help-tooltip" tabindex="0" role="button" aria-label="Ayuda: Observaciones" aria-describedby="cun-quote-help-proposal_notes">?<span id="cun-quote-help-proposal_notes" class="cun-help-tooltip-box" role="tooltip">Aclaraciones que complementan la propuesta, sin modificar los productos y cantidades fijados por la CUN. Máximo 2.000 caracteres.</span></span></label><small class="cun-quote-char-counter" data-cun-quote-count-for="proposal_notes" aria-live="polite"></small></div><textarea id="cun_proposal_notes" name="proposal_notes" rows="3" maxlength="2000" class="form-control cun-quote-textarea"
+ placeholder="Aclaraciones adicionales, si aplican."><t t-out="invitation.proposal_draft_notes or ''"/></textarea></div>
+                    <div t-attf-class="col-md-6 cun-quote-field o_cun_warranty_other_summary #{'' if invitation.proposal_draft_warranty_type == 'other' else 'd-none'}">
+ <div class="cun-quote-context-box">
+  <div><span class="text-muted small">Otro tipo de garantía</span>
+  <strong class="d-block o_cun_warranty_other_preview"><t t-out="invitation.proposal_draft_warranty_type_other or 'Pendiente de definir'"/></strong></div>
+  <button type="button" class="btn btn-sm btn-outline-secondary o_cun_open_warranty_other"><i class="fa fa-pencil me-1"/>Definir</button>
+ </div>
+ </div>
+                    <div class="col-md-6 cun-quote-field"><div class="cun-quote-context-box cun-quote-amount-info">
+ <span><strong>Valor total en letras</strong><br/>Se genera automáticamente al enviar, a partir del total de la propuesta.</span>
+ </div></div>
+                </div>
+
+            </section>
+
+            <section class="cun-quote-section cun-quote-submit-section">
+                <div class="cun-quote-section-head">
+                    <div class="cun-quote-step">5</div>
+                    <div>
+                        <h3>Guardar y enviar</h3>
+                        <p>El PDF oficial CUN se genera con los datos finales de este formulario.</p>
+                    </div>
+                </div>
+
+            <div class="mt-3 d-flex flex-wrap gap-3 align-items-center">
+                <button t-if="invitation.proposal_pdf_available"
+                        type="button"
+                        class="btn btn-outline-secondary o_cun_open_pdf_dialog"
+                        t-att-data-pdf-url="proposal_pdf_url"
+                        data-pdf-title="PDF oficial CUN">
+                    Ver PDF oficial actualmente registrado
+                </button>
+                <span t-if="invitation.proposal_version" class="text-muted">
+                    Versión enviada: <strong t-out="invitation.proposal_version"/>
+                </span>
+            </div>
+
+            <div class="mt-4 d-flex flex-wrap justify-content-end gap-2">
+                <button type="submit" name="proposal_action" value="draft" class="btn btn-outline-primary">
+                    Guardar borrador
+                </button>
+                <button type="submit" name="proposal_action" value="submit" class="btn btn-primary">
+                    <t t-if="invitation.proposal_version">Guardar y enviar actualización</t>
+                    <t t-else="">Guardar y enviar propuesta</t>
+                </button>
+            </div>
+
+            <p class="form-text mt-3 mb-0">
+                Guardar borrador no envía la propuesta a Compras.
+                Al pulsar “Guardar y enviar propuesta”, la información del formulario será la fuente oficial de la propuesta.
+            </p>
+            </section>
+
+            <dialog class="cun-quote-pdf-dialog o_cun_quote_pdf_dialog">
+                <div class="cun-quote-pdf-dialog-card">
+                    <div class="cun-quote-pdf-dialog-head">
+                        <div>
+                            <span class="cun-quote-eyebrow">DOCUMENTO</span>
+                            <h4 class="mb-0 o_cun_quote_pdf_title">PDF de propuesta</h4>
+                        </div>
+                        <button type="button"
+                                class="btn-close o_cun_close_pdf_dialog"
+                                aria-label="Cerrar"/>
+                    </div>
+                    <iframe class="o_cun_quote_pdf_frame"
+                            title="Visor PDF"
+                            src="about:blank"/>
+                </div>
+            </dialog>
+
+            <dialog class="cun-quote-dialog o_cun_warranty_other_dialog">
+                <div class="cun-quote-dialog-card">
+                    <div class="cun-quote-dialog-head">
+                        <div>
+                            <span class="cun-quote-eyebrow">GARANTÍA</span>
+                            <h4 class="mb-0">Otro tipo de garantía</h4>
+                        </div>
+                        <button type="button"
+                                class="btn-close o_cun_close_warranty_other"
+                                aria-label="Cerrar"/>
+                    </div>
+                    <div class="cun-quote-dialog-body">
+                        <label class="form-label" for="cun_warranty_type_other">
+                            Describe el tipo de garantía
+                        </label>
+                        <input id="cun_warranty_type_other"
+                               type="text"
+                               name="proposal_warranty_type_other" maxlength="160"
+                               class="form-control o_cun_warranty_other_input"
+                               t-att-value="invitation.proposal_draft_warranty_type_other or ''"
+                               placeholder="Ej. Garantía especial de fábrica"/>
+                        <div class="cun-quote-label-row mt-2">
+                            <small class="text-muted">Solo aplica al seleccionar <strong>Otra</strong>.</small>
+                            <small class="cun-quote-char-counter" data-cun-quote-count-for="proposal_warranty_type_other" aria-live="polite"/>
+                        </div>
+                    </div>
+                    <div class="cun-quote-dialog-actions">
+                        <button type="button"
+                                class="btn btn-light o_cun_cancel_warranty_other">
+                            Cancelar
+                        </button>
+                        <button type="button"
+                                class="btn btn-primary o_cun_save_warranty_other">
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+            </dialog>
+        </form>
+    </template>
+
+    <!-- Portal navigation -->
+    <template id="portal_cun_quotation_breadcrumb" inherit_id="portal.portal_breadcrumbs" name="CUN - Breadcrumb cotizaciones">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name in ['cun_quotations', 'cun_quotation_detail']" class="breadcrumb-item">
+                <a t-if="page_name == 'cun_quotation_detail'" href="/my/cotizaciones">Cotizaciones</a>
+                <span t-else="">Cotizaciones</span>
+            </li>
+            <li t-if="page_name == 'cun_quotation_detail'" class="breadcrumb-item active">
+                <span t-out="requisition.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- Portal home card -->
+    <template id="portal_cun_quotation_home" inherit_id="portal.portal_my_home" name="CUN - Cotizaciones en Portal" priority="30">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-if="request.env.user.has_group('base.group_portal')                      and request.env.user.partner_id.cun_is_operational_supplier">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="icon" t-value="'/cun_erp_provider_management/static/src/img/cun_quotation_portal.svg'"/>
+                    <t t-set="title">Cotizaciones CUN</t>
+                    <t t-set="text">Consulta las solicitudes de cotización que la CUN te ha enviado</t>
+                    <t t-set="url" t-value="'/my/cotizaciones'"/>
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Portal quotation list -->
+    <template id="portal_cun_quotation_list" name="CUN - Lista de cotizaciones proveedor">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'cun_quotations'"/>
+
+            <div class="mb-4">
+                <h2>Cotizaciones CUN</h2>
+                <p class="text-muted mb-0">
+                    Solicitudes de cotización enviadas por la CUN a tu empresa.
+                </p>
+            </div>
+
+            <t t-if="not invitations">
+                <div class="alert alert-info">
+                    Actualmente no tienes solicitudes de cotización.
+                </div>
+            </t>
+
+            <div t-else="" class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Requisición</th>
+                            <th>Fecha límite</th>
+                            <th>Invitación</th>
+                            <th>Propuesta</th>
+                            <th/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="invitations" t-as="invitation">
+                            <td>
+                                <strong t-out="invitation.request_id.name"/>
+                            </td>
+                            <td>
+                                <span t-field="invitation.request_id.cun_quotation_deadline"/>
+                            </td>
+                            <td><t>
+    <span t-if="invitation.invitation_state in ['sent', 'opened']" class="badge text-bg-success" t-out="dict(invitation._fields['invitation_state'].selection).get(invitation.invitation_state)"/>
+    <span t-elif="invitation.invitation_state == 'cancelled'" class="badge text-bg-danger">Cancelada</span>
+    <span t-else="" class="badge text-bg-warning" t-out="dict(invitation._fields['invitation_state'].selection).get(invitation.invitation_state)"/>
+</t></td><td><t>
+    <span t-if="invitation.proposal_state in ['received', 'winner']" class="badge text-bg-success" t-out="dict(invitation._fields['proposal_state'].selection).get(invitation.proposal_state)"/>
+    <span t-else="" class="badge text-bg-secondary" t-out="dict(invitation._fields['proposal_state'].selection).get(invitation.proposal_state)"/>
+</t></td><td class="text-end">
+                                <a t-attf-href="/my/cotizaciones/#{invitation.id}" class="btn btn-outline-primary btn-sm">
+                                    Ver solicitud
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- Portal quotation detail -->
+    <template id="portal_cun_quotation_detail_v148" name="CUN - Detalle cotización proveedor">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'cun_quotation_detail'"/>
+
+            <div class="mb-4">
+                <span class="badge text-bg-primary mb-2">Solicitud de cotización</span>
+                <h2 t-out="requisition.name"/>
+                <p class="text-muted">
+                    Fecha límite:
+                    <strong><span t-field="requisition.cun_quotation_deadline"/></strong>
+                </p>
+            </div>
+
+            <t t-if="error">
+                <div class="alert alert-danger" t-out="error"/>
+            </t>
+            <t t-if="saved">
+                <div class="alert alert-success">
+                    Propuesta enviada correctamente. El PDF oficial CUN fue generado y registrado.
+                </div>
+            </t>
+            <t t-if="draft_saved">
+                <div class="alert alert-info">
+                    Borrador guardado. La propuesta todavía no ha sido enviada a Compras.
+                </div>
+            </t>
+            <t t-if="pdf_prefilled">
+                <div class="alert alert-success">
+                    PDF cargado. Se precargaron los datos detectados.
+                    <strong>Revísalos antes de enviar la propuesta.</strong>
+                </div>
+            </t>
+
+            <t t-if="expired">
+                <div class="alert alert-warning">
+                    La fecha límite de esta cotización ya venció.
+                </div>
+            </t>
+            <t t-if="not expired">
+                <t t-set="proposal_action_url" t-value="'/my/cotizaciones/%s/propuesta' % invitation.id"/>
+                <t t-set="proposal_pdf_url" t-value="'/my/cotizaciones/%s/pdf' % invitation.id"/>
+                <t t-set="proposal_source_pdf_url" t-value="'/my/cotizaciones/%s/pdf-proveedor' % invitation.id"/>
+                <t t-call="cun_erp_provider_management.cun_structured_proposal_form_v148"/>
+            </t></t>
+    </template>
+
+</odoo>

@@ -1,0 +1,28 @@
+<odoo>
+    <data noupdate="1">
+    <record id="economic_sector_s1" model="cun.erp.economic.sector">
+        <field name="external_id">1</field>
+        <field name="code">S1</field>
+        <field name="name">Sector primario</field>
+        <field name="activities_sector">Agricultura - Ganadería - Pesca y agricultura - Silvicultura</field>
+    </record>
+    <record id="economic_sector_s2" model="cun.erp.economic.sector">
+        <field name="external_id">2</field>
+        <field name="code">S2</field>
+        <field name="name">Sector secundario</field>
+        <field name="activities_sector">Industria manufacturera - Construcción - Energía</field>
+    </record>
+    <record id="economic_sector_s3" model="cun.erp.economic.sector">
+        <field name="external_id">3</field>
+        <field name="code">S3</field>
+        <field name="name">Sector terciario</field>
+        <field name="activities_sector">Comercio - Servicios financieros - Turismo y hostelería - Educación y salud - Transporte y logística</field>
+    </record>
+    <record id="economic_sector_s4" model="cun.erp.economic.sector">
+        <field name="external_id">4</field>
+        <field name="code">S4</field>
+        <field name="name">Sector cuaternario</field>
+        <field name="activities_sector">I+C - TIC - Consultoría en gestión empresarial, recursos humanos y marketing - Capacitación formal - Investigación médica y tecnologías en salud - Cultura, ocio y entretenimiento</field>
+    </record>
+    </data>
+</odoo>

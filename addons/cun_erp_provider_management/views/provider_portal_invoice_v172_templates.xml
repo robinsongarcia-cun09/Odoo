@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_invoices_cun_v172"
+              inherit_id="account.portal_my_invoices"
+              name="CUN - Tabla estable de facturas Portal"
+              priority="999">
+
+        <!--
+            v186:
+            Reemplazamos THEAD/TBODY después de las extensiones estándar.
+            Así Estado, Próxima cuota y Acción tienen exactamente el mismo
+            orden en encabezado y filas.
+        -->
+
+        <xpath expr="//t[@t-call='portal.portal_table']/thead" position="before">
+            <colgroup class="cun-v186-invoice-colgroup">
+                <col class="cun-v186-col-number"/>
+                <col class="cun-v186-col-date"/>
+                <col class="cun-v186-col-due"/>
+                <col class="cun-v186-col-balance"/>
+                <col class="cun-v186-col-status"/>
+                <col class="cun-v186-col-installment"/>
+                <col t-if="filterby != 'bills'" class="cun-v186-col-action"/>
+            </colgroup>
+        </xpath>
+
+        <xpath expr="//t[@t-call='portal.portal_table']/thead" position="replace">
+            <thead class="cun-v186-invoice-head">
+                <tr>
+                    <th class="cun-v186-number">Factura #</th>
+                    <th class="cun-v186-date">Fecha de factura</th>
+                    <th class="cun-v186-due d-none d-md-table-cell">Fecha de vencimiento</th>
+                    <th class="cun-v186-balance text-end">Saldo por pagar</th>
+                    <th class="cun-v186-status">Estado</th>
+                    <th class="cun-v186-installment d-none d-lg-table-cell">Próxima cuota</th>
+                    <th t-if="filterby != 'bills'" class="cun-v186-action text-center">Acción</th>
+                </tr>
+            </thead>
+        </xpath>
+
+        <xpath expr="//t[@t-call='portal.portal_table']/tbody" position="replace">
+            <tbody class="cun-v186-invoice-body">
+                <t t-foreach="invoices" t-as="invoice_data">
+                    <t t-set="invoice" t-value="invoice_data['invoice']"/>
+                    <t t-set="installment_state" t-value="invoice_data.get('installment_state', False)"/>
+
+                    <tr>
+                        <td class="cun-v186-number">
+                            <a t-att-href="invoice.get_portal_url()" t-att-title="invoice.name">
+                                <t t-out="invoice.name" t-if="invoice.name != '/'"/>
+                                <em t-else="">Borrador</em>
+                            </a>
+                        </td>
+
+                        <td class="cun-v186-date">
+                            <span t-field="invoice.invoice_date"/>
+                        </td>
+
+                        <td t-att-class="'cun-v186-due d-none d-md-table-cell text-danger' if invoice.invoice_date_due and invoice.invoice_date_due &lt; datetime.date.today() and invoice.payment_state in ['not_paid', 'partial'] else 'cun-v186-due d-none d-md-table-cell'">
+                            <span t-field="invoice.invoice_date_due"/>
+                        </td>
+
+                        <td class="cun-v186-balance text-end">
+                            <span t-out="-invoice.amount_residual if invoice.move_type == 'out_refund' else invoice.amount_residual"
+                                  t-options='{"widget": "monetary", "display_currency": invoice.currency_id}'/>
+                        </td>
+
+                        <td class="cun-v186-status">
+                            <t t-if="invoice.state == 'posted'">
+                                <span t-if="invoice.currency_id.is_zero(invoice.amount_residual)"
+                                      class="badge rounded-pill text-bg-success">
+                                    <i class="fa fa-fw fa-check"/>
+                                    Pagado
+                                </span>
+
+                                <span t-elif="invoice.payment_state == 'partial'"
+                                      class="badge rounded-pill text-bg-warning">
+                                    <i class="fa fa-fw fa-adjust"/>
+                                    Pago parcial
+                                </span>
+
+                                <span t-elif="invoice.payment_state == 'in_payment'"
+                                      class="badge rounded-pill text-bg-info">
+                                    <i class="fa fa-fw fa-clock-o"/>
+                                    Pago en proceso
+                                </span>
+
+                                <span t-elif="invoice.payment_state == 'reversed'"
+                                      class="badge rounded-pill text-bg-secondary">
+                                    <i class="fa fa-fw fa-undo"/>
+                                    Revertida
+                                </span>
+
+                                <span t-else=""
+                                      class="badge rounded-pill text-bg-info">
+                                    <i class="fa fa-fw fa-clock-o"/>
+                                    En espera del pago
+                                </span>
+                            </t>
+
+                            <span t-elif="invoice.state == 'cancel'"
+                                  class="badge rounded-pill text-bg-warning">
+                                <i class="fa fa-fw fa-remove"/>
+                                Cancelada
+                            </span>
+
+                            <span t-else=""
+                                  class="badge rounded-pill text-bg-secondary">
+                                <t t-out="invoice.state"/>
+                            </span>
+                        </td>
+
+                        <td class="cun-v186-installment d-none d-lg-table-cell">
+                            <t t-if="installment_state in ('next', 'overdue')">
+                                <span t-att-class="'cun-v186-installment-amount text-danger' if installment_state == 'overdue' else 'cun-v186-installment-amount'"
+                                      t-out="invoice_data.get('next_amount_to_pay', 0.0)"
+                                      t-options='{"widget": "monetary", "display_currency": invoice.currency_id}'/>
+
+                                <small t-if="installment_state == 'overdue'"
+                                       class="cun-v186-installment-note text-danger">
+                                    Vencida
+                                </small>
+
+                                <small t-elif="invoice_data.get('next_due_date')"
+                                       class="cun-v186-installment-note text-muted">
+                                    Vence:
+                                    <t t-out="invoice_data.get('next_due_date')"/>
+                                </small>
+                            </t>
+                            <span t-else="" class="text-muted">—</span>
+                        </td>
+
+                        <!-- Conserva el pago nativo para el listado de facturas
+                             de cliente. En el listado de facturas de proveedor
+                             (bills) esta columna no se muestra. -->
+                        <td t-if="filterby != 'bills'" class="cun-v186-action text-center">
+                            <a t-if="invoice._has_to_be_paid()"
+                               t-att-href="invoice.get_portal_url(anchor='portal_pay', query_string='&amp;payment=True')"
+                               title="Pagar"
+                               aria-label="Pagar"
+                               class="btn btn-sm btn-primary"
+                               role="button">
+                                <i class="fa fa-arrow-circle-right"/>
+                                <span class="d-none d-xl-inline"> Pagar</span>
+                            </a>
+                        </td>
+                    </tr>
+                </t>
+            </tbody>
+        </xpath>
+    </template>
+</odoo>

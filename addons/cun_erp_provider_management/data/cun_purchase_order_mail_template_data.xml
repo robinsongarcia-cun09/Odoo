@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_template_cun_purchase_order_v129" model="mail.template">
+            <field name="name">CUN - Orden de compra al proveedor v129</field>
+            <field name="model_id" ref="purchase.model_purchase_order"/>
+            <field name="subject">Orden de compra CUN {{ object.name }} - {{ object.cun_requisition_id.name }}</field>
+            <field name="email_from">{{ object.company_id.partner_id.email_formatted or object.user_id.email_formatted or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="report_template_ids" eval="[(4, ref('purchase.action_report_purchase_order'))]"/>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#263238;max-width:680px;margin:0 auto;border:1px solid #e3e8eb;border-radius:8px;overflow:hidden;">
+                    <div style="text-align:center;padding:24px 18px;border-bottom:4px solid #17659b;background:#ffffff;">
+                        <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')" alt="CUN" style="max-width:230px;"/>
+                    </div>
+                    <div style="padding:28px 24px;">
+                        <h2 style="margin:0 0 18px;color:#17659b;font-size:24px;">Orden de compra CUN</h2>
+                        <p>Hola <strong><t t-out="object.partner_id.display_name"/></strong>,</p>
+                        <t t-out="object._cun_po_email_custom_message()"/>
+                        <table style="width:100%;border-collapse:collapse;margin:20px 0;border:1px solid #dfe6ea;">
+                            <thead>
+                                <tr style="background:#17659b;color:#ffffff;">
+                                    <th style="padding:9px 8px;text-align:left;">Producto</th>
+                                    <th style="padding:9px 8px;text-align:right;">Cantidad</th>
+                                    <th style="padding:9px 8px;text-align:right;">Precio unitario</th>
+                                    <th style="padding:9px 8px;text-align:left;">Impuestos</th>
+                                    <th style="padding:9px 8px;text-align:right;">Importe</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="object.order_line" t-as="line"><tr t-if="not line.display_type" style="border-bottom:1px solid #e8edef;">
+                                    <td style="padding:9px 8px;"><t t-out="line.product_id.display_name or line.name"/></td>
+                                    <td style="padding:9px 8px;text-align:right;"><t t-out="line.product_qty"/> <t t-out="line.product_uom_id.name"/></td>
+                                    <td style="padding:9px 8px;text-align:right;"><t t-out="format_amount(line.price_unit, object.currency_id)"/></td>
+                                    <td style="padding:9px 8px;"><t t-out="', '.join(line.tax_ids.mapped('name')) or 'Sin impuesto'"/></td>
+                                    <td style="padding:9px 8px;text-align:right;font-weight:bold;"><t t-out="format_amount(line.price_subtotal, object.currency_id)"/></td>
+                                </tr></t>
+                            </tbody>
+                        </table>
+                        <table style="width:100%;border-collapse:collapse;margin:20px 0;background:#f8fafb;">
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Orden de compra:</td><td style="padding:9px 12px;"><t t-out="object.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Requisición:</td><td style="padding:9px 12px;"><t t-out="object.cun_requisition_id.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Moneda:</td><td style="padding:9px 12px;"><t t-out="object.currency_id.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Total:</td><td style="padding:9px 12px;font-weight:bold;"><t t-out="format_amount(object.amount_total, object.currency_id)"/></td></tr>
+                            <tr t-if="object.date_planned"><td style="padding:9px 12px;font-weight:bold;">Entrega esperada:</td><td style="padding:9px 12px;"><t t-out="format_datetime(object.date_planned)"/></td></tr>
+                        </table>
+                        <p>El PDF estándar de la Orden de compra se encuentra adjunto a este correo.</p>
+                        
+                    </div>
+                    <div style="background:#f1f5f7;padding:17px;text-align:center;font-size:12px;color:#607d8b;">
+                        Este correo fue generado automáticamente por el Centro de Asistencia CUN.
+                    </div>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_cun_purchase_order_v151" model="mail.template">
+            <field name="name">CUN - Orden de compra + Actas CUN v161</field>
+            <field name="model_id" ref="purchase.model_purchase_order"/>
+            <field name="subject">Orden de compra CUN {{ object.name }} - {{ object.cun_requisition_id.name }}</field>
+            <field name="email_from">{{ object.company_id.partner_id.email_formatted or object.user_id.email_formatted or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="report_template_ids" eval="[(4, ref('purchase.action_report_purchase_order'))]"/>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#263238;max-width:680px;margin:0 auto;border:1px solid #e3e8eb;border-radius:8px;overflow:hidden;">
+                    <div style="text-align:center;padding:24px 18px;border-bottom:4px solid #16833a;background:#ffffff;">
+                        <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')" alt="CUN" style="max-width:230px;"/>
+                    </div>
+                    <div style="padding:28px 24px;">
+                        <h2 style="margin:0 0 18px;color:#16833a;font-size:24px;">Orden de compra CUN</h2>
+                        <p>Hola <strong><t t-out="object.partner_id.display_name"/></strong>,</p>
+                        <t t-out="object._cun_po_email_custom_message()"/>
+                        <p>Adjuntamos la <strong>Orden de compra <t t-out="object.name"/></strong>.</p>
+                        <p t-if="object.cun_awarded_delivery_days"><strong>Plazo de entrega comprometido:</strong> <t t-out="object.cun_awarded_delivery_days"/> días calendario desde la Orden de compra.</p>
+                        <p t-if="object.cun_awarded_delivery_location"><strong>Lugar de entrega:</strong> <t t-out="object.cun_awarded_delivery_location"/></p>
+                        <p t-if="object._cun_has_acts_ready_for_provider()">También se adjuntan las Actas seleccionadas que ya se encuentran <strong>firmadas por ambas partes</strong>.</p>
+                        <p t-if="object.cun_has_required_acts and not object._cun_has_acts_ready_for_provider()">Las Actas seleccionadas continúan por su flujo independiente de firma y no se adjuntan hasta estar firmadas por ambas partes.</p>
+                        <table style="width:100%;border-collapse:collapse;margin:20px 0;background:#f8fafb;">
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Orden:</td><td style="padding:9px 12px;"><t t-out="object.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Requisición:</td><td style="padding:9px 12px;"><t t-out="object.cun_requisition_id.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Total:</td><td style="padding:9px 12px;font-weight:bold;"><t t-out="format_amount(object.amount_total, object.currency_id)"/></td></tr>
+                        </table>
+                        <p t-if="object.cun_has_required_acts" style="font-size:13px;color:#607d8b;">La recepción y facturación permanecerán bloqueadas hasta que todas las Actas seleccionadas en la Orden estén firmadas por ambas partes.</p>
+                    </div>
+                    <div style="background:#f1f5f7;padding:17px;text-align:center;font-size:12px;color:#607d8b;">Este correo fue generado automáticamente por el Centro de Asistencia CUN.</div>
+                </div>
+            </field>
+        </record>
+
+
+        <record id="mail_template_cun_purchase_act_signature_v165" model="mail.template">
+            <field name="name">CUN - Acta CUN pendiente de firma proveedor</field>
+            <field name="model_id" ref="model_cun_purchase_order_act"/>
+            <field name="subject">Firma requerida - {{ object._cun_act_label() }} - {{ object.order_id.name }}</field>
+            <field name="email_from">{{ object.company_id.partner_id.email_formatted or object.order_id.user_id.email_formatted or '' }}</field>
+            <field name="email_to">{{ object.order_id.partner_id.email or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#263238;max-width:680px;margin:0 auto;border:1px solid #e3e8eb;border-radius:8px;overflow:hidden;">
+                    <div style="text-align:center;padding:24px 18px;border-bottom:4px solid #16833a;background:#ffffff;">
+                        <img t-att-src="(object.order_id.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')" alt="CUN" style="max-width:230px;"/>
+                    </div>
+                    <div style="padding:28px 24px;">
+                        <h2 style="margin:0 0 18px;color:#16833a;font-size:24px;"><t t-out="object._cun_act_label()"/> pendiente de su firma</h2>
+                        <p>Hola <strong><t t-out="object.order_id.partner_id.display_name"/></strong>,</p>
+                        <p>La CUN ya firmó el documento <strong><t t-out="object._cun_act_label()"/></strong> asociado a la Orden de compra <strong><t t-out="object.order_id.name"/></strong>.</p>
+                        <p>Ingrese al Portal para revisar el PDF firmado por la CUN y completar la firma de la contraparte.</p>
+                        <div style="text-align:center;margin:26px 0;">
+                            <a t-att-href="object._cun_provider_signature_url()" style="display:inline-block;background:#16833a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:6px;font-weight:bold;">Revisar y firmar Acta</a>
+                        </div>
+                        <table style="width:100%;border-collapse:collapse;margin:20px 0;background:#f8fafb;">
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Orden:</td><td style="padding:9px 12px;"><t t-out="object.order_id.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Requisición:</td><td style="padding:9px 12px;"><t t-out="object.order_id.cun_requisition_id.name"/></td></tr>
+                            <tr><td style="padding:9px 12px;font-weight:bold;">Acta:</td><td style="padding:9px 12px;"><t t-out="object._cun_act_label()"/></td></tr>
+                        </table>
+                        <p style="font-size:13px;color:#607d8b;">El documento firmado por la CUN se encuentra adjunto a este correo.</p>
+                    </div>
+                    <div style="background:#f1f5f7;padding:17px;text-align:center;font-size:12px;color:#607d8b;">Este correo fue generado automáticamente por el proceso de Compras CUN.</div>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

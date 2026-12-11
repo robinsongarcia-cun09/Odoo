@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_cun_central_signed_receipt" model="ir.actions.report">
+    <field name="name">Acta de recibido CUN (firmada)</field>
+    <field name="model">stock.picking</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">cun_erp_provider_management.report_cun_central_signed_receipt</field>
+    <field name="report_file">cun_erp_provider_management.report_cun_central_signed_receipt</field>
+    <field name="binding_model_id" ref="stock.model_stock_picking"/>
+    <field name="binding_type">report</field>
+    <field name="print_report_name">'ACTA_RECIBIDO_CUN_%s' % (object.name or 'RECIBO').replace('/', '_')</field>
+    <field name="paperformat_id" ref="paperformat_cun_initial_act"/>
+  </record>
+  <template id="report_cun_central_signed_receipt">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="picking">
+        <t t-call="web.basic_layout">
+          <div class="page" style="font-family:Arial,sans-serif;color:#24313b;font-size:11px;">
+            <div style="border-top:10px solid #8bbd23;padding-top:12px;">
+              <table style="width:100%;"><tr>
+                <td style="width:55%;"><img t-att-src="picking.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png'" style="height:65px;max-width:240px;"/></td>
+                <td style="text-align:right;"><strong>CUN · ACTA DE RECIBIDO</strong><br/>Almacén central<br/><span t-esc="picking.name"/></td>
+              </tr></table>
+            </div>
+            <h2 style="color:#18743d;font-size:20px;margin-top:18px;">Constancia de recepción de mercancía</h2>
+            <table style="width:100%;margin:12px 0 18px;border-collapse:collapse;">
+              <tr><td style="padding:7px;background:#eff4ee;width:24%;"><strong>Proveedor</strong></td><td style="padding:7px;" t-esc="picking.partner_id.display_name"/>
+                <td style="padding:7px;background:#eff4ee;width:18%;"><strong>Documento</strong></td><td style="padding:7px;" t-esc="picking.name"/></tr>
+              <tr><td style="padding:7px;background:#eff4ee;"><strong>Orden de compra</strong></td><td style="padding:7px;" t-esc="picking.origin or '—'"/>
+                <td style="padding:7px;background:#eff4ee;"><strong>Recepción</strong></td><td style="padding:7px;" t-esc="picking.date_done or picking.scheduled_date or ''"/></tr>
+              <tr><td style="padding:7px;background:#eff4ee;"><strong>Destino</strong></td><td colspan="3" style="padding:7px;" t-esc="picking.location_dest_id.complete_name"/></tr>
+            </table>
+            <table style="width:100%;border-collapse:collapse;">
+              <thead><tr style="background:#e5efdf;border-bottom:2px solid #a3c78b;">
+                <th style="text-align:left;padding:9px;">Producto</th><th style="text-align:right;padding:9px;">Solicitado</th>
+                <th style="text-align:right;padding:9px;">Recibido</th><th style="text-align:left;padding:9px;">Unidad</th></tr></thead>
+              <tbody>
+                <t t-foreach="picking.move_ids.filtered(lambda m: m.state != 'cancel')" t-as="move">
+                  <tr style="border-bottom:1px solid #dce4dc;">
+                    <td style="padding:9px;" t-esc="move.product_id.display_name"/>
+                    <td style="text-align:right;padding:9px;" t-esc="move.product_uom_qty"/>
+                    <td style="text-align:right;padding:9px;" t-esc="move.quantity"/>
+                    <td style="padding:9px;" t-esc="move.product_uom.display_name"/>
+                  </tr>
+                </t>
+              </tbody>
+            </table>
+            <h3 style="color:#18743d;margin-top:20px;">Observaciones</h3>
+            <p t-esc="picking.cun_central_receipt_observations or 'Sin observaciones registradas.'"/>
+            <div style="margin-top:30px;border-top:1px solid #cbd6c9;padding-top:14px;">
+              <strong>Responsable de recepción CUN</strong><br/>
+              <span t-esc="picking.cun_central_receiver_user_id.display_name or 'Pendiente de firma'"/><br/>
+              <span t-if="picking.cun_central_received_at" t-esc="picking.cun_central_received_at"/>
+              <div style="height:95px;margin-top:12px;">
+                <img t-if="picking.cun_central_receiver_signature" t-att-src="image_data_uri(picking.cun_central_receiver_signature)" style="max-height:90px;max-width:300px;"/>
+                <span t-else="" style="color:#a35d22;">Documento sin firma del receptor</span>
+              </div>
+            </div>
+            <p style="font-size:9px;color:#627066;margin-top:18px;">Este documento representa la recepción registrada en Inventario de Odoo; no sustituye el acta de entrega y firma de cada sede.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+
+  <!-- La opción de imprimir usada habitualmente por Inventario es el reporte
+       nativo stock.report_delivery_document, no el Acta CUN independiente.
+       Se extiende SOLO para entradas ligadas a requisiciones CUN: el PDF
+       original conserva su contenido y añade la constancia de firma. -->
+  <template id="cun_signed_receipt_in_native_delivery_slip"
+            inherit_id="stock.report_delivery_document"
+            name="Firma CUN en nota nativa de recepción">
+    <xpath expr="//div[hasclass('page')]" position="inside">
+      <div t-if="o.picking_type_id.code == 'incoming' and o.cun_central_receipt_required"
+           style="margin-top:22px;padding:12px 14px;border:1px solid #9dbb92;border-radius:5px;page-break-inside:avoid;font-size:11px;">
+        <div style="color:#127544;border-bottom:2px solid #a1c896;padding-bottom:6px;font-size:14px;font-weight:bold;">
+          CUN · Constancia de recibido en almacén central
+        </div>
+        <table style="width:100%;margin-top:10px;">
+          <tr>
+            <td style="width:55%;vertical-align:top;">
+              <strong>Responsable de recepción:</strong><br/>
+              <span t-esc="o.cun_central_receiver_user_id.display_name or 'Sin responsable registrado'"/>
+              <div t-if="o.cun_central_received_at" style="margin-top:4px;">
+                <strong>Fecha de firma:</strong>
+                <span t-field="o.cun_central_received_at"/>
+              </div>
+              <div t-if="o.cun_central_receipt_observations" style="margin-top:8px;">
+                <strong>Observaciones:</strong>
+                <span t-esc="o.cun_central_receipt_observations"/>
+              </div>
+            </td>
+            <td style="width:45%;vertical-align:top;text-align:center;">
+              <t t-if="o.cun_central_receiver_signature">
+                <img t-att-src="image_data_uri(o.cun_central_receiver_signature)"
+                     alt="Firma del receptor CUN"
+                     style="display:block;margin:auto;max-width:240px;max-height:95px;object-fit:contain;"/>
+                <div style="border-top:1px solid #71847a;margin-top:5px;padding-top:4px;">Firma del receptor CUN</div>
+              </t>
+              <div t-else="" style="color:#9b4d27;border:1px dashed #e0bca6;padding:10px;">
+                No consta firma de recepción CUN en este documento.
+              </div>
+            </td>
+          </tr>
+        </table>
+        <div style="font-size:9px;color:#66776c;margin-top:7px;">
+          Esta firma corresponde a la recepción de bienes en el almacén central de CUN.
+        </div>
+      </div>
+    </xpath>
+  </template>
+</odoo>

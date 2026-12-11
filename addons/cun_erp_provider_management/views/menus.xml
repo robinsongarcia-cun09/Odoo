@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <data>
+        <menuitem id="menu_cun_erp_provider_application" name="Solicitudes" parent="menu_cun_erp_provider_management_root" action="cun_erp_provider_application_action" sequence="10" groups="cun_erp_provider_management.group_cun_erp_provider_approver" />
+        <menuitem id="menu_cun_erp_provider_configuration" name="Configuración" parent="menu_cun_erp_provider_management_root" sequence="90" groups="cun_erp_provider_management.group_cun_erp_provider_approver,cun_erp_provider_management.group_cun_s3_admin" />
+        <menuitem id="menu_cun_erp_economic_sector" name="Sectores económicos" parent="menu_cun_erp_provider_configuration" action="cun_erp_economic_sector_action" sequence="10" groups="cun_erp_provider_management.group_cun_erp_provider_approver" />
+        <menuitem id="menu_cun_erp_provider_category" name="Categorías de proveedor" parent="menu_cun_erp_provider_configuration" action="res_partner_category_provider_action" sequence="20" groups="cun_erp_provider_management.group_cun_erp_provider_approver" />
+        <menuitem id="menu_cun_erp_provider_bank" name="Bancos Portal Financiero" parent="menu_cun_erp_provider_configuration" action="cun_erp_provider_bank_action" sequence="30" groups="cun_erp_provider_management.group_cun_erp_provider_approver" />
+        <menuitem id="menu_cun_erp_provider_documents" name="Documentos" parent="menu_cun_erp_provider_configuration" action="cun_erp_provider_document_action" sequence="40" groups="cun_erp_provider_management.group_cun_erp_provider_approver" />
+    </data>
+</odoo>

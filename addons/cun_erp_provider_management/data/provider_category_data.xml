@@ -1,0 +1,257 @@
+<odoo>
+    <data noupdate="1">
+        <record id="provider_category_tec" model="res.partner.category">
+            <field name="name">Tecnología e Informática</field>
+            <field name="cun_external_id">1</field>
+            <field name="cun_external_code">TEC</field>
+            <field name="cun_is_provider_category">True</field>
+        </record>
+        <record id="provider_category_edu" model="res.partner.category">
+            <field name="name">Educación y Capacitación</field>
+            <field name="cun_external_id">2</field>
+            <field name="cun_external_code">EDU</field>
+            <field name="cun_is_provider_category">True</field>
+        </record>
+        <record id="provider_category_inf" model="res.partner.category">
+            <field name="name">Construcción e Infraestructura</field>
+            <field name="cun_external_id">3</field>
+            <field name="cun_external_code">INF</field>
+            <field name="cun_is_provider_category">True</field>
+        </record>
+        <record id="provider_category_ofi" model="res.partner.category">
+            <field name="name">Suministro de Oficina</field>
+            <field name="cun_external_id">4</field>
+            <field name="cun_external_code">OFI</field>
+            <field name="cun_is_provider_category">True</field>
+        </record>
+        <record id="provider_category_ser" model="res.partner.category">
+            <field name="name">Servicios Generales</field>
+            <field name="cun_external_id">5</field>
+            <field name="cun_external_code">SER</field>
+            <field name="cun_is_provider_category">True</field>
+        </record>
+        <record id="provider_category_sal" model="res.partner.category">
+            <field name="name">Salud y Bienestar</field>
+            <field name="cun_external_id">6</field>
+            <field name="cun_external_code">SAL</field>
+            <field name="cun_is_provider_category">True</field>
+        </record>
+
+        <record id="provider_subcategory_software_aplicaciones" model="res.partner.category">
+            <field name="name">Software y aplicaciones</field>
+            <field name="cun_external_id">1</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_tec"/>
+        </record>
+        <record id="provider_subcategory_hardware_equipos" model="res.partner.category">
+            <field name="name">Hardware y equipos</field>
+            <field name="cun_external_id">2</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_tec"/>
+        </record>
+        <record id="provider_subcategory_servicios_ti" model="res.partner.category">
+            <field name="name">Servicios TI</field>
+            <field name="cun_external_id">3</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_tec"/>
+        </record>
+        <record id="provider_subcategory_telecomunicaciones" model="res.partner.category">
+            <field name="name">Telecomunicaciones</field>
+            <field name="cun_external_id">4</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_tec"/>
+        </record>
+        <record id="provider_subcategory_seguridad_informatica" model="res.partner.category">
+            <field name="name">Seguridad informática</field>
+            <field name="cun_external_id">5</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_tec"/>
+        </record>
+        <record id="provider_subcategory_desarrollo_web" model="res.partner.category">
+            <field name="name">Desarrollo web</field>
+            <field name="cun_external_id">6</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_tec"/>
+        </record>
+        <record id="provider_subcategory_material_didactico" model="res.partner.category">
+            <field name="name">Material didáctico</field>
+            <field name="cun_external_id">7</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_edu"/>
+        </record>
+        <record id="provider_subcategory_capacitacion_empresarial" model="res.partner.category">
+            <field name="name">Capacitación empresarial</field>
+            <field name="cun_external_id">8</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_edu"/>
+        </record>
+        <record id="provider_subcategory_cursos_especializados" model="res.partner.category">
+            <field name="name">Cursos especializados</field>
+            <field name="cun_external_id">9</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_edu"/>
+        </record>
+        <record id="provider_subcategory_consultoria_educativa" model="res.partner.category">
+            <field name="name">Consultoría educativa</field>
+            <field name="cun_external_id">10</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_edu"/>
+        </record>
+        <record id="provider_subcategory_plataformas_elearning" model="res.partner.category">
+            <field name="name">Plataformas de e-learning</field>
+            <field name="cun_external_id">11</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_edu"/>
+        </record>
+        <record id="provider_subcategory_certificaciones" model="res.partner.category">
+            <field name="name">Certificaciones</field>
+            <field name="cun_external_id">12</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_edu"/>
+        </record>
+        <record id="provider_subcategory_materiales_construccion" model="res.partner.category">
+            <field name="name">Materiales de construcción</field>
+            <field name="cun_external_id">13</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_inf"/>
+        </record>
+        <record id="provider_subcategory_servicios_construccion" model="res.partner.category">
+            <field name="name">Servicios de construcción</field>
+            <field name="cun_external_id">14</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_inf"/>
+        </record>
+        <record id="provider_subcategory_mantenimiento_edificios" model="res.partner.category">
+            <field name="name">Mantenimiento de edificios</field>
+            <field name="cun_external_id">15</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_inf"/>
+        </record>
+        <record id="provider_subcategory_arquitectura_ingenieria" model="res.partner.category">
+            <field name="name">Arquitectura e ingeniería</field>
+            <field name="cun_external_id">16</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_inf"/>
+        </record>
+        <record id="provider_subcategory_equipos_construccion" model="res.partner.category">
+            <field name="name">Equipos de construcción</field>
+            <field name="cun_external_id">17</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_inf"/>
+        </record>
+        <record id="provider_subcategory_servicios_electricos" model="res.partner.category">
+            <field name="name">Servicios eléctricos</field>
+            <field name="cun_external_id">18</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_inf"/>
+        </record>
+        <record id="provider_subcategory_papeleria_utiles" model="res.partner.category">
+            <field name="name">Papelería y útiles</field>
+            <field name="cun_external_id">19</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ofi"/>
+        </record>
+        <record id="provider_subcategory_mobiliario_oficina" model="res.partner.category">
+            <field name="name">Mobiliario de oficina</field>
+            <field name="cun_external_id">20</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ofi"/>
+        </record>
+        <record id="provider_subcategory_equipos_oficina" model="res.partner.category">
+            <field name="name">Equipos de oficina</field>
+            <field name="cun_external_id">21</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ofi"/>
+        </record>
+        <record id="provider_subcategory_impresion_publicidad" model="res.partner.category">
+            <field name="name">Impresión y publicidad</field>
+            <field name="cun_external_id">22</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ofi"/>
+        </record>
+        <record id="provider_subcategory_limpieza_aseo" model="res.partner.category">
+            <field name="name">Limpieza y aseo</field>
+            <field name="cun_external_id">23</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ofi"/>
+        </record>
+        <record id="provider_subcategory_cafeteria_alimentos" model="res.partner.category">
+            <field name="name">Cafetería y alimentos</field>
+            <field name="cun_external_id">24</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ofi"/>
+        </record>
+        <record id="provider_subcategory_limpieza_mantenimiento" model="res.partner.category">
+            <field name="name">Limpieza y mantenimiento</field>
+            <field name="cun_external_id">25</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ser"/>
+        </record>
+        <record id="provider_subcategory_seguridad_privada" model="res.partner.category">
+            <field name="name">Seguridad privada</field>
+            <field name="cun_external_id">26</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ser"/>
+        </record>
+        <record id="provider_subcategory_trasporte_logistica" model="res.partner.category">
+            <field name="name">Trasporte y logística</field>
+            <field name="cun_external_id">27</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ser"/>
+        </record>
+        <record id="provider_subcategory_jardineria_paisajismo" model="res.partner.category">
+            <field name="name">Jardinería y paisajismo</field>
+            <field name="cun_external_id">28</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ser"/>
+        </record>
+        <record id="provider_subcategory_catering_eventos" model="res.partner.category">
+            <field name="name">Catering y eventos</field>
+            <field name="cun_external_id">29</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ser"/>
+        </record>
+        <record id="provider_subcategory_servicios_legales" model="res.partner.category">
+            <field name="name">Servicios legales</field>
+            <field name="cun_external_id">30</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_ser"/>
+        </record>
+        <record id="provider_subcategory_equipos_medicos" model="res.partner.category">
+            <field name="name">Equipos médicos</field>
+            <field name="cun_external_id">31</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_sal"/>
+        </record>
+        <record id="provider_subcategory_suministros_medicos" model="res.partner.category">
+            <field name="name">Suministros médicos</field>
+            <field name="cun_external_id">32</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_sal"/>
+        </record>
+        <record id="provider_subcategory_servicios_salud" model="res.partner.category">
+            <field name="name">Servicios de salud</field>
+            <field name="cun_external_id">33</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_sal"/>
+        </record>
+        <record id="provider_subcategory_medicamentos" model="res.partner.category">
+            <field name="name">Medicamentos</field>
+            <field name="cun_external_id">34</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_sal"/>
+        </record>
+        <record id="provider_subcategory_bienestar_laboral" model="res.partner.category">
+            <field name="name">Bienestar laboral</field>
+            <field name="cun_external_id">35</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_sal"/>
+        </record>
+        <record id="provider_subcategory_equipos_seguridad" model="res.partner.category">
+            <field name="name">Equipos de seguridad</field>
+            <field name="cun_external_id">36</field>
+            <field name="cun_is_provider_category">True</field>
+            <field name="parent_id" ref="provider_category_sal"/>
+        </record>
+    </data>
+</odoo>

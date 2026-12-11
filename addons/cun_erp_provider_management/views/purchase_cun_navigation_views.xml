@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Icono institucional de Compras CUN. Cambia solo el icono del menú
+             raíz nativo: conserva las acciones, rutas y permisos de Purchase.
+             No reemplaza el logotipo oficial utilizado en documentos PDF. -->
+        <record id="purchase.menu_purchase_root" model="ir.ui.menu">
+            <field name="web_icon">cun_erp_provider_management,static/description/cun_purchase_icon.png</field>
+        </record>
+
+        <!-- Mis requisiciones: mismo approval.request, categoría CPE.
+             IMPORTANTE: no reutilizar el XMLID histórico
+             action_cun_purchase_my_requisitions: en bases actualizadas ese XMLID
+             pertenece a ir.actions.act_window. El server action usa otro XMLID.
+             Nuevo desde Compras nace directamente como Requisición de compras. -->
+        <record id="action_cun_purchase_my_requisitions_server" model="ir.actions.server">
+            <field name="name">Requisiciones de compras</field>
+            <field name="model_id" ref="approvals.model_approval_request"/>
+            <field name="state">code</field>
+            <field name="code">action = model.action_cun_open_my_purchase_requisitions()</field>
+        </record>
+
+        <record id="action_cun_purchase_requisition_approvals_server" model="ir.actions.server">
+            <field name="name">Aprobaciones de requisiciones</field>
+            <field name="model_id" ref="approvals.model_approval_request"/>
+            <field name="state">code</field>
+            <field name="code">action = model.action_cun_open_my_purchase_requisition_approvals()</field>
+        </record>
+
+        <!-- Entrada desde la aplicación Compras. El menú raíz y Orders son
+             estándar de purchase; no se reemplazan ni modifican. -->
+        <menuitem id="menu_cun_purchase_my_requisitions"
+                  name="Requisiciones de compras"
+                  parent="purchase.menu_procurement_management"
+                  action="action_cun_purchase_my_requisitions_server"
+                  sequence="2"/>
+
+        <!--
+             El menú histórico "Aprobaciones de requisiciones" NO se declara
+             aquí. En una instalación limpia no existe su XMLID y un <record>
+             parcial provocaría que Odoo intentara crear ir.ui.menu sin name.
+
+             Para bases actualizadas, migrations/19.0.8.19.34/post-migrate.py
+             lo desactiva únicamente cuando el XMLID histórico ya existe.
+        -->
+
+        <!-- CUN system setup grouped under native Purchase > Configuration. -->
+        <menuitem id="menu_cun_purchase_settings" name="Configuraciones CUN"
+                  parent="purchase.menu_purchase_config" sequence="80"
+                  groups="purchase.group_purchase_manager,purchase.group_purchase_user"/>
+
+        <!-- Alias de navegación hacia los mismos modelos del addon Proveedores CUN.
+             No duplica solicitudes ni desarma la aplicación propia. -->
+        <menuitem id="menu_purchase_cun_providers_root"
+                  name="Proveedores CUN"
+                  parent="purchase.menu_purchase_root"
+                  sequence="25"
+                  groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+
+        <menuitem id="menu_purchase_cun_provider_applications"
+                  name="Solicitudes de proveedor"
+                  parent="menu_purchase_cun_providers_root"
+                  action="cun_erp_provider_management.cun_erp_provider_application_action"
+                  sequence="10"
+                  groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+
+        <menuitem id="menu_purchase_cun_provider_changes"
+                  name="Solicitudes de cambio"
+                  parent="menu_purchase_cun_providers_root"
+                  action="cun_erp_provider_management.cun_erp_provider_change_request_action"
+                  sequence="20"
+                  groups="cun_erp_provider_management.group_cun_erp_provider_approver"/>
+
+    </data>
+</odoo>

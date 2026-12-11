@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cun_s3_configuration_form" model="ir.ui.view">
+        <field name="name">cun.s3.configuration.form</field>
+        <field name="model">cun.s3.configuration</field>
+        <field name="arch" type="xml">
+            <form string="Almacenamiento AWS S3 CUN"
+                  create="0"
+                  delete="0"
+                  duplicate="0">
+                <header>
+                    <button name="action_test_connection"
+                            type="object"
+                            string="Probar conexión"
+                            class="btn-primary"
+                            icon="fa-plug"/>
+                    <button name="action_initialize_master_key"
+                            type="object"
+                            string="Inicializar clave maestra"
+                            class="btn-secondary"
+                            icon="fa-key"
+                            invisible="auth_mode != 'managed' or master_key_configured"/>
+                    <button name="action_configure_credentials"
+                            type="object"
+                            string="Configurar / reemplazar credenciales"
+                            class="btn-secondary"
+                            invisible="auth_mode != 'managed'"/>
+                    <button name="action_clear_credentials"
+                            type="object"
+                            string="Eliminar credenciales"
+                            class="btn-secondary"
+                            confirm="¿Desea eliminar las credenciales AWS administradas de Odoo? Los archivos existentes en S3 NO se eliminarán."
+                            invisible="auth_mode != 'managed' or not credentials_configured"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        Las credenciales AWS se cifran antes de guardarse en PostgreSQL.
+                        La clave maestra permanece fuera de PostgreSQL y de Git.
+                        El módulo usa <strong>CUN_CREDENTIALS_MASTER_KEY</strong> si existe;
+                        en Odoo.sh puede utilizar un archivo seguro dentro del
+                        <strong>data_dir</strong> de la instancia.
+                    </div>
+
+                    <group>
+                        <group string="Configuración">
+                            <field name="auth_mode"/>
+                            <field name="bucket"
+                                   placeholder="Ej. cun-documentos-produccion"/>
+                            <field name="region"
+                                   placeholder="Ej. us-east-1"/>
+                            <field name="presigned_expires"/>
+                        </group>
+
+                        <group string="Seguridad">
+                            <field name="master_key_configured" readonly="1"/>
+                            <field name="master_key_message" readonly="1" nolabel="1"/>
+                            <field name="credentials_configured"
+                                   readonly="1"
+                                   invisible="auth_mode != 'managed'"/>
+                            <field name="access_key_hint"
+                                   readonly="1"
+                                   invisible="auth_mode != 'managed' or not credentials_configured"/>
+                            <field name="credentials_updated_at"
+                                   readonly="1"
+                                   invisible="not credentials_updated_at"/>
+                            <field name="credentials_updated_by_id"
+                                   readonly="1"
+                                   invisible="not credentials_updated_by_id"/>
+                        </group>
+                    </group>
+
+                    <separator string="Prueba de conexión"/>
+
+                    <group>
+                        <group>
+                            <field name="last_test_status"
+                                   widget="badge"
+                                   decoration-success="last_test_status == 'ok'"
+                                   decoration-danger="last_test_status == 'error'"
+                                   decoration-muted="last_test_status == 'never'"/>
+                            <field name="last_test_at" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="last_test_message"
+                                   readonly="1"
+                                   nolabel="1"
+                                   placeholder="Todavía no se ha probado la conexión."/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-warning"
+                         role="alert"
+                         invisible="auth_mode != 'managed' or master_key_configured">
+                        No hay clave maestra disponible. Use
+                        <strong>Inicializar clave maestra</strong> o configure
+                        CUN_CREDENTIALS_MASTER_KEY en el entorno. Al guardar credenciales
+                        administradas, el módulo también puede inicializar automáticamente
+                        el archivo seguro del servidor.
+                    </div>
+
+                    <div class="text-muted mt-3">
+                        En modo IAM Role / entorno, boto3 utiliza la cadena estándar de
+                        credenciales AWS del servidor. Bucket, región y duración de URL
+                        continúan administrándose desde esta pantalla.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cun_s3_configuration" model="ir.actions.act_window">
+        <field name="name">Almacenamiento AWS S3 CUN</field>
+        <field name="res_model">cun.s3.configuration</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cun_s3_configuration_form"/>
+        <field name="res_id" ref="cun_s3_configuration_default"/>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_cun_s3_configuration"
+              name="Almacenamiento AWS S3 CUN"
+              parent="menu_cun_erp_provider_configuration"
+              action="action_cun_s3_configuration"
+              sequence="90"
+              groups="cun_erp_provider_management.group_cun_s3_admin"/>
+</odoo>

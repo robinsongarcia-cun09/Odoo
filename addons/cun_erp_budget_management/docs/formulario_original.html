@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de Negocios</title>
+<style>
+:root{--purple:#714b67;--teal:#017e84;--ink:#242631;--muted:#656976;--border:#d9dbe0;--bg:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid transparent;border-radius:4px;padding:7px 11px;font-weight:600;background:#e9eaee}button:hover{filter:brightness(.95)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.primary{background:var(--purple);color:white}.outline{background:white;border-color:var(--purple);color:var(--purple)}.link{padding:3px 0;background:transparent;color:var(--teal);text-align:left}.muted{color:var(--muted)}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:white;border-bottom:1px solid var(--border);padding:8px 18px}.brand{font-size:17px;font-weight:650;display:flex;align-items:center;gap:8px}.icon{background:var(--purple);color:white;border-radius:6px;padding:4px 8px}nav button{background:transparent}nav button[aria-current]{background:#f0e9ee;color:var(--purple)}header small{margin-left:auto}.control,.actionbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border);background:white}.control h1{font-size:19px;margin:0;font-weight:650}.actionbar{justify-content:space-between;background:#f9f9fa}.buttons,.statusbar{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.step{padding:5px 9px;background:#e9eaee;border-radius:4px;color:var(--muted);font-size:12px}.step.active{background:#e3f4f3;color:#005b60;box-shadow:inset 0 0 0 1px #99cece;font-weight:700}
+.workspace{max-width:1240px;margin:auto;padding:15px}.sheet{background:white;border:1px solid var(--border);border-radius:5px}.sheethead{padding:17px 21px 10px}.sheethead h2{font-size:25px;margin:0;letter-spacing:-.025em}.sheethead p{margin:4px 0 0}.body{padding:8px 21px 21px}.groups{display:grid;grid-template-columns:1fr 1fr;gap:12px 25px}fieldset{padding:0;margin:0;min-width:0;border:0}legend{width:100%;border-bottom:1px solid var(--border);font-weight:750;font-size:12px;text-transform:uppercase;letter-spacing:.045em;margin-bottom:9px;padding:0 0 5px}label.field{display:grid;grid-template-columns:minmax(110px,40%) minmax(0,1fr);align-items:baseline;gap:8px;margin-bottom:8px;font-weight:600}input,select,textarea{min-width:0;width:100%;padding:4px 5px;border:0;border-bottom:1px solid #cfd1d8;border-radius:0;background:white;font-weight:400}input[readonly],input:disabled,select:disabled,textarea:disabled{background:#f7f7f9;color:#454950;opacity:1}textarea{resize:vertical;min-height:55px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:14px 0 13px;flex-wrap:wrap}.tabs button{background:white;border-radius:4px 4px 0 0;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{border-bottom-color:var(--purple);color:var(--purple);background:#f8f4f7}.tabs button:hover{background:#f7f7f9}.notice{padding:8px 12px;margin:12px 0 0;border-left:3px solid var(--teal);background:#eef8f8}.error{background:#fff0f2;color:#902438;border-color:#902438}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:0}.facts>div{padding:7px 0;border-bottom:1px solid #eee}.facts dt{color:var(--muted);font-size:12px}.facts dd{margin:0;font-weight:650;overflow-wrap:anywhere}.badge{display:inline-block;background:#e6f1f1;color:#00626a;border-radius:12px;padding:2px 8px;font-size:12px;white-space:nowrap}.badge.draft{background:#eee9ed;color:var(--purple)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid var(--border)}th{background:#f5f5f7;white-space:nowrap;font-size:13px}td input,td select{min-width:95px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.filters>*{width:auto;max-width:100%;background:#fff;border:1px solid var(--border);border-radius:4px;padding:7px 9px}.count{margin:0 0 9px}.foot{margin:11px 0 0;color:var(--muted);font-size:13px}
+@media(max-width:720px){.groups{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}header small{margin-left:0}.body,.sheethead{padding-left:13px;padding-right:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="icon" aria-hidden="true">▤</span>Panel de Negocios</div>
+ <nav aria-label="Menú del módulo"><button id="navForm" aria-current="page">Crear solicitudes</button> <button id="navReport">Tablero de solicitudes</button></nav>
+ <small class="muted">Vista previa · Datos de ejemplo</small>
+</header>
+<main>
+<section id="formPage">
+ <div class="control"><button class="outline" id="new">Nuevo</button><h1>Solicitudes / <span id="crumb">Nueva</span></h1></div>
+ <form id="form">
+  <div class="actionbar">
+   <div class="buttons" id="actions"><button class="primary" type="submit">Enviar solicitud</button><button type="button" id="draft">Guardar borrador</button></div>
+   <div class="statusbar" id="status" aria-label="Estado de la solicitud"></div>
+  </div>
+  <div class="workspace"><article class="sheet">
+   <div class="sheethead"><h2 id="title">Nueva solicitud</h2><p class="muted" id="routeText">Selecciona el tipo para consultar el destino de la solicitud.</p></div>
+   <div class="body">
+    <div class="groups">
+     <fieldset><legend>Solicitud</legend><div id="requestFields"></div></fieldset>
+     <fieldset><legend>Solicitante</legend><div id="identity"></div></fieldset>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Secciones de la solicitud">
+     <button type="button" role="tab" data-tab="detail" id="tabDetail" aria-controls="detail">Detalle del trámite</button>
+     <button type="button" role="tab" data-tab="budget" id="tabBudget" aria-controls="budget">Ficha presupuestal</button>
+     <button type="button" role="tab" data-tab="support" id="tabSupport" aria-controls="support">Soportes</button>
+    </div>
+    <section id="detail" role="tabpanel" aria-labelledby="tabDetail"><div id="movement"></div><div id="multi" hidden>
+     <div class="tablewrap"><table><thead><tr><th>Código presupuestal</th><th>Valor imputado</th><th>NIT o cédula</th><th>Sede</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+     <button class="link" type="button" id="add">+ Agregar código</button><p class="foot" id="total"></p>
+    </div></section>
+    <section id="budget" role="tabpanel" aria-labelledby="tabBudget" hidden></section>
+    <section id="support" role="tabpanel" aria-labelledby="tabSupport" hidden></section>
+    <p id="notice" role="status" hidden></p>
+   </div>
+  </article></div>
+ </form>
+</section>
+<section id="reportPage" hidden>
+ <div class="control"><button class="primary" id="reportNew">Nuevo</button><h1>Tablero de solicitudes</h1></div>
+ <div class="workspace">
+  <div class="filters"><input id="query" type="search" placeholder="Radicado, código o solicitante" aria-label="Buscar solicitudes"><select id="filterType" aria-label="Filtrar por tipo"></select><select id="filterState" aria-label="Filtrar por estado"></select></div>
+  <p id="count" class="count muted"></p>
+  <div class="sheet tablewrap"><table><thead><tr><th>Radicado</th><th>Tipo</th><th>Solicitante</th><th>Código de origen</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table></div>
+ </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const form=$('form');
+const safe=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const types={recat:'Recategorización',reclass:'Reclasificación',code:'Solicitud de código'};
+const states=['Borrador','Pendiente de revisión','En trámite financiero'];
+const routes=['Facturación electrónica','Cuenta de cobro','Gastos de viaje','Pagos institucionales','Caja menor'];
+const now=new Date();
+const localDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota'}).format(now);
+const parts=localDate.split('-').map(Number);
+const period=n=>new Intl.DateTimeFormat('es-CO',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(parts[0],parts[1]-1+n,1)));
+const budgets=[
+ {id:'CC-CE-101-5105',month:0,account:'5105',activity:'Operación administrativa',region:'[REG-28] ALMA MATTER',site:'Bogotá',locality:'Centro',concept:'510500 Gastos de personal',detail:'Apoyo operativo',project:'Operación institucional',assigned:12000000,available:8500000},
+ {id:'CC-CE-102-5105',month:0,account:'5105',activity:'Servicios regionales',region:'[REG-29] CORFEDES',site:'Bogotá',locality:'Norte',concept:'510500 Gastos de personal',detail:'Apoyo regional',project:'Atención regional',assigned:6400000,available:3500000},
+ {id:'CC-CE-103-5135',month:1,account:'5135',activity:'Servicios públicos',region:'[REG-30] CIADET',site:'Bogotá',locality:'Occidente',concept:'513500 Servicios',detail:'Servicios de sede',project:'Infraestructura',assigned:7000000,available:4700000}
+];
+const org={
+ 'Servicios Digitales':{'Tecnología':{'Operación':['Software','Infraestructura']},'Fábrica de Software':{'Proyectos':['Mantenimiento','Implementación']}},
+ 'Administrativa y Financiera':{'Servicios Administrativos':{'Operación':['Bienes y servicios','Servicios públicos']},'Tesorería':{'Pagos':['Institucionales','Caja menor']}}
+};
+const concepts={Personal:['510500 Gastos de personal'],Servicios:['513500 Servicios'],Bienes:['519500 Bienes y suministros']};
+const code=id=>budgets.find(b=>b.id===id);
+const enumList=items=>items.map(x=>[x,x]);
+const budgetList=(list=budgets)=>list.map(b=>[b.id,b.id+' · '+period(b.month)]);
+const money=(n,c='COP')=>new Intl.NumberFormat('es-CO',{style:'currency',currency:c}).format(Number(n)||0);
+const rad=id=>'PN/'+parts[0]+'/'+String(id).padStart(5,'0');
+const opts=(items,current,placeholder='Seleccionar')=>`<option value="">${safe(placeholder)}</option>`+items.map(([k,v])=>`<option value="${safe(k)}"${String(k)===String(current)?' selected':''}>${safe(v)}</option>`).join('');
+let records=[
+ {id:1,state:states[0],kind:'recat',name:'María Torres',source:budgets[0].id,mode:'month',targetMonth:'1',amount:1300000},
+ {id:2,state:states[1],kind:'reclass',name:'Andrés Pérez',source:budgets[0].id,destination:budgets[1].id,amount:950000},
+ {id:3,state:states[2],kind:'code',name:'Laura Díaz',source:budgets[2].id,route:'Facturación electrónica',invoice:'No',currency:'COP',amount:420000}
+];
+let current;
+const entry=(key,label,markup)=>`<label class="field"><span>${label}</span>${markup}</label>`;
+const input=(key,label,type='text',attrs='')=>entry(key,label,`<input name="${key}" type="${type}" ${type==='file'?'':`value="${safe(current[key])}"`} ${attrs}>`);
+const select=(key,label,items)=>entry(key,label,`<select name="${key}">${opts(items,current[key])}</select>`);
+function navigate(report){
+ $('formPage').hidden=report;$('reportPage').hidden=!report;
+ $(report?'navReport':'navForm').setAttribute('aria-current','page');
+ $(report?'navForm':'navReport').removeAttribute('aria-current');
+ if(report)renderReport();
+}
+function tab(name){
+ for(const button of document.querySelectorAll('[data-tab]')){
+  const selected=button.dataset.tab===name;
+  button.setAttribute('aria-selected',String(selected));
+  $(button.dataset.tab).hidden=!selected;
+ }
+}
+function destinations(b){return b?budgets.filter(target=>target.account===b.account&&target.activity!==b.activity):[];}
+function render(){
+ const c=current,b=code(c.source),locked=c.state!==states[0],areas=org[c.vice]||{},categories=areas[c.area]||{};
+ $('crumb').textContent=c.id?rad(c.id):'Nueva';
+ $('title').textContent=c.id?rad(c.id):'Nueva solicitud';
+ $('routeText').textContent=c.kind==='code'?'Ruta prevista · Compras y área financiera según el trámite':c.kind?'Ruta prevista · Jefe directo o vicerrector':'Selecciona el tipo para consultar el destino de la solicitud.';
+ $('actions').hidden=locked;
+ const finalState=c.kind==='code'?states[2]:states[1];
+ $('status').innerHTML=[states[0],finalState].map(s=>`<span class="step ${s===c.state?'active':''}">${s}</span>`).join('');
+ $('requestFields').innerHTML=select('kind','Tipo de solicitud',Object.entries(types))+input('date','Fecha de solicitud','date','readonly')+select('source','Código de origen',budgetList())+'<p class="foot">Códigos activos del mes actual y del siguiente.</p>';
+ $('identity').innerHTML=input('name','Nombres completos')+input('document','Documento')+input('email','Correo electrónico','email')+
+   select('vice','Vicerrectoría',enumList(Object.keys(org)))+select('area','Área',enumList(Object.keys(areas)))+input('boss','Correo del jefe directo o vicerrector','email')+
+   select('category','Categoría',enumList(Object.keys(categories)))+select('subcategory','Subcategoría',enumList(categories[c.category]||[]));
+ let fields='';
+ if(c.kind==='recat'){
+   fields+=select('mode','Recategorizar por',[['month','Mes'],['account','Cuenta']]);
+   if(c.mode==='month')fields+=select('targetMonth','Mes destino vigente',[0,1,2,3].filter(n=>!b||n!==b.month).map(n=>[String(n),period(n)]));
+   if(c.mode==='account')fields+=select('conceptType','Tipo de concepto destino',enumList(Object.keys(concepts)))+select('targetConcept','Concepto destino',enumList(concepts[c.conceptType]||[]));
+ }
+ if(c.kind==='reclass')fields+=select('destination','Código destino',budgetList(destinations(b)))+'<p class="foot">El destino debe tener la misma cuenta y una actividad distinta.</p>';
+ if(c.kind==='code')fields+=select('route','Se debe tramitar',enumList(routes))+select('invoice','¿Es única factura?',enumList(['Sí','No','No aplica']))+select('currency','Moneda',enumList(['COP','USD']));
+ if(c.kind){
+  const label=c.kind==='code'?'Monto a solicitar':c.kind==='reclass'?'Monto a trasladar (COP)':'Monto a mover (COP)';
+  fields+=input('amount',label,'number','min="0" step=".01"')+entry('notes','Observaciones',`<textarea name="notes">${safe(c.notes)}</textarea>`);
+ }
+ $('movement').innerHTML=fields?`<div class="groups"><fieldset><legend>${types[c.kind]}</legend>${fields}</fieldset></div>`:'<p class="muted">Selecciona el tipo de solicitud para mostrar los campos correspondientes.</p>';
+ $('multi').hidden=c.kind!=='code'||c.invoice!=='Sí';
+ if(!$('multi').hidden&&!c.lines.length)c.lines=[{},{}];
+ renderLines();
+ const facts=b?{'Código presupuestal':b.id,'Mes de ejecución':period(b.month),'Cuenta contable':b.account,'Actividad':b.activity,'Regional':b.region,'Sede':b.site,'Localidad':b.locality,'Tipo de presupuesto':'Gastos','Proyecto':b.project,'Concepto':b.concept,'Detalle':b.detail,'Asignado':money(b.assigned),'Disponible':money(b.available)}:null;
+ $('budget').innerHTML=facts?'<span class="badge">Solo lectura · Datos de ejemplo</span><dl class="facts">'+Object.entries(facts).map(([k,v])=>`<div><dt>${safe(k)}</dt><dd>${safe(v)}</dd></div>`).join('')+'</dl>':'<p class="muted">Selecciona un código de origen para consultar su ficha.</p>';
+ const file=(key,label)=> (locked?'':input(key,label,'file'))+(c.files[key]?`<p class="foot">${safe(label)} · ${safe(c.files[key])}</p>`:'');
+ $('support').innerHTML=c.kind==='code'?`<fieldset><legend>Adjuntos</legend>${file('goods','CPE-FO02 · Bienes y servicios')}${c.route==='Gastos de viaje'?file('travel','GFC-FO03 · Gastos de viaje')+file('payroll','Autorización de descuento de nómina'):''}</fieldset>`:'<p class="muted">El PDF especifica soportes para la solicitud de código según el trámite.</p>';
+ form.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=locked);
+}
+function renderLines(){
+ const locked=current.state!==states[0];
+ const disabled=locked?'disabled':'';
+ $('lines').innerHTML=current.lines.map((line,i)=>`<tr data-line="${i}">
+  <td><select name="lineCode" aria-label="Código de la línea ${i+1}" ${disabled}>${opts(budgetList(),line.lineCode)}</select></td>
+  <td><input name="lineAmount" aria-label="Valor de la línea ${i+1}" type="number" min="0" step=".01" value="${safe(line.lineAmount)}" ${disabled}></td>
+  <td><input name="nit" aria-label="NIT o cédula de la línea ${i+1}" value="${safe(line.nit)}" ${disabled}></td>
+  <td><input name="site" aria-label="Sede de la línea ${i+1}" value="${safe(line.site)}" ${disabled}></td>
+  <td>${locked?'':'<button class="link" type="button" data-remove>Quitar</button>'}</td></tr>`).join('');
+ $('add').hidden=locked;
+ total();
+}
+function total(){
+ $('total').textContent='Total imputado · '+money(current.lines.reduce((s,l)=>s+(Number(l.lineAmount)||0),0),current.currency||'COP');
+}
+function load(r){
+ current=Object.assign({state:states[0],date:localDate,currency:'COP'},r||{});
+ current.files=Object.assign({},current.files);
+ current.lines=(current.lines||[]).map(l=>Object.assign({},l));
+ $('notice').hidden=true;render();tab('detail');navigate(false);
+}
+function notice(text,error){
+ const p=$('notice');p.hidden=false;p.className='notice'+(error?' error':'');p.textContent=text;
+}
+function save(send){
+ if(current.state!==states[0]||!form.reportValidity())return;
+ const c=current,b=code(c.source),n=Number(c.amount);
+ if(send){
+   if(!['kind','name','document','email','vice','area','boss','category','subcategory','source'].every(k=>String(c[k]||'').trim()))return notice('Completa los datos del solicitante y selecciona el tipo y el código de origen.',true);
+   if(!(n>0))return notice('Ingresa un monto mayor que cero.',true);
+   if(c.kind==='recat'&&!(c.mode==='month'&&[0,1,2,3].some(m=>String(m)===c.targetMonth&&m!==b.month)||c.mode==='account'&&c.conceptType&&c.targetConcept))return notice('Completa el destino de la recategorización.',true);
+   if(c.kind==='reclass'&&!destinations(b).some(target=>target.id===c.destination))return notice('Selecciona un código destino de la misma cuenta y distinta actividad.',true);
+   if(c.kind==='code'){
+    if(!c.route||!c.invoice||!c.currency)return notice('Completa el trámite, la respuesta sobre la factura y la moneda.',true);
+    if(c.invoice==='Sí'){
+     const lines=c.lines;
+     if(lines.length<2||new Set(lines.map(l=>l.lineCode)).size!==lines.length||lines.some(l=>!code(l.lineCode)||!(Number(l.lineAmount)>0)||!String(l.nit||'').trim()||!String(l.site||'').trim())||lines.reduce((s,l)=>s+Math.round(Number(l.lineAmount)*100),0)!==Math.round(n*100))return notice('Registra al menos dos códigos distintos con sede, NIT o cédula y valores que sumen el monto solicitado.',true);
+     if(c.currency==='COP'&&lines.some(l=>Number(l.lineAmount)>code(l.lineCode).available))return notice('Una imputación supera el saldo de ejemplo.',true);
+    }else if(c.currency==='COP'&&n>b.available)return notice('El monto supera el disponible de ejemplo.',true);
+    if(c.route==='Gastos de viaje'&&(!c.files.travel||!c.files.payroll)){tab('support');return notice('Adjunta el GFC-FO03 y la autorización de descuento.',true);}
+   }else if(n>b.available)return notice('El monto supera el disponible de ejemplo.',true);
+ }
+ if(!c.id)c.id=Math.max(0,...records.map(r=>r.id))+1;
+ c.state=send?(c.kind==='code'?states[2]:states[1]):states[0];
+ records=[c,...records.filter(r=>r.id!==c.id)];
+ load(c);notice(send?'Envío simulado. El saldo presupuestal de ejemplo sigue disponible.':'Borrador guardado en esta vista previa.',false);
+}
+function renderReport(){
+ const q=$('query').value.toLowerCase().trim(),kind=$('filterType').value,state=$('filterState').value;
+ const rows=records.filter(r=>(!kind||r.kind===kind)&&(!state||r.state===state)&&[rad(r.id),r.name,r.source].join(' ').toLowerCase().includes(q));
+ $('count').textContent=rows.length+' de '+records.length+' solicitudes';
+ $('rows').innerHTML=rows.map(r=>`<tr><td><button class="link" data-open="${r.id}">${rad(r.id)}</button></td><td>${safe(types[r.kind]||'—')}</td><td>${safe(r.name||'—')}</td><td>${safe(r.source||'—')}</td><td>${money(r.amount,r.kind==='code'&&r.currency?r.currency:'COP')}</td><td><span class="badge ${r.state===states[0]?'draft':''}">${safe(r.state)}</span></td></tr>`).join('')||'<tr><td colspan="6">Sin solicitudes para estos filtros.</td></tr>';
+}
+function store(el){
+ if(!el.name)return;
+ const row=el.closest('[data-line]');
+ if(row){current.lines[Number(row.dataset.line)][el.name]=el.value;total();return;}
+ if(el.type==='file'){if(el.files.length)current.files[el.name]=el.files[0].name;return;}
+ current[el.name]=el.value;
+}
+form.oninput=e=>store(e.target);
+form.onchange=e=>{
+ const el=e.target,k=el.name;store(el);
+ const cascade=['vice','area','category','subcategory'];
+ if(cascade.includes(k))cascade.slice(cascade.indexOf(k)+1).forEach(key=>current[key]='');
+ if(k==='source'){current.destination='';current.targetMonth='';}
+ if(k==='conceptType')current.targetConcept='';
+ if(['kind','source','mode','conceptType','route','invoice',...cascade].includes(k))render();
+ if(k==='currency')total();
+};
+form.onsubmit=e=>{e.preventDefault();save(true);};
+$('draft').onclick=()=>save(false);
+$('new').onclick=$('reportNew').onclick=()=>load();
+$('navForm').onclick=()=>navigate(false);$('navReport').onclick=()=>navigate(true);
+document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>tab(button.dataset.tab));
+$('add').onclick=()=>{current.lines.push({});renderLines();};
+$('lines').onclick=e=>{const button=e.target.closest('[data-remove]');if(button){current.lines.splice(Number(button.closest('[data-line]').dataset.line),1);renderLines();}};
+$('filterType').innerHTML=opts(Object.entries(types),'Todos los tipos');
+$('filterState').innerHTML=opts(enumList(states),'Todos los estados');
+$('query').oninput=$('filterType').onchange=$('filterState').onchange=renderReport;
+$('rows').onclick=e=>{const button=e.target.closest('[data-open]');if(button)load(records.find(r=>r.id===Number(button.dataset.open)));};
+load();
+</script>
+</body>
+</html>

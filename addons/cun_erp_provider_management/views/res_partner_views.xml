@@ -1,0 +1,127 @@
+<odoo>
+    <data>
+    <record id="res_partner_list_cun_evaluation_label" model="ir.ui.view">
+        <field name="name">res.partner.list.cun.supplier.evaluation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="priority" eval="90"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="cun_supplier_eval_color" column_invisible="True"/>
+                <field name="cun_supplier_eval_label" string="Desempeño CUN" widget="badge"
+                       column_invisible="context.get('res_partner_search_mode') != 'supplier'"
+                       decoration-success="cun_supplier_eval_color == 'success'"
+                       decoration-info="cun_supplier_eval_color == 'info'"
+                       decoration-warning="cun_supplier_eval_color == 'warning'"
+                       decoration-danger="cun_supplier_eval_color == 'danger'" optional="show"/>
+                <field name="cun_supplier_eval_total" string="Total evaluación CUN" optional="show"
+                       column_invisible="context.get('res_partner_search_mode') != 'supplier'"/>
+                <field name="cun_supplier_eval_oc_count" string="OC evaluadas CUN" optional="show"
+                       column_invisible="context.get('res_partner_search_mode') != 'supplier'"/>
+                <field name="cun_supplier_eval_detail" string="Evaluación / semestre" optional="hide"
+                       column_invisible="context.get('res_partner_search_mode') != 'supplier'"/>
+            </xpath>
+        </field>
+    </record>
+    
+    <record id="res_partner_view_form_inherit_cun_erp_provider_management" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.cun.erp.provider.management</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="cun_supplier_history_tab" string="Evaluaciones CUN"
+                      groups="purchase.group_purchase_user" invisible="supplier_rank == 0">
+                    <field name="supplier_rank" invisible="1"/>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="fw-bold">Indicadores CUN — último semestre evaluado</span>
+                        <i class="fa fa-info-circle text-muted" role="img"
+                           title="Este cuadro es un cálculo independiente del historial de encuestas: toma exclusivamente las OC CUN con fases completas del semestre más reciente de esta compañía. Las encuestas anuladas y pendientes no cuentan. El comparador convierte este total de 100 a un aporte máximo de 10 puntos, no a 10 puntos adicionales."/>
+                    </div>
+                    <group col="4">
+                        <field name="cun_supplier_eval_total" readonly="1"/>
+                        <field name="cun_supplier_eval_oc_count" readonly="1"/>
+                        <field name="cun_supplier_eval_period" readonly="1"/>
+                        <field name="cun_supplier_eval_label" readonly="1"/>
+                    </group>
+                    <separator string="Historial de evaluaciones CUN" colspan="4"/>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                        <span class="fw-bold">Encuestas registradas por orden de compra</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-muted small">10 registros por página</span>
+                            <i class="fa fa-info-circle text-muted" role="img"
+                               title="Aquí se muestran las encuestas reales y su estado. Una nota pendiente o anulada no se suma al indicador comparativo. Use Ver todas para filtrar y navegar con el paginador de Odoo."/>
+                            <button name="action_cun_open_supplier_evaluation_history" type="object"
+                                    string="Ver todas" icon="fa-list" class="btn-link btn-sm"/>
+                            <button name="action_cun_open_supplier_evaluation_audit" type="object"
+                                    string="Ciclos anulados" icon="fa-history" class="btn-link btn-sm"/>
+                        </div>
+                    </div>
+                    <field name="cun_supplier_evaluation_history_ids" readonly="1" nolabel="1">
+                        <list create="0" edit="0" delete="0" limit="10" default_order="order_id desc, id desc">
+                            <field name="order_id" string="OC"/>
+                            <field name="phase"/>
+                            <field name="responsible_id"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'submitted'"
+                                   decoration-danger="state == 'invalidated'"/>
+                            <field name="score_display" string="Nota"/>
+                            <field name="submitted_at" string="Evaluada el" optional="show"/>
+                            <field name="cun_previous_score" string="Nota anulada" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Información CUN" groups="cun_erp_provider_management.group_cun_erp_provider_approver">
+                    <field name="cun_is_operational_supplier" invisible="1"/>
+                    <field name="cun_provider_application_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="not cun_is_operational_supplier or cun_provider_application_id">
+                        <strong>Proveedor nativo sin expediente CUN.</strong>
+                        Puede seguir operando normalmente en Compras. Para gestionar cambios de categorías,
+                        información tributaria, bancaria o documentos, habilite un expediente base vinculado
+                        a este mismo proveedor.
+                    </div>
+                    <group string="Gestión CUN">
+                        <field name="cun_provider_application_id" readonly="1"/>
+                        <button name="action_cun_create_management_application"
+                                type="object"
+                                string="Habilitar gestión CUN"
+                                class="btn-primary"
+                                icon="fa-link"
+                                invisible="not cun_is_operational_supplier or cun_provider_application_id"
+                                confirm="Se creará un expediente base aprobado para gestionar actualizaciones de este proveedor nativo. No se creará un proveedor nuevo. ¿Desea continuar?"/>
+                        <button name="action_cun_open_management_application"
+                                type="object"
+                                string="Abrir expediente CUN"
+                                class="btn-secondary"
+                                icon="fa-external-link"
+                                invisible="not cun_provider_application_id"/>
+                    </group>
+                    <group string="Sincronización / Portal Financiero">
+                        <field name="cun_financial_portal_id"/>
+                        <field name="cun_financial_portal_status"/>
+                        <field name="cun_economic_sector_id"/>
+                        <field name="cun_sync_state"/>
+                        <field name="cun_last_sync_at"/>
+                        <field name="cun_sync_error"/>
+                    </group>
+                    <field name="cun_provider_document_ids" readonly="1" class="cun_provider_document_table">
+                        <list create="false" edit="false" delete="false">
+                            <field name="document_type" width="170px"/>
+                            <field name="filename" width="440px"/>
+                            <field name="expedition_date" width="140px"/>
+                            <field name="upload_state" width="140px"/>
+                            <button name="action_view_pdf"
+                                    string="Ver PDF"
+                                    type="object"
+                                    icon="fa-file-pdf-o"/>
+                        </list>
+                    </field>
+                    <group string="Snapshot técnico" groups="base.group_no_one">
+                        <field name="cun_financial_portal_source_data_pretty" widget="html" nolabel="1" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    </data>
+</odoo>

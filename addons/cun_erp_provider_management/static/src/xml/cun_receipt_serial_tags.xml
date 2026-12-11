@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cun_erp_provider_management.CunReceiptSerialTags">
+        <div class="o_cun_receipt_serial_tags d-flex flex-wrap align-items-center gap-1">
+            <span t-if="isMissing" class="badge rounded-pill text-bg-danger" title="Complete el lote o serial en Detalles antes de validar">REQUERIDO</span>
+            <TagsList t-if="tags.length" tags="tags"/>
+            <span t-if="!isMissing and !tags.length" class="text-muted">—</span>
+        </div>
+    </t>
+</templates>

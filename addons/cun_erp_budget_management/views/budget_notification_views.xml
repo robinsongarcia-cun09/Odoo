@@ -1,0 +1,33 @@
+<odoo>
+    <record id="budget_notification_config_list" model="ir.ui.view">
+        <field name="name">cun.erp.budget.notification.config.list</field>
+        <field name="model">cun.erp.budget.notification.config</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0"><field name="company_id"/><field name="enabled"/><field name="recipient_id"/><field name="recipient_email"/></list>
+        </field>
+    </record>
+    <record id="budget_notification_config_form" model="ir.ui.view">
+        <field name="name">cun.erp.budget.notification.config.form</field>
+        <field name="model">cun.erp.budget.notification.config</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0"><sheet><group string="Configuración histórica (sin efecto)">
+                <field name="company_id"/>
+                <field name="reviewer_group_id" invisible="1"/>
+                <field name="recipient_id" required="enabled" domain="[('active','=',True),('share','=',False),('company_ids','in',[company_id]),('all_group_ids','in',[reviewer_group_id])]" options="{'no_create': True, 'no_open': True}"/>
+                <field name="recipient_email"/>
+                <field name="enabled"/>
+            </group></sheet></form>
+        </field>
+    </record>
+    <record id="action_budget_notification_config" model="ir.actions.act_window">
+        <field name="name">Notificaciones presupuestales</field>
+        <field name="res_model">cun.erp.budget.notification.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+    </record>
+    <menuitem id="menu_budget_notification_config" name="Notificaciones" parent="menu_budget_config" action="action_budget_notification_config" groups="cun_erp_budget_management.group_budget_manager" sequence="30"/>
+    <!-- V14: retain old records for upgrade compatibility; no active configuration menu. -->
+    <record id="menu_budget_notification_config" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

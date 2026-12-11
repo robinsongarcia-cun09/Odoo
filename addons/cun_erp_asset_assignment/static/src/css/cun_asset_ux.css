@@ -1,0 +1,250 @@
+/* CUN 19.0.1.3.3: asistentes compactos; sin alertas decorativas. */
+@media (min-width: 768px) {
+  .modal-dialog:has(.o_cun_rejection_body) {
+    max-width: 700px !important;
+  }
+  .modal-dialog:has(.o_cun_signature_body) {
+    max-width: 1050px !important;
+  }
+}
+.o_cun_rejection_body,
+.o_cun_signature_body {
+  width: 100%;
+  padding: 16px 12px 12px;
+  box-sizing: border-box;
+}
+.o_cun_rejection_body .o_cun_rejection_reason,
+.o_cun_signature_body .o_cun_signature_pad {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.o_cun_rejection_body .o_cun_rejection_reason > .o_field_widget,
+.o_cun_signature_body .o_cun_signature_pad > .o_field_widget {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.o_cun_rejection_body textarea,
+.o_cun_rejection_body .o_field_text textarea {
+  width: 100% !important;
+  min-height: 130px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 12px;
+}
+.o_cun_rejection_body .o_cun_rejection_reason > label,
+.o_cun_signature_body .o_cun_signature_pad > label {
+  font-weight: 600;
+  display: block;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .o_cun_rejection_body, .o_cun_signature_body { padding: 8px 0; }
+}
+
+/* 19.0.1.3.5 — acceso al documento visible antes de firmar, sin recuadros decorativos. */
+.o_cun_signature_body .o_cun_acta_preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 10px;
+}
+.o_cun_signature_body .o_cun_acta_preview > .o_field_widget {
+  width: 100%;
+}
+.o_cun_signature_body .o_cun_acta_pdf_link {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px 14px;
+}
+
+/* 19.0.1.3.6 — vista PDF integrada; sin abrir pestañas ni abandonar la firma. */
+@media (min-width: 992px) {
+  .modal-dialog:has(.o_cun_signature_body) {
+    width: min(1120px, 96vw) !important;
+    max-width: 1120px !important;
+  }
+  .modal-dialog:has(.o_cun_document_preview_body) {
+    width: min(1200px, 96vw) !important;
+    max-width: 1200px !important;
+  }
+}
+.o_cun_acta_preview_inline,
+.o_cun_document_preview_inline {
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0;
+}
+.o_cun_acta_preview_inline > .o_field_widget,
+.o_cun_document_preview_inline > .o_field_widget {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 360px;
+}
+.o_cun_acta_preview_inline iframe,
+.o_cun_document_preview_inline iframe {
+  display: block;
+  width: 100% !important;
+  height: min(55vh, 560px) !important;
+  min-height: 300px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 6px;
+}
+.o_cun_document_preview_body { width: 100%; padding: 12px; }
+@media (max-width: 767px) {
+  .o_cun_acta_preview_inline iframe,
+  .o_cun_document_preview_inline iframe { min-height: 300px; height: 44vh !important; }
+}
+
+/* 19.0.1.3.7 — secuencia de firma simple: 1 leer, 2 firmar, 3 confirmar. */
+.modal-dialog:has(.o_cun_signature_body) {
+  width: min(1120px, 96vw) !important;
+  max-width: min(1120px, 96vw) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.o_cun_signature_body {
+  padding: 8px 12px 4px;
+  width: 100%;
+  min-width: 0;
+}
+.o_cun_signature_summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--border-color, #ddd);
+  margin-bottom: 12px;
+}
+.o_cun_signature_summary_item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+}
+.o_cun_signature_summary_item > span { color: var(--o-gray-600, #626a73); }
+.o_cun_signature_summary_item > .o_field_widget {
+  min-width: 0;
+  max-width: 220px;
+  font-weight: 600;
+}
+.o_cun_signature_review_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
+  gap: 18px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+.o_cun_signature_document_panel,
+.o_cun_signature_sign_panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.o_cun_signature_step_header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+.o_cun_signature_step_number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--o-gray-200, #e9e9ed);
+  color: var(--o-main-text-color, #30343b);
+  font-weight: 700;
+  font-size: 13px;
+}
+.o_cun_signature_review_grid .o_cun_acta_preview_inline { margin: 0; }
+.o_cun_signature_review_grid .o_cun_acta_preview_inline > .o_field_widget {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.o_cun_signature_review_grid .o_cun_acta_preview_inline iframe {
+  width: 100% !important;
+  height: min(56vh, 550px) !important;
+  min-height: 320px !important;
+}
+.o_cun_signature_sign_panel .o_cun_signature_pad {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+.o_cun_signature_sign_panel .o_cun_signature_pad > .o_field_widget {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+}
+.o_cun_signature_confirmation_panel {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color, #ddd);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.o_cun_signature_checkbox_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+  min-height: 36px;
+  width: 100%;
+}
+.o_cun_signature_checkbox_row .o_field_widget {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  padding-top: 2px;
+}
+.o_cun_signature_checkbox_row .form-check,
+.o_cun_signature_checkbox_row .o_field_boolean { margin: 0; }
+.o_cun_signature_checkbox_row input[type="checkbox"] {
+  min-width: 18px;
+  min-height: 18px;
+  cursor: pointer;
+}
+.o_cun_signature_checkbox_row label {
+  display: block !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: normal;
+  margin: 0;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .o_cun_signature_review_grid { grid-template-columns: minmax(0, 1fr); }
+  .o_cun_signature_review_grid .o_cun_acta_preview_inline iframe {
+    height: 42vh !important;
+    min-height: 280px !important;
+  }
+}
+@media (max-width: 575px) {
+  .o_cun_signature_body { padding: 4px 0; }
+  .o_cun_signature_summary { gap: 8px 12px; }
+  .o_cun_signature_review_grid { gap: 16px; }
+  .o_cun_signature_checkbox_row label { font-size: 13px; }
+}
+
+.o_cun_pdf_deferred { width:100%; min-width:0; }
+.o_cun_pdf_deferred iframe { width:100%; border:0; }

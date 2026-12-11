@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+ <record id="cun_minimum_wage_list" model="ir.ui.view"><field name="name">cun.minimum.wage.list</field><field name="model">cun.minimum.wage</field><field name="arch" type="xml"><list editable="bottom"><field name="year"/><field name="amount"/><field name="currency_id"/><field name="contract_threshold_smmlv" string="Umbral contrato (SMMLV)"/></list></field></record>
+ <record id="cun_minimum_wage_action" model="ir.actions.act_window"><field name="name">SMMLV por año CUN</field><field name="res_model">cun.minimum.wage</field><field name="view_mode">list</field></record>
+ <menuitem id="cun_minimum_wage_menu" name="SMMLV anual CUN" parent="menu_cun_purchase_settings" action="cun_minimum_wage_action" groups="purchase.group_purchase_manager,base.group_system" sequence="90"/>
+ <record id="cun_minimum_wage_menu" model="ir.ui.menu"><field name="active" eval="True"/></record>
+</odoo>

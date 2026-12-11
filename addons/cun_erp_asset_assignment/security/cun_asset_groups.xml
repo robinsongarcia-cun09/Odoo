@@ -1,0 +1,44 @@
+<odoo>
+  <record id="module_category_cun_asset" model="ir.module.category">
+    <field name="name">CUN / Asignación de activos</field>
+    <field name="sequence">31</field>
+  </record>
+  <record id="privilege_cun_asset" model="res.groups.privilege">
+    <field name="name">Operación de activos CUN</field>
+    <field name="category_id" ref="module_category_cun_asset"/>
+    <field name="placeholder">Sin acceso</field>
+  </record>
+  <!-- Compatibilidad: el privilegio contable antiguo permanece sin grupos;
+       los permisos contables se obtienen únicamente de Contabilidad Odoo. -->
+  <record id="group_cun_asset_user" model="res.groups">
+    <field name="name">Solicitante de activos CUN</field>
+    <field name="privilege_id" ref="privilege_cun_asset"/>
+    <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+  </record>
+  <record id="group_cun_asset_approver" model="res.groups">
+    <field name="name">Aprobación de solicitudes antiguas</field>
+    <!-- Se conserva este grupo para registros históricos, fuera del selector operativo. -->
+    <field name="privilege_id" eval="False"/>
+    <field name="implied_ids" eval="[(5, 0, 0)]"/>
+  </record>
+  <record id="group_cun_asset_warehouse" model="res.groups">
+    <field name="name">Entregas y devoluciones</field>
+    <field name="privilege_id" eval="False"/>
+    <field name="implied_ids" eval="[(5, 0, 0)]"/>
+  </record>
+  <record id="group_cun_asset_manager" model="res.groups">
+    <field name="name">Gestor de activos CUN</field>
+    <field name="privilege_id" ref="privilege_cun_asset"/>
+    <field name="implied_ids" eval="[(6, 0, [ref('group_cun_asset_user'), ref('group_cun_asset_warehouse'), ref('stock.group_stock_user')])]"/>
+  </record>
+  <record id="group_cun_asset_accountant" model="res.groups">
+    <field name="name">Vinculación y consulta contable</field>
+    <field name="privilege_id" eval="False"/>
+    <field name="implied_ids" eval="[(5, 0, 0)]"/>
+  </record>
+  <record id="group_cun_asset_admin" model="res.groups">
+    <field name="name">Administrador de activos CUN</field>
+    <field name="privilege_id" ref="privilege_cun_asset"/>
+    <field name="implied_ids" eval="[(6, 0, [ref('group_cun_asset_manager')])]"/>
+  </record>
+</odoo>

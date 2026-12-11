@@ -1,0 +1,104 @@
+<odoo>
+  <!-- Global multicompañía: ningún rol puede ver bienes de una compañía no autorizada. -->
+  <record id="rule_assignment_company" model="ir.rule">
+    <field name="name">CUN asignaciones: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_assignment"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_line_company" model="ir.rule">
+    <field name="name">CUN líneas: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_assignment_line"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_location_config_company" model="ir.rule">
+    <field name="name">CUN ubicaciones: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_location_config"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_registry_company" model="ir.rule">
+    <field name="name">CUN registro de activos: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_registry"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_initial_import_company" model="ir.rule">
+    <field name="name">CUN carga inicial: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_initial_import"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_initial_import_line_company" model="ir.rule">
+    <field name="name">CUN líneas de carga: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_initial_import_line"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_assignment_own" model="ir.rule">
+    <field name="name">CUN solicitudes propias</field>
+    <field name="model_id" ref="model_cun_asset_assignment"/>
+    <field name="groups" eval="[(6, 0, [ref('group_cun_asset_user')])]"/>
+    <field name="domain_force">['|', ('requester_id', '=', user.id), ('return_parent_id.requester_id', '=', user.id)]</field>
+  </record>
+  <record id="rule_line_own" model="ir.rule">
+    <field name="name">CUN líneas propias</field>
+    <field name="model_id" ref="model_cun_asset_assignment_line"/>
+    <field name="groups" eval="[(6, 0, [ref('group_cun_asset_user')])]"/>
+    <field name="domain_force">['|', ('assignment_id.requester_id', '=', user.id), ('assignment_id.return_parent_id.requester_id', '=', user.id)]</field>
+  </record>
+  <record id="rule_assignment_staff" model="ir.rule">
+    <field name="name">CUN solicitudes equipo gestor</field>
+    <field name="model_id" ref="model_cun_asset_assignment"/>
+    <field name="groups" eval="[(6, 0, [ref('group_cun_asset_manager')])]"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+  </record>
+  <record id="rule_line_staff" model="ir.rule">
+    <field name="name">CUN líneas equipo gestor</field>
+    <field name="model_id" ref="model_cun_asset_assignment_line"/>
+    <field name="groups" eval="[(6, 0, [ref('group_cun_asset_manager')])]"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+  </record>
+  <!-- Búsquedas de series y ubicaciones para usuarios del módulo, solo
+       compañía(s) autorizada(s). Lectura; jamás permite alterar existencias. -->
+  <record id="rule_cun_asset_stock_lot_company" model="ir.rule">
+    <field name="name">Series visibles por compañía CUN</field>
+    <field name="model_id" ref="stock.model_stock_lot"/>
+    <field name="groups" eval="[(6,0,[ref('group_cun_asset_user')])]"/>
+    <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_cun_asset_stock_location_company" model="ir.rule">
+    <field name="name">Ubicaciones visibles por compañía CUN</field>
+    <field name="model_id" ref="stock.model_stock_location"/>
+    <field name="groups" eval="[(6,0,[ref('group_cun_asset_user')])]"/>
+    <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_cun_asset_stock_warehouse_company" model="ir.rule">
+    <field name="name">Almacenes visibles por compañía CUN</field>
+    <field name="model_id" ref="stock.model_stock_warehouse"/>
+    <field name="groups" eval="[(6,0,[ref('group_cun_asset_user')])]"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_asset_portal_invitation_company" model="ir.rule">
+    <field name="name">Invitaciones de firma: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_portal_invitation"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <!-- Actas: misma segregación por compañía y por solicitud que la custodia. -->
+  <record id="rule_acta_history_company" model="ir.rule">
+    <field name="name">CUN actas: compañías autorizadas</field>
+    <field name="model_id" ref="model_cun_asset_acta_history"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_acta_history_user" model="ir.rule">
+    <field name="name">CUN actas: solicitudes propias</field>
+    <field name="model_id" ref="model_cun_asset_acta_history"/>
+    <field name="groups" eval="[(6, 0, [ref('group_cun_asset_user')])]"/>
+    <field name="domain_force">['|', ('assignment_id.requester_id', '=', user.id), ('assignment_id.return_parent_id.requester_id', '=', user.id)]</field>
+  </record>
+  <record id="rule_acta_history_manager" model="ir.rule">
+    <field name="name">CUN actas: equipo gestor</field>
+    <field name="model_id" ref="model_cun_asset_acta_history"/>
+    <field name="groups" eval="[(6, 0, [ref('group_cun_asset_manager')])]"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+  </record>
+<record id="rule_shared_environment_company" model="ir.rule"><field name="name">CUN environment compañía</field><field name="model_id" ref="model_cun_asset_environment"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shared_environment_responsible_company" model="ir.rule"><field name="name">CUN environment_responsible compañía</field><field name="model_id" ref="model_cun_asset_environment_responsible"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shared_detection_rule_company" model="ir.rule"><field name="name">CUN detection_rule compañía</field><field name="model_id" ref="model_cun_asset_detection_rule"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shared_detection_candidate_company" model="ir.rule"><field name="name">CUN detection_candidate compañía</field><field name="model_id" ref="model_cun_asset_detection_candidate"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+</odoo>

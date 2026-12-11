@@ -1,0 +1,39 @@
+<odoo>
+  <record id="view_cun_asset_return_select_wizard_form" model="ir.ui.view">
+    <field name="name">cun.asset.return.select.wizard.form</field>
+    <field name="model">cun.asset.return.select.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Solicitud">
+        <group><field name="assignment_id" force_save="1" options="{'no_open':True}"/><field name="reason"/><field name="company_id" invisible="1"/>
+          <field name="target_type" invisible="reason != 'custody_change'" required="reason == 'custody_change'"/>
+          <field name="target_employee_id" invisible="reason != 'custody_change' or target_type != 'individual'" required="reason == 'custody_change' and target_type == 'individual'" domain="[('company_id','=',company_id),('active','=',True)]" options="{'no_create':True,'no_open':True}"/>
+          <field name="target_environment_id" invisible="reason != 'custody_change' or not target_type" required="reason == 'custody_change' and target_type == 'shared'" domain="[('company_id','=',company_id),('active','=',True)]" context="{'cun_asset_show_warehouse':True}" options="{'no_create':True,'no_open':True}"/>
+          <field name="target_user_ids" invisible="1"/>
+          <field name="target_user_id" invisible="reason != 'custody_change' or target_type != 'shared'" domain="[('id','in',target_user_ids)]" options="{'no_create':True,'no_open':True}"/>
+          <field name="notes" required="reason in ('other', 'custody_change')"/><field name="select_all"/></group>
+        <div class="mb-2 fw-bold">Bienes bajo custodia <span class="fa fa-question-circle text-muted" title="Marque los bienes que desea devolver o cambiar. Los demás conservarán su custodia. Almacén confirma la recepción física." aria-label="Ayuda sobre la selección de bienes" role="img"/></div>
+        <div class="text-muted mb-2" invisible="reason != 'custody_change'"><span class="fa fa-info-circle" title="Al finalizar la devolución firmada se genera una nueva asignación vinculada en borrador, con las mismas series." role="img" aria-label="Información sobre el cambio de custodia"/> Cambio de custodia con nueva acta.</div>
+        <field name="item_ids" nolabel="1">
+          <list editable="bottom" create="0" delete="0">
+            <field name="assignment_line_id" column_invisible="True" force_save="1"/>
+            <field name="selected"/>
+            <field name="product_id" options="{'no_open':True}"/>
+            <field name="lot_id" options="{'no_open':True}"/>
+            <field name="quantity"/>
+          </list>
+        </field>
+        <footer><button name="action_confirm" type="object" string="Solicitud" class="btn-primary"/><button special="cancel" string="Cancelar" class="btn-secondary"/></footer>
+      </form>
+    </field>
+  </record>
+  <record id="view_cun_asset_custodian_change_wizard_form" model="ir.ui.view">
+    <field name="name">cun.asset.custodian.change.wizard.form</field>
+    <field name="model">cun.asset.custodian.change.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Cambio de responsable de Almacén">
+        <group><field name="line_id" invisible="1"/><field name="allowed_user_ids" invisible="1"/><field name="new_user_id" domain="[('id','in',allowed_user_ids)]" options="{'no_create':True,'no_open':True}"/><field name="reason"/></group>
+        <footer><button special="cancel" string="Cancelar" class="btn-secondary"/></footer>
+      </form>
+    </field>
+  </record>
+</odoo>

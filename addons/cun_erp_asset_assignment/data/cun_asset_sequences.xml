@@ -1,0 +1,23 @@
+<odoo>
+    <record id="seq_cun_asset_assignment" model="ir.sequence">
+        <field name="name">CUN - Solicitudes de activos</field>
+        <field name="code">cun.asset.assignment</field>
+        <field name="prefix">CUN-ASIG-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_cun_asset_registry" model="ir.sequence">
+        <field name="name">CUN - Registro de activos</field>
+        <field name="code">cun.asset.registry</field>
+        <field name="prefix">CUN-ACT-</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_cun_asset_initial_import" model="ir.sequence">
+        <field name="name">CUN - Cargas iniciales</field>
+        <field name="code">cun.asset.initial.import</field>
+        <field name="prefix">CUN-CARGA-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

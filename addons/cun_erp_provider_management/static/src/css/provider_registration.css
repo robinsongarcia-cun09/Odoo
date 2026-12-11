@@ -1,0 +1,4046 @@
+.cun-provider-registration-page {
+    min-height: 100vh;
+    padding: 9vh 4vw;
+    background: linear-gradient(135deg, #2457bd 0%, #2f6bec 55%, #3f7df4 100%);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+.cun-provider-registration-card {
+    width: min(1280px, 100%);
+    margin: 0 auto;
+    padding: 28px 42px 34px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 32px rgba(10, 44, 112, .12);
+}
+.cun-provider-back {
+    display: inline-flex;
+    align-items: center;
+    color: #245eea;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.cun-provider-heading {
+    padding: 8px 0 28px;
+    text-align: center;
+}
+.cun-provider-heading h1 {
+    margin: 0 0 18px;
+    color: #245eea;
+    font-size: clamp(24px, 2vw, 31px);
+    font-weight: 600;
+}
+.cun-provider-heading p {
+    margin: 0;
+    color: #111827;
+    font-size: 17px;
+}
+.cun-provider-stepper {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+    padding: 8px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: #e3e3e3;
+}
+.cun-provider-step {
+    min-width: 0;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+    border-radius: 8px;
+    background: #aaa;
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+.cun-provider-step.is-active { background: #2d61df; }
+.cun-provider-alert {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 16px 0;
+    padding: 14px 18px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 16px;
+}
+.cun-provider-alert.info {
+    border-color: #f59e0b;
+    background: #fff9e8;
+    color: #8a4b08;
+}
+.cun-provider-alert.success {
+    border-color: #33a365;
+    background: #edf9f1;
+    color: #17603a;
+}
+.cun-provider-alert.warning {
+    border-color: #e6a23c;
+    background: #fff7e8;
+    color: #7a4b00;
+}
+.cun-provider-alert.error {
+    border-color: #e04d5f;
+    background: #fff0f2;
+    color: #a31f33;
+}
+.cun-provider-form-label {
+    margin: 14px 0 10px;
+    color: #111827;
+    font-size: 16px;
+    font-weight: 700;
+}
+.cun-provider-person-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.cun-provider-radio-card-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.cun-provider-person-card {
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid #d6d9df;
+    border-radius: 9px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.cun-provider-person-card i { color: #000; font-size: 38px; }
+.cun-provider-person-card strong { color: #111; font-size: 16px; }
+.cun-provider-person-card span { color: #6b7280; text-align: center; }
+.cun-provider-radio-card-input:checked + .cun-provider-person-card {
+    border-color: #2d61df;
+    background: #edf3ff;
+    box-shadow: 0 0 0 1px #2d61df inset;
+}
+.cun-provider-divider {
+    margin: 24px 0 20px;
+    border-color: #ddd;
+    opacity: .9;
+}
+.cun-provider-validation-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 1fr) auto;
+    gap: 16px;
+    align-items: end;
+}
+.cun-provider-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.cun-provider-field label { color: #8a8f99; font-size: 13px; }
+.cun-provider-field input,
+.cun-provider-field select {
+    width: 100%;
+    min-height: 54px;
+    padding: 10px 14px;
+    border: 1px solid #b8bcc4;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+    font-size: 16px;
+}
+.cun-provider-search-button,
+.cun-provider-primary-button {
+    min-height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 7px;
+    background: #2d61df;
+    color: #fff !important;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+.cun-provider-created-reference {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 30px 0 12px;
+    color: #364152;
+    font-size: 18px;
+}
+.cun-provider-next-placeholder {
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: #eef4ff;
+    color: #2559c8;
+    text-align: center;
+}
+.cun-provider-login-register {
+    color: #5d6470;
+    font-size: 14px;
+}
+.cun-provider-login-register a {
+    margin-left: 5px;
+    color: #2d61df;
+    font-weight: 700;
+}
+@media (max-width: 900px) {
+    .cun-provider-registration-page { padding: 30px 14px; }
+    .cun-provider-registration-card { padding: 22px 18px 26px; }
+    .cun-provider-stepper { padding: 8px; gap: 10px; }
+    .cun-provider-person-grid,
+    .cun-provider-validation-grid { grid-template-columns: 1fr; }
+    .cun-provider-search-button { width: 100%; }
+}
+
+
+.cun-provider-step.is-complete {
+    background: #5a84e8;
+}
+
+.cun-provider-section-title {
+    margin: 24px 0 14px;
+    color: #1f2937;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.cun-provider-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.cun-provider-field.span-2 {
+    grid-column: span 2;
+}
+
+.cun-provider-field input[readonly] {
+    background: #f3f4f6;
+    color: #5f6672;
+}
+
+.cun-provider-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.cun-provider-secondary-button {
+    min-height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 28px;
+    border: 1px solid #2d61df;
+    border-radius: 7px;
+    background: #fff;
+    color: #2d61df !important;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+
+@media (max-width: 900px) {
+    .cun-provider-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-field.span-2 {
+        grid-column: span 1;
+    }
+
+    .cun-provider-navigation {
+        flex-direction: column-reverse;
+    }
+
+    .cun-provider-secondary-button,
+    .cun-provider-primary-button {
+        width: 100%;
+    }
+}
+
+
+.cun-provider-category-groups {
+    display: grid;
+    gap: 18px;
+}
+
+.cun-provider-category-group {
+    padding: 18px;
+    border: 1px solid #d9dde5;
+    border-radius: 10px;
+    background: #fafbfc;
+}
+
+.cun-provider-category-group h3 {
+    margin: 0 0 14px;
+    color: #24324a;
+    font-size: 18px;
+}
+
+.cun-provider-checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.cun-provider-checkbox-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid #d6dbe4;
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.cun-provider-checkbox-card:has(input:checked) {
+    border-color: #2d61df;
+    background: #edf3ff;
+}
+
+.cun-provider-document-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cun-provider-document-card {
+    padding: 20px;
+    border: 1px solid #d6dbe4;
+    border-radius: 10px;
+    background: #fafbfc;
+}
+
+.cun-provider-document-card h3 {
+    margin-top: 0;
+    color: #24324a;
+    font-size: 18px;
+}
+
+.cun-provider-document-card input[type="file"],
+.cun-provider-document-card input[type="date"] {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px;
+    border: 1px solid #b8bcc4;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.cun-provider-final-note {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid #b8cffd;
+    border-radius: 8px;
+    background: #eef4ff;
+    color: #2559c8;
+}
+
+.cun-provider-success-card {
+    max-width: 760px;
+    text-align: center;
+}
+
+.cun-provider-success-icon {
+    width: 72px;
+    height: 72px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: #e8f7ee;
+    color: #168a49;
+    font-size: 34px;
+}
+
+.cun-provider-success-card h1 {
+    color: #168a49;
+}
+
+@media (max-width: 900px) {
+    .cun-provider-checkbox-grid,
+    .cun-provider-document-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.cun-provider-upload-button {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 7px;
+    background: #2d61df;
+    color: #fff;
+    font-weight: 700;
+}
+
+.cun-provider-uploaded-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 8px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #edf9f1;
+    color: #17603a;
+    overflow-wrap: anywhere;
+}
+
+.cun-provider-document-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.cun-provider-icon-button {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    color: #fff !important;
+    text-decoration: none !important;
+}
+
+.cun-provider-icon-button.view { background: #159b5b; }
+.cun-provider-icon-button.delete { background: #d52d32; }
+.cun-provider-replace-label { margin: 8px 0; color: #6b7280; font-size: 13px; }
+
+.cun-provider-authorization-box {
+    margin: 18px 0 24px;
+    padding: 16px;
+    border: 1px solid #ef8d24;
+    border-radius: 9px;
+    background: #fffbea;
+    color: #7a4700;
+}
+
+.cun-provider-authorization-box h3 { margin-top: 0; font-size: 18px; }
+.cun-provider-authorization-box ul { margin-bottom: 0; }
+
+.cun-provider-validation-process {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 22px;
+    padding: 16px 18px;
+    border: 1px solid #2d61df;
+    border-radius: 9px;
+    background: #eef3ff;
+    color: #1848b8;
+}
+
+.cun-provider-validation-process > i { font-size: 22px; }
+.cun-provider-validation-process div { display: flex; flex-direction: column; gap: 3px; }
+
+.cun-provider-registration-status {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.cun-provider-registration-status h3 { font-size: 17px; }
+.cun-provider-registration-status ul { padding: 0; margin: 0; list-style: none; }
+.cun-provider-registration-status li { display: flex; gap: 12px; align-items: center; padding: 6px 0; }
+.cun-provider-registration-status li.complete i { color: #119449; }
+.cun-provider-registration-status li.pending i { color: #f07a14; }
+.cun-provider-registration-status li.waiting i { color: #777; }
+
+.cun-provider-finalization-form { margin-top: 26px; }
+.cun-provider-terms-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px; }
+.cun-provider-terms-row input { width: 20px; height: 20px; margin-top: 2px; }
+.cun-provider-terms-row a { color: #2464ea; }
+
+.cun-provider-submit-button {
+    width: 100%;
+    min-height: 56px;
+    border: 0;
+    border-radius: 8px;
+    background: #169b58;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.cun-provider-submit-button:disabled {
+    background: #c9e6d4;
+    cursor: not-allowed;
+}
+
+.cun-provider-navigation.finalization-back { justify-content: flex-start; }
+
+.cun-provider-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(125, 157, 216, .45);
+    backdrop-filter: blur(5px);
+}
+
+.cun-provider-modal-card {
+    width: min(650px, 100%);
+    padding: 44px 48px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgba(28, 50, 93, .25);
+    text-align: center;
+}
+
+.cun-provider-modal-warning-icon {
+    width: 0;
+    height: 0;
+    position: relative;
+    margin: 0 auto 80px;
+    border-left: 55px solid transparent;
+    border-right: 55px solid transparent;
+    border-bottom: 96px solid #ff7b22;
+}
+
+.cun-provider-modal-warning-icon i {
+    position: absolute;
+    top: 37px;
+    left: -6px;
+    color: #fff;
+    font-size: 34px;
+}
+
+.cun-provider-modal-card h2 { margin-bottom: 22px; font-size: 30px; }
+.cun-provider-modal-card p { font-size: 19px; line-height: 1.25; }
+.cun-provider-danger-button {
+    min-width: 90px;
+    min-height: 52px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 7px;
+    background: #d52d32;
+    color: #fff;
+    font-weight: 700;
+}
+
+.cun-provider-confirmation-page { position: relative; }
+.cun-provider-confirmation-overlay {
+    min-height: 72vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cun-provider-confirmation-card {
+    width: min(680px, 100%);
+    padding: 42px 46px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgba(28, 50, 93, .25);
+    text-align: center;
+}
+.cun-provider-info-icon {
+    width: 72px;
+    height: 72px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: #2d61df;
+    color: #fff;
+    font-size: 42px;
+    font-weight: 700;
+    font-family: Georgia, serif;
+}
+.cun-provider-confirmation-card h1 { color: #1f2937; }
+.cun-provider-confirmation-card p { font-size: 17px; line-height: 1.5; }
+
+@media (max-width: 1100px) {
+    .cun-provider-stepper {
+        display: flex;
+        overflow-x: auto;
+    }
+    .cun-provider-step {
+        flex: 0 0 155px;
+    }
+}
+
+
+/* ================================================================
+   Phase 5 polish — closer to the former Portal Financiero
+   ================================================================ */
+
+.cun-provider-registration-card-wide {
+    width: min(1320px, calc(100vw - 64px));
+    padding: 28px 36px 34px;
+    border-radius: 16px;
+}
+
+.cun-provider-heading-compact {
+    padding-bottom: 20px;
+}
+
+.cun-provider-heading-compact h1 {
+    margin-bottom: 10px;
+}
+
+.cun-provider-alert-soft {
+    margin: 18px 0 16px;
+    background: #fffaf0;
+    border-color: #efa335;
+    color: #7d4a00;
+}
+
+.cun-provider-document-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.cun-provider-document-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 28px;
+    min-height: 88px;
+    padding: 18px 20px;
+    border: 1px solid #d9dde5;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .03);
+}
+
+.cun-provider-document-row-bank {
+    align-items: start;
+}
+
+.cun-provider-document-copy {
+    min-width: 0;
+}
+
+.cun-provider-document-copy h3 {
+    margin: 0 0 5px;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cun-provider-document-copy p {
+    margin: 0;
+    color: #667085;
+    font-size: 15px;
+}
+
+.cun-provider-document-file-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    margin-top: 10px;
+    color: #14864c;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cun-provider-document-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+.cun-provider-instant-upload-form {
+    margin: 0;
+}
+
+.cun-provider-hidden-file {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.cun-provider-square-action {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 0;
+    border-radius: 9px;
+    color: #fff !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(17, 24, 39, .18);
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+}
+
+.cun-provider-square-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(17, 24, 39, .22);
+}
+
+.cun-provider-square-action i {
+    font-size: 20px;
+}
+
+.cun-provider-square-action.upload {
+    background: #2d61df;
+}
+
+.cun-provider-square-action.view {
+    background: #1c9b51;
+}
+
+.cun-provider-square-action.delete {
+    background: #d82932;
+}
+
+.cun-provider-bank-date-wrap {
+    width: min(580px, 100%);
+    margin-top: 18px;
+}
+
+.cun-provider-bank-date-wrap label {
+    display: block;
+    margin-bottom: 6px;
+    color: #7a8495;
+    font-size: 13px;
+}
+
+.cun-provider-bank-date-wrap input {
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 14px;
+    border: 1px solid #aeb6c2;
+    border-radius: 7px;
+    background: #fff;
+    color: #1f2937;
+    font-size: 16px;
+}
+
+.cun-provider-bank-date-wrap small {
+    display: block;
+    margin-top: 6px;
+    color: #8a4b08;
+}
+
+.cun-provider-navigation-documents {
+    align-items: center;
+}
+
+.cun-provider-navigation-documents form {
+    margin: 0;
+}
+
+.cun-provider-registration-card input,
+.cun-provider-registration-card select {
+    border-color: #b9c1cd;
+}
+
+.cun-provider-registration-card input:focus,
+.cun-provider-registration-card select:focus {
+    border-color: #2d61df;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(45, 97, 223, .12);
+}
+
+@media (max-width: 900px) {
+    .cun-provider-registration-card-wide {
+        width: calc(100vw - 24px);
+        padding: 22px 16px 26px;
+    }
+
+    .cun-provider-document-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .cun-provider-document-row-actions {
+        justify-content: flex-start;
+    }
+}
+
+
+/* ================================================================
+   Portal proveedor CUN - /my/account
+   ================================================================ */
+
+.cun-provider-account-notice {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid #b9cff8;
+    border-radius: 8px;
+    background: #eef4ff;
+    color: #244f9e;
+    font-size: 14px;
+}
+
+.cun-provider-account-form #div_cun_economic_sector .form-select,
+.cun-provider-account-form #div_city_cun .form-select {
+    min-height: 42px;
+}
+
+.cun-provider-account-form .cun-provider-id-lock-note {
+    margin-top: -2px;
+}
+
+.cun-provider-account-form .cun-provider-id-lock-note small {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #f5f6f8;
+}
+
+
+
+/* Odoo 19 portal interaction compatibility:
+   The standard city input is dynamically marked required by portal.customer_address.
+   It must stay focusable; display:none would make reportValidity() fail with
+   "invalid form control ... is not focusable". We move it off-screen instead.
+   The visible CUN res.city selector keeps this standard input synchronized. */
+.cun-provider-account-form #div_city {
+    position: absolute !important;
+    left: -10000px !important;
+    top: auto !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+
+.cun-provider-account-form input[name="email"][readonly] {
+    background: #f5f6f8;
+    color: #667085;
+    cursor: not-allowed;
+}
+
+
+/* ================================================================
+   Portal proveedor CUN — dashboard estándar Odoo mejorado
+   ================================================================ */
+
+.cun-provider-home-summary {
+    padding: 20px;
+    border: 1px solid #d9e2f3;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
+}
+
+.cun-provider-home-header,
+.cun-provider-profile-heading,
+.cun-provider-profile-section-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.cun-provider-home-kicker {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #2d61df;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.cun-provider-home-status,
+.cun-provider-profile-badge,
+.cun-provider-review-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #eaf7ef;
+    color: #157347;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cun-provider-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #198754;
+}
+
+.cun-provider-home-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.cun-provider-home-meta > div,
+.cun-provider-profile-grid > div {
+    padding: 12px 14px;
+    border: 1px solid #e2e6ec;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.cun-provider-home-meta span,
+.cun-provider-profile-grid span {
+    display: block;
+    margin-bottom: 4px;
+    color: #667085;
+    font-size: 12px;
+}
+
+.cun-provider-home-meta strong,
+.cun-provider-profile-grid strong {
+    color: #222b3a;
+    font-size: 14px;
+}
+
+.cun-provider-financial-preview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.cun-provider-financial-card {
+    padding: 14px;
+    border-radius: 9px;
+    background: #f1f4f8;
+}
+
+.cun-provider-financial-card span,
+.cun-provider-financial-card small {
+    display: block;
+}
+
+.cun-provider-financial-card span {
+    color: #596579;
+    font-size: 13px;
+}
+
+.cun-provider-financial-card strong {
+    display: block;
+    margin: 3px 0;
+    color: #253a65;
+    font-size: 25px;
+}
+
+.cun-provider-financial-card small {
+    color: #8a93a3;
+    font-size: 11px;
+}
+
+.cun-provider-profile-page {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.cun-provider-profile-heading {
+    margin-bottom: 16px;
+}
+
+.cun-provider-profile-notice {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    border: 1px solid #b9cff8;
+    border-radius: 8px;
+    background: #eef4ff;
+    color: #244f9e;
+    font-size: 14px;
+}
+
+.cun-provider-profile-section {
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid #e0e4ea;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.cun-provider-profile-section-title {
+    margin-bottom: 14px;
+}
+
+.cun-provider-profile-section-title h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.cun-provider-profile-section-title small {
+    color: #7b8493;
+}
+
+.cun-provider-review-pill {
+    background: #fff4dc;
+    color: #8a5b00;
+}
+
+.cun-provider-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.cun-provider-profile-grid .span-2 {
+    grid-column: span 2;
+}
+
+.cun-provider-category-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cun-provider-category-tag {
+    display: inline-flex;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #2b57b6;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cun-provider-profile-documents {
+    display: grid;
+    gap: 10px;
+}
+
+.cun-provider-profile-document {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid #e1e5eb;
+    border-radius: 8px;
+    background: #fafbfc;
+}
+
+.cun-provider-profile-document strong,
+.cun-provider-profile-document small {
+    display: block;
+}
+
+.cun-provider-profile-document small {
+    color: #7b8493;
+}
+
+@media (max-width: 768px) {
+    .cun-provider-home-header,
+    .cun-provider-profile-heading,
+    .cun-provider-profile-section-title,
+    .cun-provider-profile-document {
+        flex-direction: column;
+    }
+
+    .cun-provider-home-meta,
+    .cun-provider-financial-preview,
+    .cun-provider-profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-profile-grid .span-2 {
+        grid-column: span 1;
+    }
+}
+
+
+/* ================================================================
+   Portal proveedor CUN — solicitudes de cambio
+   ================================================================ */
+
+.cun-provider-change-history-list {
+    display: grid;
+    gap: 8px;
+}
+
+.cun-provider-change-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid #e2e6ec;
+    border-radius: 8px;
+    background: #fafbfc;
+    color: inherit !important;
+    text-decoration: none !important;
+}
+
+.cun-provider-change-history-item:hover {
+    background: #f4f7fb;
+}
+
+.cun-provider-change-history-item strong,
+.cun-provider-change-history-item small {
+    display: block;
+}
+
+.cun-provider-change-history-item small {
+    margin-top: 3px;
+    color: #7b8493;
+}
+
+.cun-provider-change-state {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #eef1f5;
+    color: #4c596c;
+}
+
+.cun-provider-change-state.state-sent {
+    background: #e9f2ff;
+    color: #255bb7;
+}
+
+.cun-provider-change-state.state-under_review {
+    background: #fff4dc;
+    color: #8a5b00;
+}
+
+.cun-provider-change-state.state-approved {
+    background: #e9f7ef;
+    color: #157347;
+}
+
+.cun-provider-change-state.state-rejected {
+    background: #fdecec;
+    color: #b42318;
+}
+
+.cun-provider-change-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.cun-provider-change-toggle input {
+    margin-top: 4px;
+}
+
+.cun-provider-change-toggle strong,
+.cun-provider-change-toggle small {
+    display: block;
+}
+
+.cun-provider-change-toggle small {
+    color: #7b8493;
+}
+
+.cun-provider-change-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cun-provider-change-upload-form {
+    padding: 14px;
+    border: 1px solid #e2e6ec;
+    border-radius: 8px;
+    background: #fafbfc;
+}
+
+@media (max-width: 768px) {
+    .cun-provider-change-history-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cun-provider-change-upload-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Adjudication-linked provider registration: identity comes from the winning bid. */
+.cun-provider-person-card.is-fixed {
+    border-color: #2f66e4;
+    background: #edf3ff;
+    cursor: default;
+}
+
+
+/* Compact contextual help without changing the provider registration layout. */
+.cun-help-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+    vertical-align: middle;
+    user-select: none;
+}
+
+.cun-help-tooltip-box {
+    position: absolute;
+    z-index: 30;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%);
+    display: none;
+    width: 320px;
+    max-width: min(320px, 80vw);
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    white-space: normal;
+}
+
+.cun-help-tooltip-box::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1f2937;
+}
+
+.cun-help-tooltip:hover .cun-help-tooltip-box,
+.cun-help-tooltip:focus .cun-help-tooltip-box,
+.cun-help-tooltip:focus-visible .cun-help-tooltip-box {
+    display: block;
+}
+
+
+/* ================================================================
+   Portal proveedor CUN v152 — perfil por pestañas + Actas
+   ================================================================ */
+.cun-provider-profile-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 6px;
+    overflow-x: auto;
+    border: 1px solid #e0e5ec;
+    border-radius: 12px;
+    background: #f7f9fc;
+    scrollbar-width: thin;
+}
+
+.cun-provider-profile-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    color: #49566b !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    white-space: nowrap;
+}
+
+.cun-provider-profile-tab:hover {
+    background: #eef3fa;
+}
+
+.cun-provider-profile-tab.active {
+    background: #ffffff;
+    color: #126b3b !important;
+    box-shadow: 0 2px 9px rgba(22, 49, 82, 0.10);
+}
+
+.cun-provider-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 11px;
+}
+
+.cun-provider-act-list {
+    display: grid;
+    gap: 10px;
+}
+
+.cun-provider-act-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid #e0e5ec;
+    border-radius: 10px;
+    background: #fbfcfe;
+}
+
+.cun-provider-act-card small {
+    display: block;
+    margin-top: 4px;
+    color: #7b8493;
+}
+
+.cun-provider-empty-state {
+    display: flex;
+    min-height: 180px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px dashed #cdd6e2;
+    border-radius: 10px;
+    color: #7b8493;
+    text-align: center;
+}
+
+.cun-provider-empty-state i {
+    color: #91a0b4;
+    font-size: 34px;
+}
+
+@media (max-width: 768px) {
+    .cun-provider-act-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ================================================================
+   Portal proveedor CUN v153 — navegación, búsqueda y paginación
+   ================================================================ */
+
+.cun-provider-profile-tabs {
+    scroll-behavior: smooth;
+}
+
+.cun-provider-profile-tabs .cun-provider-profile-tab:first-child {
+    order: -100;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #f7f9fc;
+}
+
+.cun-provider-profile-tabs .cun-provider-profile-tab:first-child.active {
+    background: #ffffff;
+}
+
+.cun-provider-list-toolbar {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(180px, 220px) auto auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid #e0e5ec;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.cun-provider-list-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 11px;
+    border: 1px solid #ced4da;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.cun-provider-list-search i {
+    color: #8390a3;
+}
+
+.cun-provider-list-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+}
+
+.cun-provider-list-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.cun-provider-pager-pages {
+    display: flex;
+    gap: 5px;
+}
+
+.cun-provider-pager-info {
+    color: #667085;
+    font-size: 13px;
+}
+
+@media (max-width: 860px) {
+    .cun-provider-list-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-profile-tabs .cun-provider-profile-tab:first-child {
+        position: sticky;
+        left: 0;
+    }
+}
+
+
+/* ================================================================
+   v154 - navegador ordenado de pestañas del Perfil proveedor CUN
+   ================================================================ */
+.cun-provider-tab-navigator {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e0e5ec;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.cun-provider-tab-search-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 1 1 auto;
+}
+
+.cun-provider-tab-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(360px, 100%);
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.cun-provider-tab-search-box i {
+    color: #7d8999;
+}
+
+.cun-provider-tab-search-box input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+}
+
+.cun-provider-tab-pager {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 0 0 auto;
+    color: #667085;
+    font-size: 13px;
+}
+
+.cun-provider-profile-v154 .cun-provider-profile-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+}
+
+.cun-provider-profile-v154 .cun-provider-profile-tab {
+    justify-content: center;
+    text-align: center;
+}
+
+.cun-provider-profile-v154 .cun-provider-profile-tab:first-child {
+    order: 0;
+    position: static;
+}
+
+@media (max-width: 900px) {
+    .cun-provider-tab-navigator {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cun-provider-tab-search-form {
+        width: 100%;
+    }
+
+    .cun-provider-profile-v154 .cun-provider-profile-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .cun-provider-profile-v154 .cun-provider-profile-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-tab-search-form {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* ================================================================
+   v156 - Perfil proveedor con navegación LATERAL
+   ================================================================ */
+
+.cun-provider-profile-v156 .cun-provider-profile-layout {
+    display: grid;
+    grid-template-columns: minmax(230px, 270px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.cun-provider-profile-sidebar {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 112px);
+    padding: 12px;
+    border: 1px solid #e0e5ec;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(32, 56, 85, 0.05);
+}
+
+.cun-provider-sidebar-search {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-bottom: 10px;
+    background: #fff;
+}
+
+.cun-provider-sidebar-search > label {
+    display: block;
+    margin-bottom: 6px;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.cun-provider-sidebar-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 1px solid #ced4da;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.cun-provider-sidebar-search-box i {
+    color: #8592a3;
+}
+
+.cun-provider-sidebar-search-box input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+}
+
+.cun-provider-sidebar-nav {
+    display: flex;
+    max-height: calc(100vh - 205px);
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+}
+
+.cun-provider-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    color: #445065 !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.cun-provider-sidebar-link:hover {
+    background: #f2f6fa;
+    color: #126b3b !important;
+}
+
+.cun-provider-sidebar-link.active {
+    background: #edf8f1;
+    color: #08783e !important;
+    box-shadow: inset 3px 0 0 #16844b;
+}
+
+.cun-provider-sidebar-link > i {
+    width: 18px;
+    text-align: center;
+}
+
+.cun-provider-sidebar-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 11px;
+}
+
+.cun-provider-sidebar-empty {
+    padding: 16px 10px;
+    color: #8792a2;
+    font-size: 12px;
+    text-align: center;
+}
+
+.cun-provider-profile-content {
+    min-width: 0;
+}
+
+/* ================================================================
+   v156 - /my organizado por bloques + buscador UX
+   ================================================================ */
+
+.cun-provider-portal-menu {
+    margin-bottom: 24px;
+}
+
+.cun-provider-portal-menu-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.cun-provider-portal-menu-head h3 {
+    margin: 3px 0 2px;
+    font-size: 22px;
+}
+
+.cun-provider-portal-menu-head p {
+    margin: 0;
+    color: #6f7b8c;
+    font-size: 13px;
+}
+
+.cun-provider-portal-menu-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: min(390px, 100%);
+    min-height: 44px;
+    padding: 0 13px;
+    border: 1px solid #ccd5e0;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(33, 54, 82, 0.05);
+}
+
+.cun-provider-portal-menu-search i {
+    color: #7b8796;
+}
+
+.cun-provider-portal-menu-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+}
+
+.cun-provider-portal-menu-groups {
+    display: grid;
+    gap: 16px;
+}
+
+.cun-provider-menu-group {
+    padding: 14px;
+    border: 1px solid #e0e5ec;
+    border-radius: 14px;
+    background: #fafbfd;
+}
+
+.cun-provider-menu-group-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+}
+
+.cun-provider-menu-group-title > i {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #edf8f1;
+    color: #16844b;
+    font-size: 16px;
+}
+
+.cun-provider-menu-group-title strong,
+.cun-provider-menu-group-title small {
+    display: block;
+}
+
+.cun-provider-menu-group-title strong {
+    font-size: 15px;
+}
+
+.cun-provider-menu-group-title small {
+    margin-top: 2px;
+    color: #7a8595;
+    font-size: 12px;
+}
+
+.cun-provider-menu-group [data-cun-portal-menu-card="1"] {
+    margin-bottom: 0 !important;
+}
+
+.cun-provider-menu-empty {
+    display: flex;
+    min-height: 150px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    color: #718096;
+    text-align: center;
+}
+
+.cun-provider-menu-empty i {
+    font-size: 28px;
+}
+
+/* responsive */
+@media (max-width: 991px) {
+    .cun-provider-profile-v156 .cun-provider-profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-profile-sidebar {
+        position: static;
+        max-height: none;
+    }
+
+    .cun-provider-sidebar-nav {
+        max-height: 230px;
+    }
+
+    .cun-provider-portal-menu-head {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cun-provider-portal-menu-search {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .cun-provider-profile-sidebar {
+        padding: 10px;
+    }
+
+    .cun-provider-sidebar-nav {
+        max-height: 210px;
+    }
+}
+
+
+/* ================================================================
+   v157 - /my como pestañas laterales
+   ================================================================ */
+.cun-provider-home-tabs-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 24px;
+}
+
+.cun-provider-home-tabs-sidebar {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 112px);
+    padding: 12px;
+    border: 1px solid #e0e5ec;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(32, 56, 85, 0.05);
+}
+
+.cun-provider-home-tab-nav {
+    display: flex;
+    max-height: calc(100vh - 205px);
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+}
+
+.cun-provider-home-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #445065;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.cun-provider-home-tab:hover {
+    background: #f2f6fa;
+    color: #126b3b;
+}
+
+.cun-provider-home-tab.active {
+    background: #edf8f1;
+    color: #08783e;
+    box-shadow: inset 3px 0 0 #16844b;
+}
+
+.cun-provider-home-tab > i {
+    width: 18px;
+    text-align: center;
+}
+
+.cun-provider-home-tabs-content {
+    min-width: 0;
+}
+
+.cun-provider-home-panel {
+    padding: 16px;
+    border: 1px solid #e0e5ec;
+    border-radius: 14px;
+    background: #fafbfd;
+}
+
+.cun-provider-home-panel-head {
+    margin-bottom: 14px;
+}
+
+.cun-provider-home-panel-head h3 {
+    margin: 0 0 3px;
+    font-size: 19px;
+}
+
+.cun-provider-home-panel-head p {
+    margin: 0;
+    color: #758195;
+    font-size: 13px;
+}
+
+/* Solicitudes separadas por formulario */
+.cun-provider-change-single .cun-provider-profile-heading {
+    margin-bottom: 18px;
+}
+
+.cun-provider-change-single .cun-provider-change-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 24px;
+}
+
+.cun-provider-change-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #275bb5;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cun-provider-history-help {
+    max-width: 430px;
+    color: #6d7888;
+    font-size: 12px;
+    text-align: right;
+}
+
+@media (max-width: 991px) {
+    .cun-provider-home-tabs-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-home-tabs-sidebar {
+        position: static;
+        max-height: none;
+    }
+
+    .cun-provider-home-tab-nav {
+        max-height: 220px;
+    }
+}
+
+@media (max-width: 640px) {
+    .cun-provider-change-single .cun-provider-change-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cun-provider-change-single .cun-provider-change-actions > div {
+        display: grid !important;
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-history-help {
+        max-width: none;
+        text-align: left;
+    }
+}
+
+/* v158 - Perfil lateral restaurado + solicitudes inline */
+.cun-provider-profile-v158 .cun-provider-profile-layout {
+    display:grid;
+    grid-template-columns:minmax(230px,270px) minmax(0,1fr);
+    gap:20px;
+    align-items:start;
+}
+.cun-provider-profile-v158 .cun-provider-profile-sidebar {
+    position:sticky;
+    top:88px;
+    max-height:calc(100vh - 112px);
+}
+.cun-provider-profile-v158 .cun-provider-profile-content {min-width:0;}
+.cun-provider-inline-request-head {
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e4e8ef;
+}
+.cun-provider-inline-request-head h3 {margin:3px 0;}
+.cun-provider-inline-request-head small {color:#7b8493;}
+.cun-provider-profile-v158 .cun-provider-change-actions {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;
+}
+@media (max-width:991px){
+  .cun-provider-profile-v158 .cun-provider-profile-layout{grid-template-columns:1fr;}
+  .cun-provider-profile-v158 .cun-provider-profile-sidebar{position:static;max-height:none;}
+  .cun-provider-inline-request-head{flex-direction:column;}
+}
+
+
+/* ================================================================
+   v159 - navegación persistente en TODO el Portal proveedor
+   excepto /my/proveedor, que conserva su sidebar especializado.
+   ================================================================ */
+
+.cun-provider-global-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 255px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+    width: 100%;
+}
+
+.cun-provider-global-content {
+    min-width: 0;
+    width: 100%;
+}
+
+.cun-provider-global-sidebar {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #e0e5ec;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(32, 56, 85, 0.05);
+    scrollbar-width: thin;
+}
+
+.cun-provider-global-home-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    margin-bottom: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #f7f9fc;
+    color: #445065 !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+
+.cun-provider-global-home-link:hover {
+    background: #edf8f1;
+    color: #08783e !important;
+}
+
+.cun-provider-global-search {
+    margin-bottom: 10px;
+}
+
+.cun-provider-global-search > label {
+    display: block;
+    margin-bottom: 6px;
+    color: #667085;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.cun-provider-global-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid #ced4da;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.cun-provider-global-search-box i {
+    color: #8793a3;
+}
+
+.cun-provider-global-search-box input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 13px;
+}
+
+.cun-provider-global-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.cun-provider-global-tab {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #445065;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.cun-provider-global-tab:hover {
+    background: #f2f6fa;
+    color: #126b3b;
+}
+
+.cun-provider-global-tab.active {
+    background: #edf8f1;
+    color: #08783e;
+    box-shadow: inset 3px 0 0 #16844b;
+}
+
+.cun-provider-global-tab > i {
+    width: 17px;
+    text-align: center;
+}
+
+.cun-provider-global-links {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 9px;
+    border-top: 1px solid #e7ebf0;
+}
+
+.cun-provider-global-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 9px 8px 12px;
+    border-radius: 8px;
+    color: #566176 !important;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.cun-provider-global-link:hover {
+    background: #f5f7fa;
+    color: #08783e !important;
+}
+
+.cun-provider-global-link.active {
+    background: #f0f7ff;
+    color: #245a9b !important;
+    box-shadow: inset 3px 0 0 #4a78b8;
+}
+
+.cun-provider-global-link > i {
+    color: #9aa5b3;
+}
+
+.cun-provider-global-empty {
+    padding: 12px 8px;
+    color: #8792a2;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* El contenido estándar de Odoo permanece intacto dentro de la columna derecha. */
+.cun-provider-global-content .o_portal_sidebar,
+.cun-provider-global-content .o_portal_content,
+.cun-provider-global-content .table-responsive,
+.cun-provider-global-content .card {
+    max-width: 100%;
+}
+
+@media (max-width: 991px) {
+    .cun-provider-global-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-provider-global-sidebar {
+        position: static;
+        max-height: none;
+    }
+
+    .cun-provider-global-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .cun-provider-global-tabs {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ================================================================
+   v160 - Portal proveedor: el menú Website general no compite con
+   la navegación lateral CUN. Se conserva logo y controles de sesión.
+   ================================================================ */
+html.cun-provider-portal-compact-header #top_menu {
+    display: none !important;
+}
+
+/* Evita que el contenedor reservado al menú central consuma espacio
+   cuando #top_menu está oculto. Los controles laterales del header
+   estándar de Odoo/Website permanecen disponibles. */
+html.cun-provider-portal-compact-header #top_menu_collapse:has(#top_menu) {
+    flex-grow: 0 !important;
+}
+
+
+/* =====================================================================
+   v168 - Portal de Proveedores CUN: rediseño visual solicitado
+   Mantiene rutas, permisos y lógica; modifica solamente composición/UI.
+   ===================================================================== */
+
+.cun-provider-v168-shell {
+    display: grid;
+    grid-template-columns: 238px minmax(0, 1fr);
+    gap: 24px;
+    width: 100%;
+    align-items: start;
+    margin-top: 6px;
+}
+
+.cun-v168-sidebar {
+    position: sticky;
+    top: 78px;
+    max-height: calc(100vh - 94px);
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid #e7edf5;
+    border-radius: 14px;
+    background: #fbfdff;
+    box-shadow: 0 8px 26px rgba(25, 45, 78, .04);
+    scrollbar-width: thin;
+}
+
+.cun-v168-home-link,
+.cun-v168-nav-link,
+.cun-v168-nav-group-title {
+    color: #122653 !important;
+    text-decoration: none !important;
+}
+
+.cun-v168-home-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.cun-v168-home-link.active,
+.cun-v168-home-link:hover {
+    background: linear-gradient(90deg, #eaf8ee, #f0fbf5);
+    color: #08783e !important;
+}
+
+.cun-v168-home-link i,
+.cun-v168-nav-group-title > .cun-v168-nav-group-label > i {
+    width: 18px;
+    text-align: center;
+}
+
+.cun-v168-nav-group {
+    margin-top: 8px;
+    padding: 6px;
+    border: 1px solid #e8eef7;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.cun-v168-nav-group.active {
+    background: #fbfdff;
+}
+
+.cun-v168-nav-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 14px;
+}
+
+.cun-v168-nav-group.active .cun-v168-nav-group-title {
+    background: linear-gradient(90deg, #eaf2ff, #f4f8ff);
+}
+
+.cun-v168-nav-group-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cun-v168-chevron {
+    transition: transform .18s ease;
+}
+
+.cun-v168-nav-group.collapsed .cun-v168-chevron {
+    transform: rotate(180deg);
+}
+
+.cun-v168-nav-group.collapsed .cun-v168-nav-submenu {
+    display: none;
+}
+
+.cun-v168-nav-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0 4px 16px;
+}
+
+.cun-v168-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.cun-v168-nav-link > i {
+    width: 18px;
+    text-align: center;
+}
+
+.cun-v168-nav-link:hover,
+.cun-v168-nav-link.active {
+    background: #eaf2ff;
+    color: #143c8b !important;
+}
+
+.cun-v168-main {
+    min-width: 0;
+    padding: 4px 0 24px;
+}
+
+.cun-v168-page-title {
+    margin: 0 0 14px;
+    color: #16213d;
+    font-size: 26px;
+    font-weight: 500;
+}
+
+.cun-v168-account-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 245px;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.cun-v168-hero-card,
+.cun-v168-quick-section {
+    border: 1px solid #dbe7f7;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(27, 57, 105, .025);
+}
+
+.cun-v168-hero-card {
+    padding: 22px;
+}
+
+.cun-v168-hero-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.cun-v168-kicker {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #1754dc;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.cun-v168-hero-head h2 {
+    margin: 0 0 6px;
+    color: #121d3a;
+    font-size: 30px;
+    font-weight: 500;
+}
+
+.cun-v168-hero-head p,
+.cun-v168-section-head p {
+    margin: 0;
+    color: #5f6f91;
+}
+
+.cun-v168-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #eaf8ee;
+    color: #08783e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cun-v168-status-badge i {
+    font-size: 8px;
+}
+
+.cun-v168-meta-grid,
+.cun-v168-finance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.cun-v168-meta-card,
+.cun-v168-finance-card {
+    min-width: 0;
+    border-radius: 9px;
+}
+
+.cun-v168-meta-card {
+    padding: 14px 15px;
+    border: 1px solid #dde7f4;
+    background: #fff;
+}
+
+.cun-v168-meta-card span,
+.cun-v168-finance-card span {
+    display: block;
+    margin-bottom: 6px;
+    color: #7584a1;
+    font-size: 12px;
+}
+
+.cun-v168-meta-card strong {
+    display: block;
+    overflow: hidden;
+    color: #16213d;
+    font-size: 14px;
+    text-overflow: ellipsis;
+}
+
+.cun-v168-finance-card {
+    padding: 14px 15px;
+    background: linear-gradient(145deg, #f5f8fc, #fbfcfe);
+}
+
+.cun-v168-finance-card strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #0c1c54;
+    font-size: 27px;
+    line-height: 1;
+}
+
+.cun-v168-finance-card small {
+    color: #7a88a2;
+    font-size: 11px;
+}
+
+.cun-v168-contact-card {
+    padding: 14px 8px 10px 12px;
+}
+
+.cun-v168-contact-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.cun-v168-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 6px;
+    background: linear-gradient(145deg, #3ba8b7, #2b8ea8);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 400;
+}
+
+.cun-v168-contact-head strong {
+    color: #152143;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.cun-v168-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 6px 0 16px;
+    border-bottom: 1px solid #dfe6ef;
+}
+
+.cun-v168-contact-list > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #1f2946;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.cun-v168-contact-list i {
+    width: 16px;
+    padding-top: 3px;
+    color: #0d235b;
+    text-align: center;
+}
+
+.cun-v168-edit-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    color: #0b8244 !important;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+}
+
+.cun-v168-quick-section {
+    margin-top: 22px;
+    padding: 18px 22px 20px;
+}
+
+.cun-v168-section-head h2 {
+    margin: 0 0 2px;
+    color: #152143;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.cun-v168-section-head p {
+    font-size: 13px;
+}
+
+.cun-v168-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.cun-v168-quick-card {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) 18px;
+    gap: 14px;
+    align-items: center;
+    min-height: 112px;
+    padding: 14px 16px;
+    border: 1px solid #dde7f4;
+    border-radius: 8px;
+    background: #fff;
+    color: #132044 !important;
+    text-decoration: none !important;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.cun-v168-quick-card:hover {
+    transform: translateY(-1px);
+    border-color: #c7d9ef;
+    box-shadow: 0 8px 20px rgba(31, 65, 120, .07);
+}
+
+.cun-v168-quick-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    font-size: 31px;
+}
+
+.cun-v168-quick-icon.account {background:#e7f8ed;color:#0a9b32;}
+.cun-v168-quick-icon.orders {background:#e8f3ff;color:#4e9dff;}
+.cun-v168-quick-icon.quotes {background:#f1eaff;color:#7853db;}
+.cun-v168-quick-icon.billing {background:#fff3d9;color:#ff9800;}
+
+.cun-v168-quick-copy {
+    min-width: 0;
+}
+
+.cun-v168-quick-copy strong,
+.cun-v168-quick-copy small {
+    display: block;
+}
+
+.cun-v168-quick-copy strong {
+    margin-bottom: 3px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.cun-v168-quick-copy small {
+    color: #667697;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.cun-v168-quick-arrow {
+    color: #102961;
+    font-size: 22px;
+}
+
+/* Ocultar las dos experiencias anteriores solo cuando se renderiza v168. */
+html.cun-provider-v168-active .cun-provider-home-summary,
+html.cun-provider-v168-active .cun-provider-portal-tabs[data-cun-provider-home-menu='1'] {
+    display: none !important;
+}
+
+html.cun-provider-v168-active .o_portal_docs {
+    display: none !important;
+}
+
+/* Perfil v168: el sidebar ocupa la columna izquierda desde el inicio. */
+.cun-provider-profile-v168 {
+    display: grid;
+    grid-template-columns: 238px minmax(0, 1fr);
+    gap: 14px 24px;
+    align-items: start;
+}
+
+.cun-provider-profile-v168 > .cun-provider-profile-heading,
+.cun-provider-profile-v168 > .cun-provider-profile-notice {
+    grid-column: 2;
+}
+
+.cun-provider-profile-v168 > .cun-provider-profile-layout {
+    display: contents !important;
+}
+
+.cun-provider-profile-v168 .cun-v168-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+}
+
+.cun-provider-profile-v168 .cun-provider-profile-content {
+    grid-column: 2;
+}
+
+.cun-provider-profile-v168 .cun-provider-profile-heading {
+    margin-bottom: 0;
+}
+
+.cun-v168-profile-heading h2 {
+    color: #16213d;
+    font-size: 26px;
+    font-weight: 500;
+}
+
+/* Shell de páginas estándar: usa el mismo sidebar v168. */
+.cun-provider-global-layout.cun-v168-internal-layout {
+    grid-template-columns: 238px minmax(0, 1fr);
+    gap: 24px;
+}
+
+.cun-provider-global-layout.cun-v168-internal-layout > .cun-v168-sidebar {
+    position: sticky;
+    top: 78px;
+}
+
+@media (max-width: 1100px) {
+    .cun-provider-v168-shell,
+    .cun-provider-profile-v168,
+    .cun-provider-global-layout.cun-v168-internal-layout {
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: 18px;
+    }
+    .cun-v168-account-grid {
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 991px) {
+    .cun-provider-v168-shell,
+    .cun-provider-profile-v168,
+    .cun-provider-global-layout.cun-v168-internal-layout {
+        grid-template-columns: 1fr;
+    }
+    .cun-v168-sidebar,
+    .cun-provider-profile-v168 .cun-v168-sidebar,
+    .cun-provider-global-layout.cun-v168-internal-layout > .cun-v168-sidebar {
+        position: static;
+        grid-column: 1;
+        grid-row: auto;
+        max-height: none;
+    }
+    .cun-provider-profile-v168 > .cun-provider-profile-heading,
+    .cun-provider-profile-v168 > .cun-provider-profile-notice,
+    .cun-provider-profile-v168 .cun-provider-profile-content {
+        grid-column: 1;
+    }
+    .cun-v168-account-grid {
+        grid-template-columns: 1fr;
+    }
+    .cun-v168-contact-card {
+        padding: 8px 2px;
+    }
+}
+
+@media (max-width: 720px) {
+    .cun-v168-meta-grid,
+    .cun-v168-finance-grid,
+    .cun-v168-quick-grid {
+        grid-template-columns: 1fr;
+    }
+    .cun-v168-hero-head {
+        flex-direction: column;
+    }
+    .cun-v168-quick-card {
+        grid-template-columns: 54px minmax(0, 1fr) 14px;
+        min-height: 96px;
+    }
+    .cun-v168-quick-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 26px;
+    }
+}
+
+
+/* =====================================================================
+   v169 - Corrección de layout del dashboard Portal de Proveedores CUN
+   - El home usa ancho completo (sin portal.side_content estándar).
+   - Existe una sola ficha de proveedor.
+   - Se mejora el ancho y legibilidad del panel principal/contacto.
+   ===================================================================== */
+
+html.cun-provider-v168-active .o_portal_my_home {
+    width: 100%;
+    max-width: none;
+}
+
+html.cun-provider-v168-active .cun-provider-v168-shell {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 28px;
+    width: 100%;
+}
+
+html.cun-provider-v168-active .cun-v168-main {
+    width: 100%;
+    min-width: 0;
+}
+
+html.cun-provider-v168-active .cun-v168-account-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 330px);
+    gap: 28px;
+    align-items: stretch;
+}
+
+html.cun-provider-v168-active .cun-v168-hero-card {
+    min-width: 0;
+    padding: 26px;
+}
+
+html.cun-provider-v168-active .cun-v168-hero-head > div {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+html.cun-provider-v168-active .cun-v168-hero-head h2 {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+html.cun-provider-v168-active .cun-v168-meta-card strong {
+    white-space: nowrap;
+}
+
+html.cun-provider-v168-active .cun-v168-contact-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #dbe7f7;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(27, 57, 105, .025);
+}
+
+html.cun-provider-v168-active .cun-v168-contact-head {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e7edf5;
+}
+
+html.cun-provider-v168-active .cun-v168-contact-head strong {
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+html.cun-provider-v168-active .cun-v168-contact-list {
+    flex: 1 1 auto;
+    gap: 14px;
+}
+
+html.cun-provider-v168-active .cun-v168-contact-list > div {
+    align-items: flex-start;
+}
+
+html.cun-provider-v168-active .cun-v168-contact-list span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+html.cun-provider-v168-active .cun-v168-edit-link {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e7edf5;
+}
+
+/* Defensa visual adicional: si otra personalización vuelve a forzar
+   my_details=True, no debe reaparecer el side_content estándar junto al
+   dashboard CUN. La corrección principal sigue estando en QWeb. */
+html.cun-provider-v168-active .o_portal_wrap .o_portal_content:has(.cun-provider-v168-shell) {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+}
+
+html.cun-provider-v168-active .o_portal_wrap .row:has(.cun-provider-v168-shell) > .d-none.d-lg-flex.justify-content-end.col-lg-4 {
+    display: none !important;
+}
+
+@media (max-width: 1199px) {
+    html.cun-provider-v168-active .cun-provider-v168-shell {
+        grid-template-columns: 225px minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    html.cun-provider-v168-active .cun-v168-account-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
+        gap: 18px;
+    }
+}
+
+@media (max-width: 991px) {
+    html.cun-provider-v168-active .cun-provider-v168-shell {
+        grid-template-columns: 1fr;
+    }
+
+    html.cun-provider-v168-active .cun-v168-account-grid {
+        grid-template-columns: 1fr;
+    }
+
+    html.cun-provider-v168-active .cun-v168-contact-card {
+        padding: 20px;
+    }
+}
+
+
+/* =====================================================================
+   v171 - Cotizaciones en sidebar + claridad de tabla de facturas
+   ===================================================================== */
+
+.cun-v171-quotes-link {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.cun-v171-quotes-link.active {
+    background: #edf8f1;
+    color: #08783e !important;
+    box-shadow: inset 3px 0 0 #16844b;
+}
+
+.cun-v171-invoice-table {
+    min-width: 1080px;
+}
+
+.cun-v171-invoice-table th[name="invoice_number"] {
+    min-width: 180px;
+}
+
+.cun-v171-invoice-table th[name="invoice_date"],
+.cun-v171-invoice-table th[name="due_date"] {
+    min-width: 145px;
+}
+
+.cun-v171-invoice-table th[name="amount_due"] {
+    min-width: 160px;
+}
+
+.cun-v171-invoice-table th[name="status"] {
+    min-width: 185px;
+}
+
+.cun-v171-installment-head,
+.cun-v171-installment-cell {
+    min-width: 185px;
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+.cun-v171-installment-cell small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.cun-v171-action-head,
+.cun-v171-action-cell {
+    min-width: 105px;
+    text-align: center !important;
+    white-space: nowrap;
+}
+
+.cun-v171-invoice-table td,
+.cun-v171-invoice-table th {
+    vertical-align: middle;
+}
+
+
+/* =====================================================================
+   v172 - Cotizaciones como grupo + tabla de facturas legible
+   ===================================================================== */
+
+.cun-v172-quotes-link.active {
+    background: #eaf2ff;
+    color: #173f8a !important;
+}
+
+/* Evitar el desplazamiento exagerado que ocultaba Factura # y encabezados. */
+.cun-v171-invoice-table {
+    min-width: 980px;
+    width: 100%;
+}
+
+.cun-v171-invoice-table th[name="invoice_number"] {
+    min-width: 165px;
+}
+
+.cun-v171-invoice-table th[name="invoice_date"],
+.cun-v171-invoice-table th[name="due_date"] {
+    min-width: 130px;
+}
+
+.cun-v171-invoice-table th[name="amount_due"],
+.cun-v172-balance-head {
+    min-width: 145px;
+}
+
+.cun-v171-invoice-table th[name="status"] {
+    min-width: 150px;
+}
+
+.cun-v172-installment-head,
+.cun-v171-installment-head,
+.cun-v171-installment-cell {
+    min-width: 145px;
+    max-width: 175px;
+    text-align: right !important;
+    white-space: normal;
+}
+
+.cun-v172-payment-action-head,
+.cun-v171-action-head,
+.cun-v171-action-cell {
+    min-width: 90px;
+    text-align: center !important;
+}
+
+.cun-v172-overdue-label {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =====================================================================
+   v180 - Cotización proveedor: diseño por pasos + PDF de soporte
+   ===================================================================== */
+
+.cun-quote-form {
+    --cun-quote-border: #dce6f2;
+    --cun-quote-soft: #f7f9fc;
+    --cun-quote-blue: #155eef;
+    --cun-quote-green: #08783e;
+    color: #14213d;
+}
+
+.cun-quote-hero {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    align-items: center;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    border: 1px solid var(--cun-quote-border);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f7fbff 0%, #ffffff 65%);
+}
+
+.cun-quote-hero h2 {
+    margin: 4px 0 8px;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.15;
+}
+
+.cun-quote-hero p {
+    margin: 0;
+    color: #5f6f89;
+    max-width: 720px;
+}
+
+.cun-quote-eyebrow {
+    color: var(--cun-quote-blue);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.cun-quote-hero-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: #eaf2ff;
+    color: #154391;
+    font-weight: 700;
+}
+
+.cun-quote-section {
+    margin-bottom: 22px;
+    padding: 22px;
+    border: 1px solid var(--cun-quote-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(30, 64, 175, .035);
+}
+
+.cun-quote-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.cun-quote-section-head h3 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.cun-quote-section-head p {
+    margin: 0;
+    color: #65748b;
+}
+
+.cun-quote-step {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #eaf2ff;
+    color: #154391;
+    font-weight: 800;
+}
+
+.cun-quote-requirements-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.cun-quote-requirement {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: var(--cun-quote-soft);
+}
+
+.cun-quote-requirement .cun-quote-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #e7f0ff;
+    color: #164b9f;
+    font-size: 18px;
+}
+
+.cun-quote-requirement span,
+.cun-quote-requirement small {
+    display: block;
+    color: #6a7890;
+}
+
+.cun-quote-requirement strong {
+    display: block;
+    margin-top: 3px;
+    color: #17223b;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.cun-quote-requirement small {
+    margin-top: 5px;
+}
+
+.cun-quote-upload-box {
+    padding: 18px;
+    border: 1px dashed #aebfd5;
+    border-radius: 13px;
+    background: #fbfcfe;
+}
+
+.cun-quote-upload-copy {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.cun-quote-upload-copy > i {
+    font-size: 30px;
+    color: #c62828;
+}
+
+.cun-quote-upload-copy strong,
+.cun-quote-upload-copy span {
+    display: block;
+}
+
+.cun-quote-upload-copy span {
+    margin-top: 2px;
+    color: #6a7890;
+    font-size: 13px;
+}
+
+.cun-quote-upload-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.cun-quote-source-status {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: #f5faf7;
+    border: 1px solid #cfe8d7;
+}
+
+.cun-quote-form .o_cun_proposal_table {
+    margin-bottom: 0;
+    border-color: #dfe7f1;
+}
+
+.cun-quote-form .o_cun_proposal_table thead th {
+    background: #f5f8fc;
+    color: #34445e;
+    white-space: nowrap;
+}
+
+.cun-quote-form .o_cun_proposal_table tfoot td {
+    background: #fbfcfe;
+}
+
+.cun-quote-form .form-label {
+    color: #34445e;
+    font-weight: 650;
+}
+
+.cun-quote-submit-section {
+    background: #fbfdfc;
+    border-color: #d7e9dc;
+}
+
+@media (max-width: 900px) {
+    .cun-quote-requirements-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-quote-upload-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .cun-quote-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cun-quote-source-status {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* =====================================================================
+   v182 - Cotización: bloques contraíbles + modal "Otra garantía"
+   ===================================================================== */
+
+.cun-quote-section-head-collapsible {
+    position: relative;
+    padding-right: 46px;
+}
+
+.cun-quote-collapse-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #d7e1ed;
+    border-radius: 10px;
+    background: #fff;
+    color: #3d506d;
+}
+
+.cun-quote-collapse-btn:hover {
+    background: #f2f6fb;
+    border-color: #bfcde0;
+}
+
+.cun-quote-section-collapsed {
+    padding-bottom: 14px;
+}
+
+.cun-quote-section-collapsed > :not(.cun-quote-section-head) {
+    display: none !important;
+}
+
+.cun-quote-section-collapsed > .cun-quote-section-head {
+    margin-bottom: 0;
+}
+
+.cun-quote-context-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    border: 1px solid #dce5ef;
+    border-radius: 11px;
+    background: #f8fafc;
+}
+
+.cun-quote-dialog {
+    width: min(560px, calc(100vw - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    box-shadow: 0 28px 80px rgba(15, 23, 42, .28);
+}
+
+.cun-quote-dialog::backdrop {
+    background: rgba(15, 23, 42, .48);
+    backdrop-filter: blur(2px);
+}
+
+.cun-quote-dialog-card {
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.cun-quote-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.cun-quote-dialog-body {
+    padding: 22px;
+}
+
+.cun-quote-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px 20px;
+}
+
+@media (max-width: 640px) {
+    .cun-quote-section-head-collapsible {
+        padding-right: 42px;
+    }
+
+    .cun-quote-context-box {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cun-quote-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cun-quote-dialog-actions .btn {
+        width: 100%;
+    }
+}
+
+
+/* =====================================================================
+   v183 - Visor PDF en modal dentro del Portal / enlace público
+   ===================================================================== */
+
+.cun-quote-pdf-dialog {
+    width: min(1180px, 94vw);
+    max-width: 94vw;
+    height: min(860px, 90vh);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    box-shadow: 0 28px 90px rgba(15, 23, 42, .30);
+}
+
+.cun-quote-pdf-dialog::backdrop {
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(2px);
+}
+
+.cun-quote-pdf-dialog-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.cun-quote-pdf-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.o_cun_quote_pdf_frame {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    background: #f6f8fb;
+}
+
+@media (max-width: 768px) {
+    .cun-quote-pdf-dialog {
+        width: 98vw;
+        max-width: 98vw;
+        height: 92vh;
+    }
+}
+
+
+/* =====================================================================
+   v183 - Facturas Portal: Estado + próxima cuota alineados
+   ===================================================================== */
+
+.cun-v183-invoice-table {
+    width: 100%;
+    min-width: 1010px !important;
+    table-layout: fixed;
+}
+
+.cun-v183-invoice-table th,
+.cun-v183-invoice-table td {
+    vertical-align: middle;
+}
+
+.cun-v183-invoice-table th[name="invoice_number"] { width: 190px; }
+.cun-v183-invoice-table th[name="invoice_date"] { width: 150px; }
+.cun-v183-invoice-table th[name="due_date"] { width: 160px; }
+.cun-v183-invoice-table th[name="amount_due"] { width: 155px; }
+.cun-v183-invoice-table th[name="status"],
+.cun-v183-status-head,
+.cun-v183-status-cell {
+    width: 180px;
+    text-align: left !important;
+    white-space: nowrap;
+}
+
+.cun-v183-invoice-table .cun-v171-installment-head,
+.cun-v183-invoice-table .cun-v171-installment-cell {
+    width: 170px;
+    min-width: 170px;
+    max-width: 170px;
+    text-align: right !important;
+    white-space: normal;
+}
+
+.cun-v183-invoice-table .cun-v171-action-head,
+.cun-v183-invoice-table .cun-v171-action-cell {
+    width: 105px;
+    min-width: 105px;
+    text-align: center !important;
+}
+
+.cun-v183-invoice-table .cun-v171-installment-cell small {
+    display: block;
+    margin-top: 2px;
+    font-weight: 600;
+}
+
+
+/* =====================================================================
+   v185 - Portal facturas: Estado y Próxima cuota separados
+   ===================================================================== */
+
+.cun-v185-invoice-table {
+    width: 100% !important;
+    min-width: 1120px !important;
+    table-layout: auto;
+}
+
+.cun-v185-invoice-table th,
+.cun-v185-invoice-table td {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    vertical-align: middle !important;
+}
+
+.cun-v185-invoice-table th[name="invoice_number"] {
+    min-width: 185px;
+}
+
+.cun-v185-invoice-table th[name="invoice_date"] {
+    min-width: 145px;
+}
+
+.cun-v185-invoice-table th[name="due_date"] {
+    min-width: 155px;
+}
+
+.cun-v185-invoice-table th[name="amount_due"] {
+    min-width: 150px;
+    text-align: right !important;
+}
+
+.cun-v185-invoice-table th[name="status"],
+.cun-v185-invoice-table .cun-v185-status-cell {
+    min-width: 165px;
+    width: 165px;
+    text-align: left !important;
+    white-space: nowrap;
+}
+
+.cun-v185-invoice-table .cun-v185-installment-head,
+.cun-v185-invoice-table .cun-v185-installment-cell {
+    min-width: 175px;
+    width: 175px;
+    padding-left: 20px !important;
+    padding-right: 16px !important;
+    border-left: 1px solid #e3e7ed;
+    text-align: right !important;
+    white-space: nowrap !important;
+}
+
+.cun-v185-invoice-table .cun-v185-installment-head {
+    color: #344054;
+    font-weight: 700;
+}
+
+.cun-v185-invoice-table .cun-v185-installment-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+.cun-v185-invoice-table .cun-v185-installment-cell small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cun-v185-invoice-table .cun-v185-action-head,
+.cun-v185-invoice-table .cun-v185-action-cell {
+    min-width: 95px;
+    width: 95px;
+    text-align: center !important;
+}
+
+@media (max-width: 1199px) {
+    .cun-v185-invoice-table {
+        min-width: 980px !important;
+    }
+}
+
+
+/* =====================================================================
+   v186 - Portal facturas estable
+   ===================================================================== */
+
+table.cun-v186-invoice-table {
+    width: 100% !important;
+    min-width: 880px !important;
+    table-layout: fixed !important;
+    margin-bottom: 0;
+}
+
+table.cun-v186-invoice-table .cun-v186-col-number { width: 19%; }
+table.cun-v186-invoice-table .cun-v186-col-date { width: 13%; }
+table.cun-v186-invoice-table .cun-v186-col-due { width: 16%; }
+table.cun-v186-invoice-table .cun-v186-col-balance { width: 14%; }
+table.cun-v186-invoice-table .cun-v186-col-status { width: 19%; }
+table.cun-v186-invoice-table .cun-v186-col-installment { width: 19%; }
+table.cun-v186-invoice-table .cun-v186-col-action { width: 10%; }
+
+table.cun-v186-invoice-table th,
+table.cun-v186-invoice-table td {
+    padding: 11px 10px !important;
+    vertical-align: middle !important;
+    border-color: #e5e7eb !important;
+}
+
+table.cun-v186-invoice-table thead th {
+    background: #fff;
+    color: #273449;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+table.cun-v186-invoice-table .cun-v186-number {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+table.cun-v186-invoice-table .cun-v186-date,
+table.cun-v186-invoice-table .cun-v186-due,
+table.cun-v186-invoice-table .cun-v186-balance,
+table.cun-v186-invoice-table .cun-v186-status,
+table.cun-v186-invoice-table .cun-v186-installment {
+    white-space: nowrap;
+}
+
+table.cun-v186-invoice-table .cun-v186-balance,
+table.cun-v186-invoice-table .cun-v186-installment {
+    font-variant-numeric: tabular-nums;
+}
+
+table.cun-v186-invoice-table .cun-v186-status {
+    padding-left: 16px !important;
+}
+
+table.cun-v186-invoice-table .cun-v186-status .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 650;
+}
+
+table.cun-v186-invoice-table .cun-v186-installment {
+    padding-left: 16px !important;
+    text-align: right !important;
+    border-left: 1px solid #e5e7eb !important;
+}
+
+table.cun-v186-invoice-table .cun-v186-installment-amount {
+    display: block;
+    font-weight: 650;
+}
+
+table.cun-v186-invoice-table .cun-v186-installment-note {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+table.cun-v186-invoice-table tbody tr:hover td {
+    background: rgba(15, 118, 110, 0.025);
+}
+
+@media (max-width: 1199px) {
+    table.cun-v186-invoice-table {
+        min-width: 820px !important;
+    }
+}
+
+
+/* v19.0.8.19.77 - registro público guiado */
+.cun-provider-primary-button:disabled,
+.cun-provider-search-button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    filter: grayscale(0.2);
+    box-shadow: none;
+}
+
+.cun-provider-sector-activities {
+    display: block;
+    margin-top: 0.45rem;
+    color: #53657a;
+    line-height: 1.35;
+}
+
+.cun-provider-pdf-valid {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.65rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: #e8f7ee;
+    color: #167346;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.cun-provider-registration-summary,
+.cun-provider-success-company {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0 0 1.2rem;
+    padding: 0.9rem 1.05rem;
+    border: 1px solid #d7e1f0;
+    border-radius: 12px;
+    background: #f7faff;
+}
+
+.cun-provider-registration-summary span,
+.cun-provider-success-company span {
+    color: #667085;
+    font-size: 0.88rem;
+}
+
+.cun-provider-registration-summary strong,
+.cun-provider-success-company strong {
+    color: #1f2937;
+    font-size: 1.08rem;
+}
+
+/* v19.0.8.19.81 - validación documental de onboarding */
+.cun-provider-doc-observed {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.65rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: #fff4df;
+    color: #8a5a00;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.cun-provider-doc-validation-summary {
+    display: block;
+    max-width: 820px;
+    margin-top: 0.45rem;
+    color: #667085;
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+
+/* QA portal: mensajes por campo sin modificar formulario de otros módulos. */
+.cun-provider-field-error:not(:empty) { display:block; color:#af2632; font-size:.82rem; padding-top:4px; }
+.cun-provider-field input[aria-invalid="true"] { border-color:#bb3442; }
+
+/* CUN v20.53: longitud visible y error en el campo, antes de continuar. */
+.cun-provider-char-counter {
+    display: block;
+    margin-top: 4px;
+    color: #586579;
+    font-size: .84rem;
+}
+.cun-provider-char-counter-full { color: #8c5500; font-weight: 600; }
+.cun-provider-char-counter-exceeded { color: #b42332; font-weight: 700; }
+.cun-provider-field input[aria-invalid="true"] {
+    border: 2px solid #b42332;
+    box-shadow: 0 0 0 2px rgba(180, 35, 50, .1);
+}
+
+/* CUN v20.54: mensajes y restricciones visibles durante todo el diligenciamiento. */
+.cun-provider-field-help {
+    display: block;
+    margin-top: 4px;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: #536276;
+}
+.cun-provider-field select[aria-invalid="true"],
+.cun-provider-field textarea[aria-invalid="true"] {
+    border: 2px solid #b42332;
+    box-shadow: 0 0 0 2px rgba(180, 35, 50, .1);
+}
+.cun-provider-validation-summary:not([hidden]) {
+    display: block;
+    padding: 14px 18px;
+    margin: 16px 0 20px;
+    border: 1px solid #b42332;
+    border-left-width: 4px;
+    border-radius: 6px;
+    background: #fff5f5;
+    color: #842029;
+}
+.cun-provider-validation-summary ul {
+    margin: 8px 0 0;
+    padding-left: 22px;
+}
+.cun-provider-validation-summary li { margin-top: 3px; }
+.cun-provider-validation-summary[hidden] { display: none; }
+
+/* v20.55 — Ayuda contextual solo en los signos (?) del registro CUN.
+   Mantener el contador junto a la etiqueta, no bajo el campo. */
+.cun-provider-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.cun-provider-label-row > label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0;
+    min-width: 0;
+}
+.cun-provider-label-row > .cun-provider-char-counter {
+    flex: none;
+    margin: 0 0 0 auto;
+    font-size: .76rem;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+.cun-provider-registration-page .cun-help-tooltip {
+    flex: none;
+    color: #4164a0;
+    background: #eef3ff;
+    border-color: #b3c3de;
+    width: 19px;
+    height: 19px;
+    font-size: 12px;
+    margin-left: 4px;
+}
+.cun-provider-registration-page .cun-help-tooltip:focus-visible {
+    outline: 2px solid #235fe7;
+    outline-offset: 3px;
+}
+.cun-provider-registration-page .cun-help-tooltip-box {
+    font-family: inherit;
+    cursor: default;
+    font-size: 13px;
+}
+@media (max-width: 680px) {
+    .cun-provider-registration-page .cun-help-tooltip-box {
+        left: -20px;
+        transform: none;
+        width: 280px;
+        max-width: calc(100vw - 44px);
+    }
+    .cun-provider-registration-page .cun-help-tooltip-box::after {
+        left: 27px;
+    }
+}
+
+
+/* v83 — Navegación consistente de portal CUN, sin ocultar otras acciones nativas. */
+.cun-v83-breadcrumbbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; min-height: 42px; margin: 0 0 22px; flex-wrap: wrap;
+}
+.cun-v83-breadcrumbs {
+    display: flex; align-items: center; flex-wrap: wrap; list-style: none;
+    padding: 0; margin: 0; gap: 8px; color: #5b6472; font-size: 14px;
+}
+.cun-v83-breadcrumbs li:not(:first-child)::before {
+    content: "/"; margin-right: 8px; color: #939aa4;
+}
+.cun-v83-breadcrumbs a { color: #155d55; text-decoration: none; }
+.cun-v83-breadcrumbs a:hover { text-decoration: underline; }
+.cun-v83-breadcrumbs [aria-current="page"] { color: #384456; }
+.cun-v83-back {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px;
+    border: 1px solid #d7dce5; border-radius: 6px;
+    font-size: 13px; font-weight: 600; color: #30516b;
+    background: #fff; text-decoration: none;
+}
+.cun-v83-back:hover { border-color: #aab9c7; color: #0d6456; }
+.cun-v83-native-breadcrumb-hidden { display: none !important; }
+.cun-provider-profile-v168 > .cun-v83-breadcrumbbar {
+    grid-column: 2; grid-row: 1; margin-bottom: 0;
+}
+.cun-provider-profile-v168:has(> .cun-v83-breadcrumbbar) > .cun-provider-profile-heading {
+    grid-row: 2;
+}
+@media(max-width: 991px) {
+    .cun-provider-profile-v168 > .cun-v83-breadcrumbbar { grid-column: 1; grid-row: auto; }
+    .cun-provider-profile-v168:has(> .cun-v83-breadcrumbbar) > .cun-provider-profile-heading { grid-row: auto; }
+}
+/* v83 — Visor documental del portal: solo archivos PDF autenticados */
+.cun-v83-pdf-dialog {
+    border: 0; padding: 0; border-radius: 10px; overflow: hidden;
+    width: min(95vw, 1200px); max-width: 95vw; max-height: 94vh;
+    box-shadow: 0 16px 55px rgba(0,0,0,.25);
+}
+.cun-v83-pdf-dialog::backdrop { background: rgba(21, 30, 42, .66); }
+.cun-v83-pdf-panel { display: flex; flex-direction: column; height: min(90vh, 900px); background: #fff; }
+.cun-v83-pdf-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    min-height: 58px; padding: 11px 17px; border-bottom: 1px solid #e4e9ef;
+}
+.cun-v83-pdf-head h2 { font-size: 17px; margin: 0; font-weight: 600; }
+.cun-v83-pdf-head > div { display: flex; gap: 14px; align-items: center; }
+.cun-v83-pdf-download { font-size: 13px; color: #087047; text-decoration: none; }
+.cun-v83-pdf-close { background: transparent; border: 0; font-size: 26px; line-height: 1; color: #536173; cursor: pointer; }
+.cun-v83-pdf-frame { width: 100%; border: 0; flex: 1; background: #f4f5f7; }
+
+/* v84: portal.portal_layout dibuja su breadcrumb fuera de .o_portal_wrap.
+   La barra CUN es la única ruta visible en el portal proveedor. */
+.cun-v84-native-breadcrumb-hidden { display: none !important; }
+.cun-v84-record-pager { margin-left: auto; }
+
+
+/* v85 — Cotización: tipografías alineadas y ayuda contextual no invasiva. */
+.cun-quote-form .cun-quote-section-head-collapsible { cursor: pointer; }
+.cun-quote-form .cun-quote-section-head-collapsible:focus-within .cun-quote-collapse-btn {
+    outline-offset: 2px;
+}
+.cun-quote-form .cun-help-tooltip {
+    color: #4164a0; background: #eef3ff; border-color: #b3c3de;
+    width: 19px; height: 19px; margin-left: 5px; flex: 0 0 19px;
+    font-size: 12px; font-family: inherit; vertical-align: middle;
+}
+.cun-quote-form .cun-help-tooltip:focus-visible { outline: 2px solid #235fe7; outline-offset: 3px; }
+.cun-quote-form .cun-help-tooltip-box { font-family: inherit; cursor: default; }
+.cun-quote-form .o_cun_proposal_table { min-width: 940px; table-layout: auto; }
+.cun-quote-form .o_cun_proposal_table th,
+.cun-quote-form .o_cun_proposal_table td { vertical-align: top !important; text-align: left; line-height: 1.45; }
+.cun-quote-form .o_cun_proposal_table th:first-child { min-width: 260px; width: 30%; white-space: normal; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(2) { min-width: 110px; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(3) { min-width: 90px; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(4) { min-width: 156px; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(5) { min-width: 140px; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(6) { min-width: 150px; }
+.cun-quote-form .o_cun_proposal_table thead th { vertical-align: top; }
+.cun-quote-form .o_cun_proposal_table td:first-child { overflow-wrap: anywhere; }
+.cun-quote-form .o_cun_proposal_table .form-control { min-height: 42px; }
+.cun-quote-form .o_cun_proposal_table .input-group { flex-wrap: nowrap; }
+.cun-quote-form .o_cun_proposal_table .o_cun_line_total,
+.cun-quote-form .o_cun_proposal_table .o_cun_subtotal,
+.cun-quote-form .o_cun_proposal_table .o_cun_tax_total,
+.cun-quote-form .o_cun_proposal_table .o_cun_grand_total { white-space: nowrap; text-align: right; }
+.cun-quote-form .cun-quote-conditions-grid { align-items: stretch; }
+.cun-quote-form .cun-quote-field { display: flex; flex-direction: column; min-width: 0; }
+.cun-quote-form .cun-quote-field > .form-control,
+.cun-quote-form .cun-quote-field > .form-select { min-height: 44px; }
+.cun-quote-form .cun-quote-label-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+}
+.cun-quote-form .cun-quote-label-row .form-label {
+    display: inline; margin: 0; min-width: 0; line-height: 1.4;
+}
+.cun-quote-form .cun-quote-char-counter {
+    font-size: 12px; color: #718096; white-space: nowrap; margin-left: auto;
+}
+.cun-quote-form .cun-quote-char-counter-full { color: #97620a; font-weight: 600; }
+.cun-quote-form .cun-quote-char-counter-exceeded { color: #b42318; font-weight: 700; }
+.cun-quote-form .cun-quote-textarea { min-height: 112px !important; height: 112px; resize: vertical; }
+.cun-quote-form .cun-quote-reference { font-size: 12px; color: #60728b; margin-top: 6px; }
+.cun-quote-form .cun-quote-amount-info { height: 100%; align-items: center; }
+.cun-quote-form .cun-quote-conditions-grid > .col-md-6 { padding-top: 2px; }
+@media (max-width: 767px) {
+    .cun-quote-form .cun-quote-label-row { align-items: flex-start; }
+    .cun-quote-form .cun-help-tooltip-box { left: -18px; transform: none; width: 280px; max-width: 75vw; }
+    .cun-quote-form .cun-help-tooltip-box::after { left: 24px; }
+}
+
+/* v85 — volver al listado siempre en una fila debajo de las migas. */
+.cun-v83-breadcrumbbar { display: flex; flex-direction: column; align-items: flex-start;
+    justify-content: flex-start; position: relative; flex-wrap: nowrap; gap: 9px; }
+.cun-v83-breadcrumbbar > .cun-v83-breadcrumbs { width: 100%; padding-right: 115px; }
+.cun-v83-breadcrumbbar > .cun-v83-back { align-self: flex-start; }
+.cun-v83-breadcrumbbar > .cun-v84-record-pager {
+    position: absolute; top: 0; right: 0; margin-left: 0;
+}
+.cun-provider-profile-v168 > .cun-v83-breadcrumbbar { align-items: flex-start; }
+@media (max-width: 600px) {
+    .cun-v83-breadcrumbbar > .cun-v83-breadcrumbs { padding-right: 0; }
+    .cun-v83-breadcrumbbar > .cun-v84-record-pager { position: static; }
+}
+
+/* v86 — Ayudas de tabla independientes del scroll horizontal y formatos. */
+.cun-quote-form .o_cun_proposal_table .cun-help-tooltip-box {
+    display: none !important; /* contenido fuente para la ayuda flotante */
+}
+.cun-quote-floating-help {
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 3000;
+    width: max-content;
+    max-width: min(340px, calc(100vw - 24px));
+    padding: 11px 14px;
+    border-radius: 9px;
+    background: #24324b;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: left;
+    pointer-events: none;
+    box-shadow: 0 10px 28px rgb(14 29 54 / 22%);
+}
+.cun-quote-floating-help[hidden] { display: none !important; }
+.cun-quote-form .cun-help-tooltip[aria-expanded='true'] {
+    border-color: #235fe7;
+    color: #1644a4;
+}
+.cun-quote-form .cun-quote-input-error {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #a2232f;
+}
+.cun-quote-form .cun-quote-input-error[hidden] { display: none; }
+.cun-quote-form .o_cun_proposal_table .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+
+/* v89 — importes de cotización: columna estable, cifra íntegra y sin desbordes.
+   Solo la tabla del formulario del proveedor; no altera importes ni otros portales. */
+.cun-quote-form .o_cun_proposal_table {
+    width: 100%;
+    min-width: 1060px;
+    table-layout: fixed;
+}
+.cun-quote-form .o_cun_proposal_table th:nth-child(1) { width: 28%; min-width: 0; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(2) { width: 10%; min-width: 0; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(3) { width: 10%; min-width: 0; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(4) { width: 15%; min-width: 0; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(5) { width: 14%; min-width: 0; }
+.cun-quote-form .o_cun_proposal_table th:nth-child(6) { width: 23%; min-width: 0; }
+.cun-quote-form .o_cun_proposal_table th,
+.cun-quote-form .o_cun_proposal_table td {
+    box-sizing: border-box;
+}
+.cun-quote-form .o_cun_proposal_table td:nth-child(4) .form-control,
+.cun-quote-form .o_cun_proposal_table td:nth-child(5) .input-group {
+    width: 100%;
+    min-width: 0;
+}
+.cun-quote-form .o_cun_proposal_table .o_cun_line_total,
+.cun-quote-form .o_cun_proposal_table .o_cun_subtotal,
+.cun-quote-form .o_cun_proposal_table .o_cun_tax_total,
+.cun-quote-form .o_cun_proposal_table .o_cun_grand_total {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right !important;
+    vertical-align: middle !important;
+    font-variant-numeric: tabular-nums;
+}
+.cun-quote-form .cun-quote-money-symbol {
+    display: block;
+    color: #5e6b80;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+.cun-quote-form .cun-quote-money-number {
+    display: block;
+    max-width: 100%;
+    font-size: 0.94rem;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.cun-quote-form .o_cun_grand_total .cun-quote-money-number {
+    font-size: 1.03rem;
+    font-weight: 750;
+}
+.cun-quote-form .o_cun_proposal_table tfoot td[colspan="5"] {
+    white-space: normal;
+}
+
+/* CUN v129 — compact, actionable missing requirements; no intrusive callout. */
+.cun-migration-todo {border-bottom: 1px solid #dce2e9; padding: 8px 0 12px; font-size: 14px;}
+.cun-migration-todo-heading {display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+.cun-migration-todo-items {display:flex; gap:6px 16px; flex-wrap:wrap;}
+.cun-migration-todo-item {display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; border:1px solid #e0e5ea; border-radius:7px; max-width:100%; min-width:min(100%,320px);}
+.cun-migration-todo-name {font-weight:500; overflow-wrap:anywhere;}
+.cun-migration-todo-link {font-size:13px; white-space:normal; text-align:right;}
+@media (max-width:640px) {.cun-migration-todo-item {width:100%;}}

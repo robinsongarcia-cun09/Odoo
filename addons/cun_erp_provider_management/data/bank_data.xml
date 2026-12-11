@@ -1,0 +1,5 @@
+<odoo>
+    <data>
+        <function model="res.bank" name="cun_sync_financial_portal_banks"/>
+    </data>
+</odoo>

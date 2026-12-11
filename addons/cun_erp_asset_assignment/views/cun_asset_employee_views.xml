@@ -1,0 +1,15 @@
+<odoo>
+  <record id="view_cun_custody_employee_form" model="ir.ui.view">
+    <field name="name">hr.employee.form.cun.custody</field>
+    <field name="model">hr.employee</field>
+    <field name="inherit_id" ref="hr.view_employee_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[@name='button_box']" position="inside">
+        <button class="oe_stat_button" type="object" name="action_cun_custody_assignments"
+                icon="fa-laptop" groups="cun_erp_asset_assignment.group_cun_asset_manager">
+          <field name="cun_custody_count" widget="statinfo" string="Custodia CUN"/>
+        </button>
+      </xpath>
+    </field>
+  </record>
+</odoo>

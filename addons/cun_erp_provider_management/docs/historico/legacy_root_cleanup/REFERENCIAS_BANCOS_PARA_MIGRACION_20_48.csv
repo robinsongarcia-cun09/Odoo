@@ -1,0 +1,34 @@
+﻿banco,bank_external_id_en_BANCOS,tipo,nota
+Bancolombia,1,ID legado,Verificar en res.bank
+Davivienda,2,ID legado,Verificar en res.bank
+Banco de Bogotá,3,ID legado,Verificar en res.bank
+BBVA,4,ID legado,Verificar en res.bank
+Itaú,5,ID legado,Verificar en res.bank
+Scotiabank Colpatria,6,ID legado,Verificar en res.bank
+Banco de Occidente,7,ID legado,Verificar en res.bank
+Caja Social,8,ID legado,Verificar en res.bank
+Banco Agrario de Colombia,9,ID legado,Verificar en res.bank
+Banco AV Villas,10,ID legado,Debe existir previamente en res.bank
+Banco GNB Sudameris,11,ID legado,Debe existir previamente en res.bank
+Banco Popular,12,ID legado,Debe existir previamente en res.bank
+Bancamía,13,ID legado,Debe existir previamente en res.bank
+Banco Mundo Mujer,14,ID legado,Debe existir previamente en res.bank
+Banco W,15,ID legado,Debe existir previamente en res.bank
+Banco Falabella,16,ID legado,Debe existir previamente en res.bank
+Banco Finandina,17,ID legado,Debe existir previamente en res.bank
+Banco Serfinanza,18,ID legado,Debe existir previamente en res.bank
+Banco Pichincha,19,ID legado,Debe existir previamente en res.bank
+Banco Coopcentral,20,ID legado,Debe existir previamente en res.bank
+Banco Santander Colombia,21,ID legado,Debe existir previamente en res.bank
+Banco J.P. Morgan Colombia,22,ID legado,Debe existir previamente en res.bank
+Citibank Colombia,23,ID legado,Debe existir previamente en res.bank
+Banco BTG Pactual,24,ID legado,Debe existir previamente en res.bank
+Lulo Bank,25,ID legado,Debe existir previamente en res.bank
+Mibanco,27,ID legado,Debe existir previamente en res.bank
+Ban100,28,ID legado,Debe existir previamente en res.bank
+Banco Contactar,29,ID legado,Debe existir previamente en res.bank
+Bancoomeva,30,ID legado,Debe existir previamente en res.bank
+Banco Unión,31,ID legado,Debe existir previamente en res.bank
+Revolut Bank Colombia,32,ID legado,Debe existir previamente en res.bank
+Nu Colombia,__import__.cun_bank_portal_nu_colombia,ID externo Odoo,Debe existir previamente en res.bank
+Nequi,__import__.cun_bank_portal_nequi,ID externo Odoo,Debe existir previamente en res.bank

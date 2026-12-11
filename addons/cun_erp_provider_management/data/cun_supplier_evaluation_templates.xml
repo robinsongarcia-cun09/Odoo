@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <record id="cun_eval_template_initial" model="cun.supplier.evaluation.template">
+    <field name="name">Evaluación Inicial – Compras</field>
+    <field name="company_id" ref="base.main_company"/>
+    <field name="phase">initial</field><field name="phase_weight">20</field>
+    <field name="description">Responsable: Compras. Al confirmar la OC CUN. Calificación de 1 a 5.</field>
+  </record>
+  <record id="cun_eval_initial_q1" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_initial"/><field name="sequence">10</field>
+    <field name="name">¿En qué medida el proveedor entregó completa y vigente la documentación requerida para iniciar la compra?</field>
+    <field name="weight">37.5</field>
+  </record>
+  <record id="cun_eval_initial_q2" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_initial"/><field name="sequence">20</field>
+    <field name="name">¿En qué medida la propuesta cumplió las condiciones solicitadas (garantía, tiempo de entrega, forma de pago y vigencia del precio)?</field>
+    <field name="weight">25</field>
+  </record>
+  <record id="cun_eval_initial_q3" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_initial"/><field name="sequence">30</field>
+    <field name="name">¿En qué medida el proveedor respondió los requerimientos previos dentro del plazo acordado?</field>
+    <field name="weight">37.5</field>
+  </record>
+
+  <record id="cun_eval_template_requester" model="cun.supplier.evaluation.template">
+    <field name="name">Evaluación Final – Área Solicitante</field>
+    <field name="company_id" ref="base.main_company"/>
+    <field name="phase">requester</field><field name="phase_weight">50</field>
+    <field name="description">Responsable: ejecutor del gasto del área solicitante. Disponible cuando se registre un recibido firmado.</field>
+  </record>
+  <record id="cun_eval_requester_q1" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_requester"/><field name="sequence">10</field>
+    <field name="name">¿En qué medida el proveedor cumplió los plazos de entrega acordados?</field>
+    <field name="weight">25</field>
+  </record>
+  <record id="cun_eval_requester_q2" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_requester"/><field name="sequence">20</field>
+    <field name="name">¿En qué medida el producto o servicio cumplió las especificaciones técnicas acordadas?</field>
+    <field name="weight">30</field>
+  </record>
+  <record id="cun_eval_requester_q3" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_requester"/><field name="sequence">30</field>
+    <field name="name">¿En qué medida el producto o servicio superó las pruebas de funcionamiento definidas para su recepción?</field>
+    <field name="weight">15</field><field name="allow_na">1</field>
+    <field name="help_text">Marque No aplica cuando no existan pruebas definidas.</field>
+  </record>
+  <record id="cun_eval_requester_q4" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_requester"/><field name="sequence">40</field>
+    <field name="name">¿En qué medida el proveedor atendió las novedades, garantías o reclamos presentados?</field>
+    <field name="weight">20</field>
+  </record>
+  <record id="cun_eval_requester_q5" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_requester"/><field name="sequence">50</field>
+    <field name="name">¿En qué medida el proveedor cumplió los requisitos de SST durante la ejecución?</field>
+    <field name="weight">10</field><field name="allow_na">1</field>
+    <field name="help_text">Solo aplica a servicios que impliquen riesgo en SST.</field>
+  </record>
+
+  <record id="cun_eval_template_closing" model="cun.supplier.evaluation.template">
+    <field name="name">Evaluación Final – Compras</field>
+    <field name="company_id" ref="base.main_company"/>
+    <field name="phase">closing</field><field name="phase_weight">30</field>
+    <field name="trigger_event">invoice_created</field>
+    <field name="description">Responsable: Compras. Disponible al crear el borrador de factura de proveedor; el contraste definitivo de precios se verifica con facturas contabilizadas.</field>
+  </record>
+  <record id="cun_eval_closing_q1" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_closing"/><field name="sequence">10</field>
+    <field name="name">¿En qué medida el proveedor entregó la documentación requerida para cerrar la compra (factura, soportes y pólizas cuando apliquen)?</field>
+    <field name="weight">37.5</field>
+  </record>
+  <record id="cun_eval_closing_q2" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_closing"/><field name="sequence">20</field>
+    <field name="name">¿El proveedor respetó los precios acordados? Se verifica con el cruce de factura y Orden de compra.</field>
+    <field name="weight">25</field><field name="auto_check">price</field>
+    <field name="help_text">Si los precios coinciden, 5 automáticamente; ante diferencias, Compras califica y justifica, sin inventar el grado de incumplimiento.</field>
+  </record>
+  <record id="cun_eval_closing_q3" model="cun.supplier.evaluation.question">
+    <field name="template_id" ref="cun_eval_template_closing"/><field name="sequence">30</field>
+    <field name="name">¿En qué medida el proveedor respondió los requerimientos administrativos dentro del plazo acordado?</field>
+    <field name="weight">37.5</field>
+  </record>
+</odoo>

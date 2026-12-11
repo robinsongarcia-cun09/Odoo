@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cun_purchase_service_receipt_form" model="ir.ui.view">
+        <field name="name">cun.purchase.service.receipt.form</field>
+        <field name="model">cun.purchase.service.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Recibido de servicio CUN" class="o_cun_service_receipt_form"
+                  create="0" delete="0" duplicate="0">
+                <header>
+                    <!-- Acción principal en el encabezado nativo de Odoo, arriba a la izquierda. -->
+                    <button name="action_cun_open_signature_wizard" type="object"
+                            string="Firmar y registrar recibido" icon="fa-check-circle"
+                            class="oe_highlight o_cun_receipt_sign_cta"
+                            invisible="state != 'draft'"/>
+                    <button name="action_view_signed_pdf" type="object"
+                            string="Ver PDF firmado" icon="fa-eye"
+                            class="oe_highlight" invisible="state != 'signed'"/>
+                    <button name="action_download_signed_pdf" type="object"
+                            string="Descargar PDF firmado" icon="fa-download"
+                            class="btn-secondary" invisible="state != 'signed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,signed"/>
+                </header>
+                <sheet>
+                    <div class="o_cun_receipt_heading mb-3">
+                        <h2 class="mb-1">Recibido de servicio CUN</h2>
+                    </div>
+                    <div class="alert alert-success py-2" role="alert" invisible="state != 'signed'">
+                        <span class="fa fa-check-circle me-1"/> Recibido firmado: los datos y la firma están bloqueados. Puede consultar el PDF en la última pestaña.
+                    </div>
+                    <!-- El resumen permanece visible arriba, incluso al cambiar de pestaña. -->
+                    <group col="2" class="o_cun_receipt_summary">
+                        <group string="Documento de compra">
+                            <field name="order_id" readonly="1"/>
+                            <field name="requisition_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group string="Control de recepción">
+                            <field name="company_id" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="receiver_name" readonly="1" invisible="state != 'signed'"/>
+                            <field name="received_at" readonly="1" invisible="state != 'signed'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Servicios recibidos" name="cun_receipt_services">
+                            <div class="text-muted mb-2">
+                                Servicios incluidos en esta Orden de compra. Las cantidades se toman de la OC y no se modifican desde el recibido.
+                            </div>
+                            <!-- Fuera de <group> para ocupar todo el ancho; sin filas editables ni vacías generadas por el módulo. -->
+                            <field name="line_ids" nolabel="1" readonly="1" class="o_cun_receipt_lines">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="description" string="Servicio"/>
+                                    <field name="qty_ordered" string="Cantidad recibida"/>
+                                    <field name="product_uom_id" string="Unidad"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Constancia" name="cun_receipt_attestation">
+                            <div class="o_cun_receipt_section_caption mb-2">
+                                <h4>Observaciones de la recepción</h4>
+                                <p class="text-muted">Indique lugar, periodo o detalles de la ejecución del servicio recibido.</p>
+                            </div>
+                            <field name="observations" nolabel="1" class="o_cun_receipt_observations"
+                                   placeholder="Ej. Servicio ejecutado en la sede CUN durante la jornada acordada; recibido a satisfacción."
+                                   readonly="state == 'signed'"/>
+                        </page>
+                        <page string="Firma" name="cun_receipt_signature">
+                            <div class="o_cun_receipt_section_caption mb-3">
+                                <h4>Firma del responsable CUN</h4>
+                                <p class="text-muted">La firma se registra desde el botón «Firmar y registrar recibido», que abre una ventana emergente. Aquí se conserva como evidencia.</p>
+                            </div>
+                            <field name="receiver_signature" nolabel="1" widget="signature"
+                                   class="o_cun_receipt_signature" readonly="1"/>
+                            <group string="Información de firma" invisible="state != 'signed'">
+                                <field name="receiver_user_id" readonly="1"/>
+                                <field name="receiver_name" readonly="1"/>
+                                <field name="received_at" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Documento PDF" name="cun_receipt_document" invisible="state != 'signed'">
+                            <div class="o_cun_receipt_section_caption mb-3">
+                                <h4>Recibido firmado</h4>
+                                <p class="text-muted">El PDF queda almacenado en Odoo como evidencia permanente de la recepción.</p>
+                            </div>
+                            <group>
+                                <field name="pdf_attachment_id" readonly="1"/>
+                                <field name="received_at" readonly="1"/>
+                            </group>
+                            <div class="d-flex flex-wrap gap-2 justify-content-start mt-3">
+                                <button name="action_view_signed_pdf" type="object" icon="fa-eye"
+                                        string="Ver PDF firmado" class="btn-primary"/>
+                                <button name="action_download_signed_pdf" type="object" icon="fa-download"
+                                        string="Descargar PDF" class="btn-secondary"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

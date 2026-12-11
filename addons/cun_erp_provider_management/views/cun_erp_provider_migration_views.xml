@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cun_erp_provider_migration_batch_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.provider.migration.batch.list</field>
+        <field name="model">cun.erp.provider.migration.batch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="file_name"/>
+                <field name="file_type"/>
+                <field name="state"/>
+                <field name="total_count"/>
+                <field name="imported_count"/>
+                <field name="updated_count"/>
+                <field name="error_count"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_migration_batch_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.provider.migration.batch.form</field>
+        <field name="model">cun.erp.provider.migration.batch</field>
+        <field name="arch" type="xml">
+            <form string="Migración de proveedores CUN">
+                <header>
+                    <button name="action_validate_file"
+                            string="Validar / Simular"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_revalidate"
+                            string="Revalidar"
+                            type="object"
+                            invisible="state not in ['validated', 'partial']"/>
+                    <button name="action_import_valid"
+                            string="Importar válidos y advertencias"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'validated'"/>
+                    <button name="action_delete_unimported"
+                            string="Eliminar lote de prueba"
+                            type="object"
+                            icon="fa-trash"
+                            groups="cun_erp_provider_management.group_cun_erp_provider_approver"
+                            invisible="state not in ['draft', 'validated'] or imported_at or imported_count or updated_count"
+                            confirm="Se eliminará permanentemente este lote y sus resultados de simulación. No se eliminará ningún proveedor. ¿Desea continuar?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,validated,imported,partial"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Archivo">
+                            <field name="file_type" readonly="state != 'draft'"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_data" filename="file_name" readonly="state != 'draft'"/>
+                            <field name="validate_s3" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Ejecución">
+                            <field name="validated_at"/>
+                            <field name="imported_at"/>
+                            <field name="imported_by_id"/>
+                        </group>
+                    </group>
+
+                    <group string="Resumen">
+                        <field name="total_count" string="Total proveedores"/>
+                        <field name="importable_count" string="Aptos / procesados"/>
+                        <field name="valid_count" string="Válidos"/>
+                        <field name="warning_count" string="Con advertencias"/>
+                        <field name="error_count" string="Con errores"/>
+                        <field name="location_issue_count" string="Ubicaciones pendientes"/>
+                        <field name="skipped_count" string="Omitidos"/>
+                        <field name="imported_count" string="Importados"/>
+                        <field name="updated_count" string="Actualizados"/>
+                    </group>
+
+                    <div class="d-flex justify-content-end mb-2">
+                        <button name="action_export_all" type="object"
+                                string="Descargar diagnóstico completo" icon="fa-file-excel-o"
+                                class="btn btn-secondary" invisible="state == 'draft'"/>
+                    </div>
+                    <notebook>
+                        <page string="Aptos para importar" name="migration_importable_tab">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fa fa-info-circle text-muted" title="Incluye los proveedores válidos y con advertencias. Tras importar, los importados y actualizados siguen visibles para auditoría. Los históricos incompletos deben regularizar su expediente antes de operar en el portal."/>
+                                <button name="action_export_importables" type="object"
+                                        string="Descargar Excel" icon="fa-file-excel-o"
+                                        class="btn btn-secondary"
+                                        invisible="state == 'draft'"/>
+                            </div>
+                            <field name="importable_line_ids" nolabel="1" readonly="1">
+                                <list create="false" edit="false" delete="false" limit="25"
+                                      decoration-success="result_state in ['valid','imported','updated']"
+                                      decoration-warning="result_state == 'warning'">
+                                <field name="external_id" string="ID externo"/>
+                                <field name="provider_name" string="Proveedor"/>
+                                <field name="vat" string="NIT / Identificación"/>
+                                <field name="email" optional="hide"/>
+                                <field name="source_status" string="Estado origen" optional="hide"/>
+                                <field name="action_hint" string="Acción"/>
+                                <field name="result_state" string="Resultado"/>
+                                <field name="message_preview" string="Motivo (resumen)"/>
+                                <button name="action_open_migration_detail" type="object"
+                                        icon="fa-search" string="Detalle"/>
+                                <field name="partner_id" optional="hide"/>
+                                <field name="application_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Con errores" name="migration_errors_tab">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fa fa-info-circle text-muted" title="Estos proveedores no se importan hasta corregir los errores. Descargue el Excel con sus motivos completos, actualice la plantilla y revalide."/>
+                                <button name="action_export_errors" type="object"
+                                        string="Descargar Excel" icon="fa-file-excel-o"
+                                        class="btn btn-secondary"
+                                        invisible="state == 'draft'"/>
+                            </div>
+                            <field name="blocked_line_ids" nolabel="1" readonly="1">
+                                <list create="false" edit="false" delete="false" limit="25"
+                                      decoration-danger="result_state == 'error'">
+                                <field name="external_id" string="ID externo"/>
+                                <field name="provider_name" string="Proveedor"/>
+                                <field name="vat" string="NIT / Identificación"/>
+                                <field name="email" optional="hide"/>
+                                <field name="source_status" string="Estado origen" optional="hide"/>
+                                <field name="action_hint" string="Acción"/>
+                                <field name="result_state" string="Resultado"/>
+                                <field name="message_preview" string="Motivo (resumen)"/>
+                                <button name="action_open_migration_detail" type="object"
+                                        icon="fa-search" string="Detalle"/>
+                                <field name="partner_id" optional="hide"/>
+                                <field name="application_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ubicaciones pendientes" name="migration_locations_tab">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fa fa-info-circle text-muted" title="Incluye tanto registros bloqueados sin país como proveedores con departamento pendiente que pueden importarse con advertencias. El estado del validador define si se importa o no."/>
+                                <button name="action_export_locations" type="object"
+                                        string="Descargar Excel" icon="fa-file-excel-o"
+                                        class="btn btn-secondary" invisible="state == 'draft'"/>
+                            </div>
+                            <field name="location_issue_line_ids" nolabel="1" readonly="1">
+                                <list create="false" edit="false" delete="false" limit="25"
+                                      decoration-danger="location_issue in ['missing_country','invalid_country','invalid_state']"
+                                      decoration-warning="location_issue == 'missing_state'">
+                                    <field name="external_id" string="ID externo"/>
+                                    <field name="provider_name" string="Proveedor"/>
+                                    <field name="migration_country_code" string="País"/>
+                                    <field name="migration_state_code" string="Estado"/>
+                                    <field name="location_issue" string="Ubicación"/>
+                                    <field name="result_state" string="¿Se importa?"/>
+                                    <field name="location_note" string="Acción requerida"/>
+                                    <button name="action_open_migration_detail" type="object"
+                                            icon="fa-search" string="Detalle"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></chatter>
+            </form>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_migration_line_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.provider.migration.line.form</field>
+        <field name="model">cun.erp.provider.migration.line</field>
+        <field name="arch" type="xml">
+            <form string="Detalle de validación CUN" create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="batch_id"/>
+                            <field name="external_id"/>
+                            <field name="provider_name"/>
+                            <field name="vat"/>
+                            <field name="email"/>
+                        </group>
+                        <group>
+                            <field name="source_status"/>
+                            <field name="action_hint"/>
+                            <field name="result_state"/>
+                            <field name="partner_id"/>
+                            <field name="application_id"/>
+                        </group>
+                    </group>
+                    <!-- Ancho completo: no usar group de dos columnas para texto extenso. -->
+                    <div class="w-100 mt-3">
+                        <h4 class="mb-2">Errores y advertencias</h4>
+                        <div class="w-100 border-top pt-2"
+                             style="white-space: pre-wrap; overflow-wrap: anywhere;">
+                            <field name="message" widget="text" nolabel="1"
+                                   readonly="1" class="d-block w-100 text-break"/>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_migration_batch_view_search" model="ir.ui.view">
+        <field name="name">cun.erp.provider.migration.batch.search</field>
+        <field name="model">cun.erp.provider.migration.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_name"/>
+                <filter name="validated" string="Validados" domain="[('state','=','validated')]"/>
+                <filter name="imported" string="Importados" domain="[('state','=','imported')]"/>
+                <filter name="partial" string="Parciales" domain="[('state','=','partial')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="cun_erp_provider_migration_batch_action" model="ir.actions.act_window">
+        <field name="name">Migraciones</field>
+        <field name="res_model">cun.erp.provider.migration.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p>Valide e importe proveedores históricos CUN desde Excel o XML.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cun_erp_provider_migrations"
+              name="Migraciones"
+              parent="cun_erp_provider_management.menu_cun_erp_provider_management_root"
+              action="cun_erp_provider_migration_batch_action"
+              sequence="30"/>
+
+    <record id="cun_erp_provider_application_migration_trace_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.provider.application.migration.trace.form</field>
+        <field name="model">cun.erp.provider.application</field>
+        <field name="inherit_id" ref="cun_erp_provider_management.cun_erp_provider_application_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="cun_origin" readonly="1"/>
+                <field name="cun_migration_external_id" readonly="1" invisible="cun_origin != 'migration' and not cun_migration_external_id"/>
+                <field name="cun_last_migration_batch_id" readonly="1" invisible="not cun_last_migration_batch_id"/>
+                <field name="cun_migrated_at" readonly="1" invisible="not cun_migrated_at"/>
+                <field name="cun_migration_incomplete" readonly="1" invisible="not cun_last_migration_batch_id"/>
+                <field name="cun_migration_warning" readonly="1" invisible="not cun_migration_warning"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_cun_erp_provider_change_request" model="ir.sequence">
+        <field name="name">Solicitud de cambio proveedor CUN</field>
+        <field name="code">cun.erp.provider.change.request</field>
+        <field name="prefix">CUN-CAMB-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

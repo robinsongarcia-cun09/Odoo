@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo><data>
+    <record id="purchase_requisition_form_cun_contract" model="ir.ui.view">
+        <field name="name">purchase.requisition.form.cun.contract</field>
+        <field name="model">purchase.requisition</field>
+        <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <!-- En contratos creados desde la OC CUN no se debe generar una RFQ nueva
+                 ni cerrar manualmente el acuerdo. La única acción operativa visible
+                 del contrato confirmado es Cancelar. -->
+            <xpath expr="//header/button[@type='action']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_done']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_draft']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_cun_act_receive_gate" model="ir.ui.view">
+        <field name="name">purchase.order.form.cun.act.receive.gate</field><field name="model">purchase.order</field><field name="inherit_id" ref="purchase_stock.purchase_order_view_form_inherit"/><field name="priority" eval="70"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="cun_requisition_id" invisible="1"/>
+                <field name="cun_po_sent_at" invisible="1"/>
+                <field name="cun_required_acts_complete" invisible="1"/>
+                <field name="cun_has_service_lines" invisible="1"/>
+                <field name="cun_service_receipt_signed" invisible="1"/>
+                <field name="cun_has_service_pending_qty" invisible="1"/>
+                <field name="cun_can_receive_service" invisible="1"/>
+                <field name="cun_has_service_accepted_qty" invisible="1"/>
+                <field name="cun_legacy_service_receipt_signed" invisible="1"/>
+            </xpath>
+            <!-- Conservamos exactamente la semántica nativa de Odoo: Recibir solo
+                 existe cuando purchase_stock generó una recepción. CUN únicamente añade
+                 la compuerta OC enviada + Actas completas; nunca crea pickings para servicios. -->
+            <!-- Servicios CUN: mantenemos su recibido firmado; los bienes usan el traslado nativo de Odoo. -->
+            <xpath expr="(//button[@name='action_view_picking'])[1]" position="after">
+                <button name="action_cun_open_service_receipt" type="object" string="Recibir servicio"
+                        groups="purchase.group_purchase_user" class="btn-success o_cun_service_receipt_cta" icon="fa-check-square-o"
+                        invisible="not cun_requisition_id or not cun_can_receive_service or state not in ('purchase','done') or not cun_po_sent_at or (cun_requisition_contract_required and cun_initial_act_state != 'signed')"/>
+                <button name="action_cun_return_service" type="object" string="Devolver servicio"
+                        groups="purchase.group_purchase_user" class="btn-secondary" icon="fa-undo"
+                        invisible="not cun_requisition_id or not cun_has_service_accepted_qty or state not in ('purchase','done') or not cun_po_sent_at or (cun_requisition_contract_required and cun_final_act_state in ('pending_provider','signed'))"/>
+                <button name="action_cun_view_legacy_service_receipt" type="object" string="Ver recibido anterior"
+                        groups="purchase.group_purchase_user" class="btn-secondary" icon="fa-file-pdf-o"
+                        invisible="not cun_requisition_id or not cun_legacy_service_receipt_signed or state not in ('purchase','done')"/>
+            </xpath>
+            <xpath expr="(//button[@name='action_view_picking'])[1]" position="attributes">
+                <attribute name="invisible">is_shipped or state != 'purchase' or incoming_picking_count == 0 or (cun_requisition_id and (not cun_po_sent_at or (cun_requisition_contract_required and cun_initial_act_state != 'signed')))</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_view_picking'])[2]" position="attributes">
+                <attribute name="invisible">incoming_picking_count == 0 or (cun_requisition_id and (not cun_po_sent_at or (cun_requisition_contract_required and cun_initial_act_state != 'signed')))</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_cun_requisition_traceability" model="ir.ui.view">
+        <field name="name">purchase.order.form.cun.requisition.traceability</field><field name="model">purchase.order</field><field name="inherit_id" ref="purchase.purchase_order_form"/><field name="priority" eval="60"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//header/button[@name='action_rfq_send'])[1]" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="(//header/button[@name='action_rfq_send'])[2]" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="(//header/button[@name='action_rfq_send'])[3]" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="//header/widget[@name='purchase_file_uploader']" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="//button[@name='action_bill_matching']" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            
+            <xpath expr="//header/button[@name='action_acknowledge']" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <!-- Solo un indicador compacto en la cabecera; el estado comercial
+                 completo se consulta en la lista de OC de la requisición. -->
+            <xpath expr="//header/field[@name='state']" position="after">
+                <field name="cun_operational_step" string="Etapa de compras CUN" widget="badge" invisible="not cun_requisition_id"/>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="cun_contract_pdf_available" invisible="1"/>
+                <field name="cun_final_receipt_complete" invisible="1"/><field name="cun_required_acts_cun_signed" invisible="1"/><field name="cun_required_acts_complete" invisible="1"/><field name="cun_has_required_acts" invisible="1"/><field name="cun_require_initial_act" invisible="1"/><field name="cun_require_final_act" invisible="1"/><field name="cun_initial_act_state" invisible="1"/><field name="cun_final_act_state" invisible="1"/><field name="cun_initial_act_allowed" invisible="1"/>
+                <field name="cun_po_sent_at" invisible="1"/>
+                <button name="action_cun_resolve_pending_supplier" type="object" string="Verificar proveedor aprobado" class="btn-secondary" invisible="not cun_pending_supplier_approval or state not in ('draft','sent')"/>
+                <field name="cun_has_received_qty" invisible="1"/>
+                <field name="cun_requires_stock_receipt" invisible="1"/>
+                <field name="cun_stock_receipt_complete" invisible="1"/>
+                <field name="cun_has_service_lines" invisible="1"/>
+                <field name="cun_service_receipt_signed" invisible="1"/>
+                <field name="cun_ready_to_invoice" invisible="1"/>
+                <field name="cun_invoice_acts_blocked" invisible="1"/>
+                <button name="action_cun_send_purchase_order" type="object" string="Enviar OC CUN" class="btn-success" invisible="not cun_requisition_id or state not in ('purchase','done') or cun_po_sent_at or (cun_requisition_contract_required and cun_initial_act_state != 'signed')"/>
+                <button name="action_cun_send_purchase_order" type="object" string="Reenviar OC CUN" class="btn-secondary" invisible="not cun_requisition_id or state not in ('purchase','done') or not cun_po_sent_at or (cun_requisition_contract_required and cun_initial_act_state != 'signed')"/>
+                <field name="cun_can_regenerate_receipt" invisible="1"/>
+                <button name="action_cun_regenerate_receipt" type="object"
+                        string="Recibir nuevamente" class="btn-primary"
+                        icon="fa-refresh" groups="stock.group_stock_user"
+                        invisible="not cun_can_regenerate_receipt or (cun_requisition_contract_required and cun_initial_act_state != 'signed')"/>
+                <button name="action_cun_create_vendor_bill" type="object" string="Crear factura" class="btn-primary" invisible="not cun_requisition_id or state not in ('purchase','done') or not cun_po_sent_at or cun_invoice_acts_blocked or not cun_ready_to_invoice"/>
+            </xpath>
+            <xpath expr="//header/button[@id='draft_confirm']" position="before">
+                <field name="cun_currency_is_cop" invisible="1"/>
+                <button name="action_cun_set_currency_cop" type="object" string="Ajustar a COP" class="btn-secondary" invisible="not cun_requisition_id or cun_currency_is_cop or state not in ('draft','sent')"/>
+                <button name="button_confirm" type="object" string="Confirmar OC" class="btn-success" context="{'validate_analytic': True}" invisible="not cun_requisition_id or state not in ('draft','sent')"/>
+            </xpath>
+            <xpath expr="//header/button[@id='draft_confirm']" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="//header/button[@id='bid_confirm']" position="attributes"><attribute name="invisible" add="cun_requisition_id" separator=" or "/></xpath>
+            <xpath expr="//field[@name='origin']" position="after"><field name="cun_requisition_id" string="Requisición CUN" readonly="1" options="{'no_create': True, 'no_create_edit': True}" invisible="not cun_requisition_id"/><field name="cun_requisition_contract_required" string="Contrato" readonly="1" invisible="not cun_requisition_id"/><field name="cun_supplier_contract_id" invisible="1"/><field name="cun_supplier_contract_state" invisible="1"/><field name="cun_contract_flow_v2" invisible="1"/><field name="cun_pending_winner_invitation_id" invisible="not cun_requisition_id" readonly="1"/><field name="cun_pending_supplier_approval" invisible="1"/><field name="cun_awarded_delivery_days" string="Plazo entrega adjudicado (días)" readonly="1" invisible="not cun_requisition_id"/><field name="cun_awarded_delivery_location" string="Lugar de entrega" readonly="1" invisible="not cun_requisition_id"/></xpath>
+            <!-- Las líneas comerciales de una OC CUN quedan bloqueadas en la OC.
+                 La recepción NO se registra aquí: se usa exclusivamente el flujo nativo
+                 de Odoo mediante Recibir productos / stock.picking. -->
+            <xpath expr="(//field[@name='order_line'])[1]" position="attributes">
+                <attribute name="readonly" add="cun_requisition_id" separator=" or "/>
+            </xpath>
+            <!-- Contrato se representa únicamente con un check en la OC.
+                 La gestión de documento, selección, firma y envío está en Actas. -->
+            <xpath expr="//notebook" position="before">
+                <!-- Una sola guía visible por etapa para evitar mensajes repetidos. -->
+                <div class="text-muted small my-1"
+                     invisible="not cun_requisition_id or state not in ('purchase','done') or not cun_po_sent_at or cun_requisition_contract_required or cun_invoice_acts_blocked or not cun_ready_to_invoice or (cun_stock_receipt_complete and (not cun_has_service_lines or cun_service_receipt_signed))">
+                    Recibido parcial sin contrato: se facturan únicamente las cantidades aceptadas; la entrega restante continúa pendiente.
+                </div>
+                <div class="text-muted small my-1"
+                     invisible="not cun_requisition_id or state not in ('purchase','done') or not cun_po_sent_at or (cun_requisition_contract_required and cun_initial_act_state != 'signed') or cun_ready_to_invoice or invoice_status != 'no'">
+                    Aún no hay cantidades aceptadas pendientes de facturar. Reciba bienes por Inventario o registre el recibido firmado de servicios.
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Servicios CUN" name="cun_service_movements"
+                      invisible="not cun_requisition_id or not cun_has_service_lines">
+                    <div class="text-muted small mb-2">
+                        Historial de recepciones firmadas y devoluciones registradas. La cantidad aceptada neta
+                        se refleja en la columna nativa Recibido y en el saldo facturable CUN.
+                        Las devoluciones de servicios no generan traslados de Inventario.
+                    </div>
+                    <field name="cun_service_movement_ids" readonly="1" nolabel="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="name"/>
+                            <field name="operation" widget="badge"/>
+                            <field name="signed_at" string="Fecha de registro"/>
+                            <field name="signed_by" string="Responsable"/>
+                            <field name="pdf_storage_key" column_invisible="1"/>
+                            <button name="action_view_pdf" type="object" icon="fa-eye" string="Ver PDF" invisible="not pdf_storage_key"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Actas" name="cun_purchase_acts" invisible="not cun_requisition_id or not cun_requisition_contract_required">
+                    <!-- Gestión documental única, integrada en la pestaña Actas.
+                         Evitar duplicar estado, archivo y acciones encima del notebook. -->
+                    <group string="Contrato y actas CUN" col="2">
+                        <field name="cun_contract_pdf_available" invisible="1"/>
+                        <div colspan="2" class="d-flex flex-wrap align-items-center gap-2 my-1">
+                            <span class="text-muted">Contrato PDF:</span>
+                            <field name="cun_contract_document_filename" class="oe_inline" readonly="1" nolabel="1"
+                                   invisible="not cun_contract_pdf_available"/>
+                            <span class="text-muted small" invisible="cun_contract_pdf_available">Sin adjuntar</span>
+                            <button name="action_cun_open_contract_upload" type="object" string="Adjuntar" icon="fa-upload"
+                                    class="btn-link btn-sm"
+                                    invisible="cun_contract_pdf_available or cun_po_sent_at or state == 'cancel'"/>
+                            <button name="action_cun_view_contract_pdf" type="object" string="Ver" icon="fa-eye"
+                                    class="btn-link btn-sm" invisible="not cun_contract_pdf_available"/>
+                            <button name="action_cun_download_contract_pdf" type="object" string="Descargar" icon="fa-download"
+                                    class="btn-link btn-sm" invisible="not cun_contract_pdf_available"/>
+                            <button name="action_cun_open_contract_upload" type="object" string="Cambiar" icon="fa-pencil"
+                                    class="btn-link btn-sm"
+                                    invisible="not cun_contract_pdf_available or cun_po_sent_at or state == 'cancel'"/>
+                        </div>
+                        <field name="cun_act_to_manage" widget="radio" options="{'horizontal': True}"/>
+                    </group>
+                    <div class="text-muted mb-2" invisible="state in ('purchase','done','cancel')">
+                        Adjunte el contrato PDF y confirme la OC. Complete el Acta Inicial antes de enviar la Orden. El Acta Final se firmará con la recepción a satisfacción.
+                    </div>
+                    <group string="Firma y envío del acta elegida" col="2" invisible="state not in ('purchase','done')">
+                        <field name="cun_initial_act_state" string="Estado Acta Inicial" readonly="1" invisible="cun_act_to_manage != 'initial'"/>
+                        <field name="cun_final_act_state" string="Estado Acta Final" readonly="1" invisible="cun_act_to_manage != 'final'"/>
+                    </group>
+                    <div class="text-muted small mb-2"
+                         invisible="cun_act_to_manage != 'final' or not cun_po_sent_at or cun_final_act_state in ('pending_provider','signed') or invoice_status == 'invoiced'">
+                        Para facturar una OC con contrato, el Acta Final debe estar firmada por CUN y proveedor. Si falta mercancía, primero complete la recepción o formalice la diferencia pendiente.
+                    </div>
+                    <div class="text-muted small mb-2"
+                         invisible="not cun_po_sent_at or cun_stock_receipt_complete or cun_final_act_state in ('pending_provider','signed')">
+                        Recepción de bienes pendiente: el Acta Final no puede firmarse hasta cerrar la entrega. La cantidad recibida se conserva y no se modifica el valor original de la OC.
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3" invisible="state not in ('purchase','done') or not cun_has_required_acts or state == 'cancel'">
+                        <button name="action_open_cun_initial_act_signature" type="object" string="Firmar Acta Inicial" class="btn-primary"
+                                groups="cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                invisible="cun_act_to_manage != 'initial' or not cun_require_initial_act or cun_initial_act_state != 'pending_cun'"/>
+                        <button name="action_cun_send_initial_act_to_provider" type="object" string="Enviar Acta Inicial al proveedor" class="btn-secondary"
+                                groups="purchase.group_purchase_user,cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                invisible="cun_act_to_manage != 'initial' or not cun_require_initial_act or cun_initial_act_state != 'pending_provider'"/>
+                        <button name="action_open_cun_final_act_signature" type="object" string="Firmar Acta Final" class="btn-primary"
+                                groups="cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                invisible="cun_act_to_manage != 'final' or not cun_require_final_act or cun_final_act_state != 'pending_cun' or not cun_stock_receipt_complete or (cun_has_service_lines and not cun_service_receipt_signed) or not cun_po_sent_at"/>
+                        <button name="action_cun_send_final_act_to_provider" type="object" string="Enviar Acta Final al proveedor" class="btn-secondary"
+                                groups="purchase.group_purchase_user,cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                invisible="cun_act_to_manage != 'final' or not cun_require_final_act or cun_final_act_state != 'pending_provider'"/>
+                    </div>
+                    <field name="cun_act_ids" readonly="1" nolabel="1" domain="[('is_required', '=', True)]"><list create="0" edit="0" delete="0">
+                        <field name="sequence" column_invisible="True"/><field name="act_type" string="Tipo"/><field name="is_required" column_invisible="True"/><field name="po_sent_at" column_invisible="True"/>
+                        <field name="state" widget="badge" decoration-warning="state in ('pending_cun','pending_provider')" decoration-success="state == 'signed'" decoration-muted="state == 'cancelled'"/>
+                        <field name="order_cancelled" string="OC cancelada" optional="show"/><field name="work_location_id" string="Ubicación" optional="show"/><field name="city_name" string="Ciudad" optional="show"/>
+                        <field name="cun_signed_by_name" string="Firmante CUN" optional="show"/><field name="cun_signed_at" string="Fecha firma CUN" optional="show"/><field name="provider_invited_at" string="Enviada al proveedor" optional="show"/><field name="provider_signed_by_name" string="Firmante proveedor" optional="show"/><field name="provider_signed_at" string="Fecha firma proveedor" optional="show"/>
+                        <button name="action_view_pdf" type="object" string="Visualizar" icon="fa-eye"/>
+                        <button name="action_download_pdf" type="object" string="Descargar" icon="fa-download"/>
+                        <!-- Alternativa directa: cada Acta puede gestionarse incluso si la OC
+                             se encuentra en modo lectura; no depende del selector superior. -->
+                        <button name="action_open_cun_signature" type="object" string="Firmar CUN" icon="fa-pencil"
+                                groups="cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                invisible="state != 'pending_cun' or not is_required or order_cancelled or (act_type == 'final' and not parent.cun_final_receipt_complete)"/>
+                        <button name="action_send_to_provider" type="object" string="Enviar proveedor" icon="fa-paper-plane"
+                                groups="purchase.group_purchase_user,cun_erp_provider_management.group_cun_act_signer,cun_erp_provider_management.group_cun_integral_flow_manager,base.group_system"
+                                invisible="state != 'pending_provider' or not is_required or order_cancelled"/>
+                    </list></field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Lectura informativa de recepción CUN. No reemplaza líneas ni cálculos nativos. -->
+    <record id="purchase_order_form_cun_receipt_balance" model="ir.ui.view">
+        <field name="name">purchase.order.form.cun.receipt.balance</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority" eval="85"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='products']/field[@name='order_line']/list/field[@name='qty_received']" position="after">
+                <field name="cun_qty_pending" string="Pendiente CUN" readonly="1"
+                       column_invisible="1" optional="hide"/>
+                <field name="cun_received_total" string="Importe recibido" readonly="1"
+                       column_invisible="not parent.cun_requisition_id" optional="hide"/>
+                <field name="cun_pending_total" string="Importe pendiente" readonly="1"
+                       column_invisible="1" optional="hide"/>
+            </xpath>
+            <!-- Mostrar solo el saldo adicional a los totales fiscales nativos. -->
+            <xpath expr="//page[@name='products']/group/group[@class='oe_subtotal_footer']/field[@name='tax_totals']" position="after">
+                <div colspan="2" class="o_cun_receipt_totals_extra border-top mt-2 pt-2"
+                     invisible="not cun_requisition_id or state not in ('purchase','done')">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1 py-1 px-2 rounded bg-warning-subtle text-warning-emphasis"
+                         invisible="cun_pending_total &lt;= 0">
+                        <span class="small fw-semibold text-nowrap"><i class="fa fa-exclamation-triangle me-1"/>Diferencia por producto no recibido</span>
+                        <field name="cun_pending_total" widget="monetary" nolabel="1"
+                               readonly="1" class="fw-semibold text-nowrap"/>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1 py-1 px-2 rounded bg-light"
+                         invisible="cun_invoice_acts_blocked">
+                        <span class="small text-body fw-semibold text-nowrap">Saldo facturable CUN</span>
+                        <field name="cun_invoiceable_total" widget="monetary" nolabel="1"
+                               readonly="1" class="fw-semibold text-nowrap"/>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1 py-1 px-2 rounded bg-light"
+                         invisible="not cun_invoice_acts_blocked">
+                        <span class="small text-body fw-semibold text-nowrap"><i class="fa fa-lock me-1"/>Saldo facturable CUN</span>
+                        <span class="small text-muted text-end">Pendiente por firmas de actas contractuales</span>
+                    </div>
+                    <div class="small text-muted mt-1" invisible="cun_pending_total &lt;= 0">
+                        Diferencia informativa: no altera el valor ni los impuestos de la orden.
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_search_cun_acts" model="ir.ui.view">
+        <field name="name">purchase.order.search.cun.acts</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_Orders']" position="after">
+                <filter name="cun_act_pending_cun" string="Actas pendientes firma CUN" domain="[('cun_requisition_id','!=',False),('cun_po_sent_at','!=',False),('cun_required_acts_cun_signed','=',False)]"/>
+                <filter name="cun_act_pending_provider" string="Actas pendientes firma proveedor" domain="[('cun_requisition_id','!=',False),('cun_po_sent_at','!=',False),('cun_required_acts_cun_signed','=',True),('cun_required_acts_complete','=',False)]"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Vista exclusiva de las OC desde la requisición: colores tipo nativo, sin cambiar sus estados. -->
+    <record id="cun_requisition_purchase_order_list_colored" model="ir.ui.view">
+        <field name="name">purchase.order.cun.requisition.list.colored</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <list string="Órdenes de compra de la requisición" create="0" default_order="date_order desc, id desc"
+                  decoration-muted="state == 'cancel'">
+                <field name="name" string="Referencia"/>
+                <field name="partner_id" string="Proveedor"/>
+                <field name="date_order" string="Fecha de OC"/>
+                <field name="amount_total" string="Total" sum="Total OC"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" string="Estado OC" widget="badge"
+                       decoration-warning="state in ['draft','sent','to approve']"
+                       decoration-success="state in ['purchase','done']"
+                       decoration-danger="state == 'cancel'"/>
+                <field name="cun_po_dispatch_badge" string="Envío CUN" widget="badge"
+                       decoration-warning="cun_po_dispatch_badge == 'ready'"
+                       decoration-info="cun_po_dispatch_badge == 'blocked'"
+                       decoration-success="cun_po_dispatch_badge == 'sent'"
+                       decoration-danger="cun_po_dispatch_badge == 'cancel'"/>
+                <field name="cun_billing_state" string="Facturación CUN" widget="badge"
+                       decoration-warning="cun_billing_state in ('draft', 'partial', 'partial_draft')"
+                       decoration-info="cun_billing_state == 'not_billed'"
+                       decoration-danger="cun_billing_state == 'cancelled'"
+                       decoration-success="cun_billing_state == 'invoiced'"/>
+                <field name="date_planned" string="Entrega esperada" optional="show"/>
+                <field name="user_id" string="Comprador" optional="hide"/>
+            </list>
+        </field>
+    </record>
+</data></odoo>

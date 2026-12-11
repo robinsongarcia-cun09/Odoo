@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="cun_internal_act_signature_page" name="Firma CUN - Acta CUN">
+        <t t-call="web.frontend_layout">
+            <div class="container py-5 o_cun_act_signature_page"><div class="card shadow-sm mx-auto" style="max-width:900px;"><div class="card-body p-4 p-lg-5">
+                <h2 class="mb-2">Firmar <t t-out="act._cun_act_label()"/> CUN</h2>
+                <p class="text-muted">Orden <strong t-out="order.name"/> · Proveedor <strong t-out="order.partner_id.display_name"/></p>
+                <div t-if="error" class="alert alert-danger" t-out="error"/>
+                <div class="mb-3"><a class="btn btn-outline-primary" target="_blank" t-att-href="'/cun/compras/acta/%s/pdf' % act.id">Visualizar documento</a></div>
+                <div class="alert alert-info py-2">
+                    Los datos del firmante se precargan desde el <strong>usuario CUN autenticado</strong> y su ficha de empleado. Revise la información antes de firmar. Al completar la firma CUN, el Acta se enviará automáticamente al proveedor.
+                </div>
+                <form method="post" class="o_cun_signature_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="signature_data" class="o_cun_signature_data"/>
+                    <div class="row g-3 mb-4"><div class="col-md-4"><label class="form-label">Nombre <span class="o_cun_sign_help" role="button" tabindex="0" aria-label="Ayuda para Nombre">?<span class="o_cun_sign_help_text" role="tooltip">Escriba nombre y apellidos reales del firmante. Máximo 120 caracteres.</span></span></label><input class="form-control" name="signer_name" required="required" maxlength="120" autocomplete="name" placeholder="Ej.: María López" t-att-value="signer_name"/><div class="o_cun_sign_field_counter" data-cun-signature-counter="signer_name">Máximo 120 caracteres</div></div><div class="col-md-4"><label class="form-label">Documento <span class="o_cun_sign_help" role="button" tabindex="0" aria-label="Ayuda para Documento">?<span class="o_cun_sign_help_text" role="tooltip">Solo cifras del documento personal, sin puntos, espacios ni guiones. Máximo 20 dígitos. No es el NIT de la empresa.</span></span></label><input class="form-control" name="signer_document" required="required" maxlength="20" inputmode="numeric" pattern="[0-9]{1,20}" data-cun-only-digits="1" placeholder="Ej.: 1026295690" title="Solo números, sin puntos ni guiones (máximo 20 dígitos)" t-att-value="signer_document"/><div class="o_cun_sign_field_counter" data-cun-signature-counter="signer_document">Máximo 20 dígitos</div><div class="form-text">Solo números, sin puntos, espacios ni guiones.</div></div><div class="col-md-4"><label class="form-label">Cargo <span class="o_cun_sign_help" role="button" tabindex="0" aria-label="Ayuda para Cargo">?<span class="o_cun_sign_help_text" role="tooltip">Cargo o función de quien firma el acta, máximo 100 caracteres.</span></span></label><input class="form-control" name="signer_position" required="required" maxlength="100" placeholder="Ej.: Coordinador de compras" t-att-value="signer_position"/><div class="o_cun_sign_field_counter" data-cun-signature-counter="signer_position">Máximo 100 caracteres</div></div></div>
+                    <div class="mb-3"><label class="form-label fw-bold">Firma manuscrita</label><canvas class="o_cun_signature_pad" aria-label="Recuadro de firma"></canvas><div class="form-text">Firme con mouse, lápiz o pantalla táctil.</div></div>
+                    <div class="d-flex gap-2"><button type="button" class="btn btn-outline-secondary o_cun_signature_clear">Limpiar</button><button type="submit" class="btn btn-primary">Firmar <t t-out="act._cun_act_label()"/></button><a t-att-href="'/odoo/purchase.order/%s' % order.id" class="btn btn-light">Cancelar</a></div>
+                </form>
+            </div></div></div>
+        </t>
+    </template>
+
+    <template id="cun_provider_act_signature_page" name="Firma proveedor - Acta CUN">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4 o_cun_act_signature_page"><div class="card shadow-sm mx-auto" style="max-width:900px;"><div class="card-body p-4 p-lg-5">
+                <h2 class="mb-2">Firma de <t t-out="act._cun_act_label()"/></h2>
+                <p>Orden de compra <strong t-out="order.name"/> · <span t-out="order.company_id.name"/></p>
+                <p class="text-muted">Puede firmar el documento ahora o regresar posteriormente desde la sección <strong>Actas</strong> de su Orden de compra.</p>
+                <div t-if="error" class="alert alert-danger" t-out="error"/>
+                <div class="mb-4"><a class="btn btn-outline-primary" target="_blank" t-att-href="'/my/purchase/%s/actas/%s/pdf' % (order.id, act.id)">Visualizar acta firmada por CUN</a></div>
+                <form method="post" class="o_cun_signature_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="signature_data" class="o_cun_signature_data"/>
+                    <div class="row g-3 mb-4"><div class="col-md-4"><label class="form-label">Nombre representante <span class="o_cun_sign_help" role="button" tabindex="0" aria-label="Ayuda para Nombre representante">?<span class="o_cun_sign_help_text" role="tooltip">Nombre y apellidos de la persona autorizada por el proveedor. Máximo 120 caracteres.</span></span></label><input class="form-control" name="signer_name" required="required" maxlength="120" autocomplete="name" placeholder="Ej.: María López" t-att-value="signer_name"/><div class="o_cun_sign_field_counter" data-cun-signature-counter="signer_name">Máximo 120 caracteres</div></div><div class="col-md-4"><label class="form-label">Documento <span class="o_cun_sign_help" role="button" tabindex="0" aria-label="Ayuda para Documento">?<span class="o_cun_sign_help_text" role="tooltip">Solo cifras del documento personal, sin puntos, espacios ni guiones. Máximo 20 dígitos. No es el NIT de la empresa.</span></span></label><input class="form-control" name="signer_document" required="required" maxlength="20" inputmode="numeric" pattern="[0-9]{1,20}" data-cun-only-digits="1" placeholder="Ej.: 1026295690" title="Solo números, sin puntos ni guiones (máximo 20 dígitos)" t-att-value="signer_document"/><div class="o_cun_sign_field_counter" data-cun-signature-counter="signer_document">Máximo 20 dígitos</div><div class="form-text">Solo números, sin puntos, espacios ni guiones.</div></div><div class="col-md-4"><label class="form-label">Cargo <span class="o_cun_sign_help" role="button" tabindex="0" aria-label="Ayuda para Cargo">?<span class="o_cun_sign_help_text" role="tooltip">Cargo o función de quien firma el acta, máximo 100 caracteres.</span></span></label><input class="form-control" name="signer_position" required="required" maxlength="100" placeholder="Ej.: Coordinador de compras" t-att-value="signer_position"/><div class="o_cun_sign_field_counter" data-cun-signature-counter="signer_position">Máximo 100 caracteres</div></div></div>
+                    <div class="mb-3"><label class="form-label fw-bold">Firma manuscrita</label><canvas class="o_cun_signature_pad" aria-label="Recuadro de firma"></canvas><div class="form-text">Firme con mouse, lápiz o pantalla táctil.</div></div>
+                    <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-secondary o_cun_signature_clear">Limpiar</button><button type="submit" class="btn btn-primary">Firmar <t t-out="act._cun_act_label()"/></button><a href="/my/proveedor?tab=acts" class="btn btn-light">Firmar más tarde</a></div>
+                </form>
+            </div></div></div>
+        </t>
+    </template>
+
+
+</odoo>

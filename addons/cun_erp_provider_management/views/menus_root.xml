@@ -1,0 +1,11 @@
+<odoo>
+    <data>
+        <menuitem
+            id="menu_cun_erp_provider_management_root"
+            name="Proveedores CUN"
+            sequence="10"
+            groups="cun_erp_provider_management.group_cun_erp_provider_approver,cun_erp_provider_management.group_cun_s3_admin"
+            web_icon="cun_erp_provider_management,static/description/icon.png"
+        />
+    </data>
+</odoo>

@@ -1,0 +1,642 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<!-- Standard Odoo home improved, not replaced -->
+    <template id="portal_cun_provider_home"
+              inherit_id="portal.portal_my_home"
+              name="CUN - Dashboard proveedor"
+              priority="20">
+
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="cun_home_partner" t-value="request.env.user.partner_id"/>
+            <section t-if="request.env.user.has_group('base.group_portal') and cun_home_partner.cun_is_operational_supplier"
+                     class="cun-provider-home-summary mb-4">
+                <div class="cun-provider-home-header">
+                    <div>
+                        <span class="cun-provider-home-kicker">Portal de Proveedores CUN</span>
+                        <h2 class="mb-1">
+                            Hola, <t t-out="cun_home_partner.name"/>
+                        </h2>
+                        <p class="mb-0">
+                            Consulta tu perfil y utiliza las funciones estándar del Portal Odoo.
+                        </p>
+                    </div>
+                    <div class="cun-provider-home-status">
+                        <span class="cun-provider-status-dot"/>
+                        Proveedor activo
+                    </div>
+                </div>
+
+                <div class="cun-provider-home-meta">
+                    <div>
+                        <span>Documento</span>
+                        <strong t-out="cun_home_partner.vat or '—'"/>
+                    </div>
+                    <div>
+                        <span>Sector económico</span>
+                        <strong t-out="cun_home_partner.cun_economic_sector_id.name or '—'"/>
+                    </div>
+                    <div>
+                        <span>Correo</span>
+                        <strong t-out="cun_home_partner.email or '—'"/>
+                    </div>
+                </div>
+
+                <div class="cun-provider-financial-preview">
+                    <div class="cun-provider-financial-card">
+                        <span>Facturas radicadas</span>
+                        <strong t-out="cun_provider_invoice_count"/>
+                        <small>Facturas de proveedor registradas en Odoo</small>
+                    </div>
+                    <div class="cun-provider-financial-card">
+                        <span>Pagos programados</span>
+                        <strong t-out="cun_provider_scheduled_payment_count"/>
+                        <small>Cuotas o vencimientos pendientes de pago</small>
+                    </div>
+                    <div class="cun-provider-financial-card">
+                        <span>Facturas pagadas</span>
+                        <strong t-out="cun_provider_paid_invoice_count"/>
+                        <small>Facturas con pago completado</small>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <section t-if="request.env.user.has_group('base.group_portal') and request.env.user.partner_id.cun_is_operational_supplier"
+                     class="cun-provider-portal-tabs"
+                     data-cun-provider-home-menu="1"
+                     hidden="hidden">
+
+                <div class="cun-provider-home-tabs-layout">
+                    <aside class="cun-provider-home-tabs-sidebar">
+                        <div class="cun-provider-sidebar-search">
+                            <label for="cun-provider-home-search">Buscar opción</label>
+                            <div class="cun-provider-sidebar-search-box">
+                                <i class="fa fa-search"/>
+                                <input id="cun-provider-home-search"
+                                       type="search"
+                                       placeholder="Ej. Actas, facturas..."
+                                       autocomplete="off"
+                                       data-cun-portal-menu-search="1"/>
+                            </div>
+                        </div>
+
+                        <nav class="cun-provider-home-tab-nav"
+                             data-cun-home-tab-nav="1">
+                            <button type="button"
+                                    class="cun-provider-home-tab active"
+                                    data-cun-home-tab="operation">
+                                <i class="fa fa-briefcase"/>
+                                <span>Operación CUN</span>
+                            </button>
+                            <button type="button"
+                                    class="cun-provider-home-tab"
+                                    data-cun-home-tab="billing">
+                                <i class="fa fa-file-text-o"/>
+                                <span>Facturación</span>
+                            </button>
+                            <button type="button"
+                                    class="cun-provider-home-tab"
+                                    data-cun-home-tab="account">
+                                <i class="fa fa-user-o"/>
+                                <span>Mi cuenta</span>
+                            </button>
+                            <button type="button"
+                                    class="cun-provider-home-tab"
+                                    data-cun-home-tab="other">
+                                <i class="fa fa-th-large"/>
+                                <span>Otras operaciones</span>
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <main class="cun-provider-home-tabs-content">
+                        <section class="cun-provider-home-panel"
+                                 data-cun-home-panel="operation">
+                            <div class="cun-provider-home-panel-head">
+                                <h3>Operación CUN</h3>
+                                <p>Perfil, cotizaciones, Actas y órdenes de compra.</p>
+                            </div>
+                            <div class="row g-3"
+                                 data-cun-home-group-body="operation"/>
+                        </section>
+
+                        <section class="cun-provider-home-panel"
+                                 data-cun-home-panel="billing"
+                                 hidden="hidden">
+                            <div class="cun-provider-home-panel-head">
+                                <h3>Facturación</h3>
+                                <p>Documentos financieros disponibles para tu usuario.</p>
+                            </div>
+                            <div class="row g-3"
+                                 data-cun-home-group-body="billing"/>
+                        </section>
+
+                        <section class="cun-provider-home-panel"
+                                 data-cun-home-panel="account"
+                                 hidden="hidden">
+                            <div class="cun-provider-home-panel-head">
+                                <h3>Mi cuenta</h3>
+                                <p>Direcciones, acceso y seguridad.</p>
+                            </div>
+                            <div class="row g-3"
+                                 data-cun-home-group-body="account"/>
+                        </section>
+
+                        <section class="cun-provider-home-panel"
+                                 data-cun-home-panel="other"
+                                 hidden="hidden">
+                            <div class="cun-provider-home-panel-head">
+                                <h3>Otras operaciones</h3>
+                                <p>Funciones adicionales habilitadas para tu usuario.</p>
+                            </div>
+                            <div class="row g-3"
+                                 data-cun-home-group-body="other"/>
+                        </section>
+
+                        <section class="cun-provider-home-panel"
+                                 data-cun-home-panel="search"
+                                 hidden="hidden">
+                            <div class="cun-provider-home-panel-head">
+                                <h3>Resultados de búsqueda</h3>
+                                <p>Opciones encontradas en todo el Portal.</p>
+                            </div>
+                            <div class="row g-3"
+                                 data-cun-home-search-results="1"/>
+                        </section>
+
+                        <div class="cun-provider-menu-empty"
+                             data-cun-portal-menu-empty="1"
+                             hidden="hidden">
+                            <i class="fa fa-search"/>
+                            <strong>No encontramos una opción con ese nombre.</strong>
+                            <span>Prueba con “Actas”, “facturas”, “órdenes” o “perfil”.</span>
+                        </div>
+                    </main>
+                </div>
+            </section>
+        </xpath>
+
+        <!-- Cards CUN siguen naciendo dentro del contenedor estándar.
+             v156 los reorganiza junto con los cards estándar vía JS, conservando
+             sus URLs y permisos originales. -->
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-if="request.env.user.has_group('base.group_portal') and request.env.user.partner_id.cun_is_operational_supplier">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="icon" t-value="'/portal/static/src/img/portal-addresses.svg'"/>
+                    <t t-set="title">Perfil de proveedor CUN</t>
+                    <t t-set="text">Consulta categorías, información tributaria, bancaria y documentos</t>
+                    <t t-set="url" t-value="'/my/proveedor'"/>
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                    <t t-set="title">Actas CUN</t>
+                    <t t-set="text">Visualiza, descarga y firma las actas asociadas a tus Órdenes de compra</t>
+                    <t t-set="url" t-value="'/my/proveedor?tab=acts'"/>
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Read-only specialized provider profile, organized by tabs -->
+    <template id="portal_cun_provider_profile_v153"
+              name="CUN - Perfil proveedor v153">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'cun_provider_profile'"/>
+
+            <div class="cun-provider-profile-page">
+                <div class="cun-provider-profile-heading">
+                    <div>
+                        <span class="cun-provider-home-kicker">Perfil de proveedor</span>
+                        <h2 class="mb-1" t-out="partner.name"/>
+                        <p class="mb-0">Información vigente del proveedor registrada en Odoo.</p>
+                    </div>
+                    <span class="cun-provider-profile-badge"
+                          t-out="provider_status_label"/>
+                </div>
+
+                <div class="cun-provider-profile-notice">
+                    <i class="fa fa-shield me-2"/>
+                    <span>
+                        Los datos básicos se actualizan desde
+                        <a href="/my/account">Mi cuenta</a>.
+                        Los demás bloques generan una solicitud de cambio para validación CUN.
+                    </span>
+                </div>
+
+                <nav class="cun-provider-profile-tabs"
+                     aria-label="Secciones del portal de proveedor">
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'profile' else ''}"
+                       href="/my/proveedor?tab=profile">
+                        <i class="fa fa-user-circle-o"/>
+                        Perfil proveedor CUN
+                    </a>
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'categories' else ''}"
+                       href="/my/proveedor?tab=categories">
+                        <i class="fa fa-tags"/> Categorías
+                    </a>
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'tax' else ''}"
+                       href="/my/proveedor?tab=tax">
+                        <i class="fa fa-file-text-o"/> Tributaria
+                    </a>
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'bank' else ''}"
+                       href="/my/proveedor?tab=bank">
+                        <i class="fa fa-bank"/> Bancaria
+                    </a>
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'documents' else ''}"
+                       href="/my/proveedor?tab=documents">
+                        <i class="fa fa-folder-open-o"/> Documentos
+                    </a>
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'acts' else ''}"
+                       href="/my/proveedor?tab=acts">
+                        <i class="fa fa-pencil-square-o"/> Actas
+                        <span t-if="provider_pending_act_count"
+                              class="cun-provider-tab-count"
+                              t-out="provider_pending_act_count"/>
+                    </a>
+                    <a t-attf-class="cun-provider-profile-tab #{'active' if provider_profile_tab == 'changes' else ''}"
+                       href="/my/proveedor?tab=changes">
+                        <i class="fa fa-history"/> Solicitudes de cambio
+                    </a>
+                </nav>
+
+                <section t-if="provider_profile_tab == 'profile'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Información básica</h3>
+                            <small>Datos de contacto e identificación del proveedor.</small>
+                        </div>
+                        <a href="/my/account"
+                           class="btn btn-outline-primary btn-sm">
+                            Actualizar datos básicos
+                        </a>
+                    </div>
+                    <div class="cun-provider-profile-grid">
+                        <div><span>Tipo</span><strong t-out="'Empresa' if provider_is_company else 'Persona'"/></div>
+                        <div><span>Identificación</span><strong t-out="partner.vat or '—'"/></div>
+                        <div><span>Correo</span><strong t-out="partner.email or '—'"/></div>
+                        <div><span>Teléfono</span><strong t-out="partner.phone or '—'"/></div>
+                        <div><span>Sector económico</span><strong t-out="partner.cun_economic_sector_id.name or '—'"/></div>
+                        <div>
+                            <span>Ciudad</span>
+                            <strong t-out="provider_city_name"/>
+                        </div>
+                        <div class="span-2">
+                            <span>Dirección</span>
+                            <strong t-out="provider_address_text"/>
+                        </div>
+                    </div>
+                </section>
+
+                <section t-if="provider_profile_tab == 'categories'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Categorías y subcategorías</h3>
+                            <small>Los cambios requieren validación CUN.</small>
+                        </div>
+                        <a href="/my/proveedor/cambios/nueva?block=categories"
+                           class="btn btn-primary btn-sm">
+                            Solicitar cambio de categorías
+                        </a>
+                    </div>
+                    <div t-if="provider_categories"
+                         class="cun-provider-category-tags">
+                        <span t-foreach="provider_categories"
+                              t-as="category"
+                              class="cun-provider-category-tag">
+                            <t t-out="category.parent_id.name"/> /
+                            <t t-out="category.name"/>
+                        </span>
+                    </div>
+                    <div t-else="" class="text-muted">
+                        No hay subcategorías registradas.
+                    </div>
+                </section>
+
+                <section t-if="provider_profile_tab == 'tax'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Información tributaria</h3>
+                            <small>Consulta la información aprobada y solicita cambios desde aquí.</small>
+                        </div>
+                        <a href="/my/proveedor/cambios/nueva?block=tax"
+                           class="btn btn-primary btn-sm">
+                            Solicitar cambio tributario
+                        </a>
+                    </div>
+                    <div t-if="provider_application"
+                         class="cun-provider-profile-grid">
+                        <div><span>Gran contribuyente</span><strong t-out="provider_tax_labels.get('major_contributor', {}).get(provider_application.major_contributor, '—')"/></div>
+                        <div><span>Autorretenedor</span><strong t-out="provider_tax_labels.get('self_retainer', {}).get(provider_application.self_retainer, '—')"/></div>
+                        <div><span>Tipo de empresa</span><strong t-out="provider_tax_labels.get('tax_company_type', {}).get(provider_application.tax_company_type, provider_application.tax_company_type or '—')"/></div>
+                        <div><span>Régimen IVA</span><strong t-out="provider_tax_labels.get('vat_regime', {}).get(provider_application.vat_regime, provider_application.vat_regime or '—')"/></div>
+                    </div>
+                    <div t-else="" class="text-muted">
+                        No se encontró una solicitud aprobada asociada al proveedor.
+                    </div>
+                </section>
+
+                <section t-if="provider_profile_tab == 'bank'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Información bancaria</h3>
+                            <small>Los cambios bancarios requieren aprobación interna.</small>
+                        </div>
+                        <a href="/my/proveedor/cambios/nueva?block=bank"
+                           class="btn btn-primary btn-sm">
+                            Solicitar cambio bancario
+                        </a>
+                    </div>
+                    <div t-if="provider_application"
+                         class="cun-provider-profile-grid">
+                        <div><span>Banco</span><strong t-out="provider_application.bank_id.name or (provider_bank_account.bank_id.name if provider_bank_account else '—')"/></div>
+                        <div><span>Número de cuenta</span><strong t-out="provider_application.bank_account_number or (provider_bank_account.acc_number if provider_bank_account else '—')"/></div>
+                        <div><span>Tipo de cuenta</span><strong t-out="provider_application.bank_account_type or '—'"/></div>
+                        <div><span>Nombre de la cuenta</span><strong t-out="provider_application.bank_account_name or '—'"/></div>
+                    </div>
+                    <div t-else="" class="text-muted">
+                        No hay información bancaria disponible.
+                    </div>
+                </section>
+
+                <section t-if="provider_profile_tab == 'documents'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Documentos</h3>
+                            <small>Los nuevos PDF quedan pendientes de validación antes de reemplazar los oficiales.</small>
+                        </div>
+                        <a href="/my/proveedor/cambios/nueva?block=documents"
+                           class="btn btn-primary btn-sm">
+                            Solicitar actualización de documentos
+                        </a>
+                    </div>
+                    <div t-if="provider_documents"
+                         class="cun-provider-profile-documents">
+                        <div t-foreach="provider_documents"
+                             t-as="document"
+                             class="cun-provider-profile-document">
+                            <div>
+                                <strong t-out="provider_document_type_labels.get(document.document_type, document.document_type or 'Documento')"/>
+                                <small t-out="document.filename"/>
+                                <small t-if="document.expedition_date">
+                                    Expedición: <t t-out="document.expedition_date"/>
+                                </small>
+                            </div>
+                            <a t-attf-href="/my/proveedor/documento/#{document.id}"
+                               target="_blank"
+                               class="btn btn-outline-success btn-sm">
+                                <i class="fa fa-eye me-1"/> Ver PDF
+                            </a>
+                        </div>
+                    </div>
+                    <div t-else="" class="text-muted">
+                        No hay documentos disponibles.
+                    </div>
+                </section>
+
+                <section t-if="provider_profile_tab == 'acts'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Actas de Órdenes de compra</h3>
+                            <small>Visualiza, descarga y firma las actas enviadas por la CUN.</small>
+                        </div>
+                    </div>
+
+                    <form method="get"
+                          action="/my/proveedor"
+                          class="cun-provider-list-toolbar">
+                        <input type="hidden" name="tab" value="acts"/>
+                        <div class="cun-provider-list-search">
+                            <i class="fa fa-search"/>
+                            <input type="search"
+                                   name="q"
+                                   t-att-value="provider_search_term"
+                                   placeholder="Buscar por orden o requisición..."/>
+                        </div>
+                        <select name="state" class="form-select">
+                            <option value=""
+                                    t-att-selected="not provider_state_filter">
+                                Todos los estados
+                            </option>
+                            <option value="pending_provider"
+                                    t-att-selected="provider_state_filter == 'pending_provider'">
+                                Pendiente de firma
+                            </option>
+                            <option value="signed"
+                                    t-att-selected="provider_state_filter == 'signed'">
+                                Firmada
+                            </option>
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">
+                            Buscar
+                        </button>
+                        <a t-if="provider_search_term or provider_state_filter"
+                           href="/my/proveedor?tab=acts"
+                           class="btn btn-link">
+                            Limpiar
+                        </a>
+                    </form>
+
+                    <div t-if="provider_purchase_acts"
+                         class="cun-provider-act-list">
+                        <article t-foreach="provider_purchase_acts"
+                                 t-as="act"
+                                 class="cun-provider-act-card">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <strong>
+                                        Acta Inicial · <t t-out="act.order_id.name"/>
+                                    </strong>
+                                    <span t-if="act.state == 'pending_provider'"
+                                          class="badge text-bg-warning">
+                                        Pendiente de firma
+                                    </span>
+                                    <span t-if="act.state == 'signed'"
+                                          class="badge text-bg-success">
+                                        Firmada
+                                    </span>
+                                </div>
+                                <small>
+                                    Requisición:
+                                    <t t-out="act.order_id.cun_requisition_id.name or '—'"/>
+                                    · Enviada:
+                                    <t t-field="act.provider_invited_at"/>
+                                </small>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-outline-primary btn-sm"
+                                   t-att-href="act.order_id.get_portal_url()">
+                                    Ver Orden
+                                </a>
+                                <a class="btn btn-outline-primary btn-sm"
+                                   target="_blank"
+                                   t-att-href="'/my/purchase/%s/actas/%s/pdf' % (act.order_id.id, act.id)">
+                                    Visualizar
+                                </a>
+                                <a class="btn btn-outline-secondary btn-sm"
+                                   t-att-href="'/my/purchase/%s/actas/%s/pdf?download=1' % (act.order_id.id, act.id)">
+                                    Descargar
+                                </a>
+                                <a t-if="act.state == 'pending_provider'"
+                                   class="btn btn-primary btn-sm"
+                                   t-att-href="'/my/purchase/%s/actas/%s/firmar' % (act.order_id.id, act.id)">
+                                    Firmar
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div t-else="" class="cun-provider-empty-state">
+                        <i class="fa fa-file-text-o"/>
+                        <strong>No tienes actas pendientes ni firmadas.</strong>
+                        <span>Cuando la CUN envíe una Orden con acta, aparecerá aquí.</span>
+                    </div>
+                </section>
+
+                <div t-if="provider_profile_tab == 'acts' and provider_pager and provider_pager.get('page_count', 1) &gt; 1"
+                     class="cun-provider-list-pager">
+                    <a t-if="provider_pager.get('has_prev')"
+                       t-attf-href="/my/proveedor?tab=acts&amp;q=#{provider_search_term}&amp;state=#{provider_state_filter}&amp;page=#{provider_pager.get('prev')}"
+                       class="btn btn-outline-secondary btn-sm">
+                        <i class="fa fa-chevron-left"/> Anterior
+                    </a>
+                    <span class="cun-provider-pager-info">
+                        Página <strong t-out="provider_pager.get('page')"/>
+                        de <strong t-out="provider_pager.get('page_count')"/>
+                        · <t t-out="provider_pager.get('total')"/> acta(s)
+                    </span>
+                    <div class="cun-provider-pager-pages">
+                        <a t-foreach="provider_pager.get('pages', [])"
+                           t-as="page_no"
+                           t-attf-class="btn btn-sm #{'btn-primary' if page_no == provider_pager.get('page') else 'btn-outline-secondary'}"
+                           t-attf-href="/my/proveedor?tab=acts&amp;q=#{provider_search_term}&amp;state=#{provider_state_filter}&amp;page=#{page_no}"
+                           t-out="page_no"/>
+                    </div>
+                    <a t-if="provider_pager.get('has_next')"
+                       t-attf-href="/my/proveedor?tab=acts&amp;q=#{provider_search_term}&amp;state=#{provider_state_filter}&amp;page=#{provider_pager.get('next')}"
+                       class="btn btn-outline-secondary btn-sm">
+                        Siguiente <i class="fa fa-chevron-right"/>
+                    </a>
+                </div>
+
+                <section t-if="provider_profile_tab == 'changes'"
+                         class="cun-provider-profile-section">
+                    <div class="cun-provider-profile-section-title">
+                        <div>
+                            <h3>Solicitudes de cambio</h3>
+                            <small>Historial de modificaciones controladas del perfil.</small>
+                        </div>
+                        <a t-if="provider_active_change_request"
+                           t-attf-href="/my/proveedor/cambios/#{provider_active_change_request.id}"
+                           class="btn btn-outline-success btn-sm">
+                            Ver solicitud activa
+                        </a>
+                        <a t-else=""
+                           href="/my/proveedor/cambios/nueva"
+                           class="btn btn-primary btn-sm">
+                            Nueva solicitud
+                        </a>
+                    </div>
+
+                    <form method="get"
+                          action="/my/proveedor"
+                          class="cun-provider-list-toolbar">
+                        <input type="hidden" name="tab" value="changes"/>
+                        <div class="cun-provider-list-search">
+                            <i class="fa fa-search"/>
+                            <input type="search"
+                                   name="q"
+                                   t-att-value="provider_search_term"
+                                   placeholder="Buscar solicitud CUN-CAMB..."/>
+                        </div>
+                        <select name="state" class="form-select">
+                            <option value="" t-att-selected="not provider_state_filter">Todos los estados</option>
+                            <option value="draft" t-att-selected="provider_state_filter == 'draft'">Borrador</option>
+                            <option value="sent" t-att-selected="provider_state_filter == 'sent'">Enviada</option>
+                            <option value="under_review" t-att-selected="provider_state_filter == 'under_review'">En revisión</option>
+                            <option value="approved" t-att-selected="provider_state_filter == 'approved'">Aprobada</option>
+                            <option value="rejected" t-att-selected="provider_state_filter == 'rejected'">Rechazada</option>
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+                        <a t-if="provider_search_term or provider_state_filter"
+                           href="/my/proveedor?tab=changes"
+                           class="btn btn-link">
+                            Limpiar
+                        </a>
+                    </form>
+
+                    <div t-if="provider_change_requests"
+                         class="cun-provider-change-history-list">
+                        <a t-foreach="provider_change_requests"
+                           t-as="change"
+                           t-attf-href="/my/proveedor/cambios/#{change.id}"
+                           class="cun-provider-change-history-item">
+                            <div>
+                                <strong t-out="change.name"/>
+                                <small>
+                                    <t t-out="change.create_date"/>
+                                    ·
+                                    <t t-out="', '.join(change._selected_blocks()) or 'Sin bloques seleccionados'"/>
+                                </small>
+                            </div>
+                            <span t-attf-class="cun-provider-change-state state-#{change.state}"
+                                  t-out="provider_change_state_labels.get(change.state, change.state)"/>
+                        </a>
+                    </div>
+                    <div t-else="" class="text-muted">
+                        No hay solicitudes de cambio.
+                    </div>
+
+                    <div t-if="provider_pager and provider_pager.get('page_count', 1) &gt; 1"
+                         class="cun-provider-list-pager">
+                        <a t-if="provider_pager.get('has_prev')"
+                           t-attf-href="/my/proveedor?tab=changes&amp;q=#{provider_search_term}&amp;state=#{provider_state_filter}&amp;page=#{provider_pager.get('prev')}"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-chevron-left"/> Anterior
+                        </a>
+                        <span class="cun-provider-pager-info">
+                            Página <strong t-out="provider_pager.get('page')"/>
+                            de <strong t-out="provider_pager.get('page_count')"/>
+                            · <t t-out="provider_pager.get('total')"/> solicitud(es)
+                        </span>
+                        <div class="cun-provider-pager-pages">
+                            <a t-foreach="provider_pager.get('pages', [])"
+                               t-as="page_no"
+                               t-attf-class="btn btn-sm #{'btn-primary' if page_no == provider_pager.get('page') else 'btn-outline-secondary'}"
+                               t-attf-href="/my/proveedor?tab=changes&amp;q=#{provider_search_term}&amp;state=#{provider_state_filter}&amp;page=#{page_no}"
+                               t-out="page_no"/>
+                        </div>
+                        <a t-if="provider_pager.get('has_next')"
+                           t-attf-href="/my/proveedor?tab=changes&amp;q=#{provider_search_term}&amp;state=#{provider_state_filter}&amp;page=#{provider_pager.get('next')}"
+                           class="btn btn-outline-secondary btn-sm">
+                            Siguiente <i class="fa fa-chevron-right"/>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_home_cun_interaction_safe"
+              inherit_id="portal.portal_my_home"
+              name="CUN - Portal /my interaction safe"
+              priority="95">
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']"
+               position="replace">
+            <div id="cun_portal_my_home_top"/>
+        </xpath>
+        <xpath expr="//div[@id='oe_structure_portal_my_home_2']"
+               position="replace">
+            <div id="cun_portal_my_home_bottom"/>
+        </xpath>
+    </template>
+
+</odoo>

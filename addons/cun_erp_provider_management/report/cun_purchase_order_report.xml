@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        CUN purchase orders must show the effective configured tax percentage.
+        Odoo's standard purchase report prints account.tax.tax_label; that label
+        can remain stale (for example 19%) after the tax amount was changed to
+        20%. Standard non-CUN purchase orders keep the native Odoo output.
+    -->
+    <template id="cun_purchase_order_effective_tax_label"
+              inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//span[contains(@t-out, 'tax.tax_label')]" position="replace">
+            <span t-if="o.cun_requisition_id"
+                  t-out="o._cun_purchase_line_tax_label(line)"/>
+            <span t-else=""
+                  t-out="', '.join(tax.tax_label for tax in line.tax_ids if tax.tax_label)"/>
+        </xpath>
+        <!-- Solo el reporte PDF usa los totales CUN personalizados.
+             El portal nativo no debe recibir un parche que dependa de o. -->
+        <xpath expr="//t[@t-call='purchase.document_tax_totals']" position="attributes">
+            <attribute name="t-call">cun_erp_provider_management.cun_purchase_order_effective_tax_total_label</attribute>
+        </xpath>
+    </template>
+
+    <!-- Vista primaria: copia independiente, no herencia global.
+         En el portal purchase.document_tax_totals se renderiza sin o. -->
+    <template id="cun_purchase_order_effective_tax_total_label"
+              inherit_id="purchase.document_tax_totals"
+              primary="True">
+        <xpath expr="//span[@t-out=&quot;tax_group['group_name']&quot;]" position="replace">
+            <span t-if="o.cun_requisition_id"
+                  t-out="o._cun_purchase_tax_group_label(tax_group['group_name'])"/>
+            <span t-else="" t-out="tax_group['group_name']"/>
+        </xpath>
+    </template>
+</odoo>

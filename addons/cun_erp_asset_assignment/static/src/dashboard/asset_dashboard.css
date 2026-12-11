@@ -1,0 +1,40 @@
+.o_cun_dashboard{padding:22px 26px;display:flex;flex-direction:column;gap:18px;overflow:auto;height:100%;background:#f5f8f8;color:#273b3f}.o_cun_dashboard_header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.o_cun_dashboard_header h2{font-size:25px;font-weight:700;margin:0}.o_cun_dashboard_subtitle,.o_cun_dashboard_hint{font-size:13px;color:#718084;line-height:1.55}.o_cun_dashboard_filters,.o_cun_dashboard_panel,.o_cun_kpi{background:#fff;border:1px solid #e2e9e9;border-radius:12px}.o_cun_dashboard_filters{padding:17px}.o_cun_dashboard_top_filters{display:flex;gap:12px;align-items:end;margin-bottom:14px}.o_cun_dashboard_search{flex:1}.o_cun_dashboard_control{min-width:0;display:flex;flex-direction:column;gap:6px;color:#697a7d;font-size:13px}.o_cun_dashboard_control .form-control,.o_cun_dashboard_control .form-select,.o_cun_dashboard_table_controls .form-select{height:42px;border-color:#dbe4e5;background-color:#fff;color:#344448}.o_cun_dashboard_filter_grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.o_cun_dashboard_kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.o_cun_kpi{padding:20px 18px;display:flex;flex-direction:column;gap:8px;min-height:110px}.o_cun_kpi span{font-size:14px;color:#718084}.o_cun_kpi strong{font-size:32px;line-height:1.2;font-weight:700}.o_cun_kpi_primary{border-top:3px solid #16856d}.o_cun_dashboard_panel{padding:24px}.o_cun_dashboard_panel h3{font-size:19px;font-weight:700;margin:0 0 8px}.o_cun_dashboard_site_row{display:grid;grid-template-columns:170px minmax(0,1fr) 95px;gap:18px;align-items:center;margin:20px 0;color:#197b69}.o_cun_dashboard_site_row small{font-size:13px;color:#78868b;text-align:right}.o_cun_dashboard_bar{height:22px;border-radius:5px;background:#e2eeee;overflow:hidden}.o_cun_dashboard_bar_fill{height:100%;background:#218f76;border-radius:5px}.o_cun_dashboard_tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}.o_cun_dashboard_table_controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.o_cun_dashboard_table_controls label{font-size:13px;display:flex;flex-direction:column;gap:6px;color:#738083}.o_cun_dashboard_table thead th{background:#f5f8f8;white-space:nowrap;color:#264249;font-weight:650}.o_cun_dashboard_table td,.o_cun_dashboard_table th{font-size:13px;padding:12px;vertical-align:middle}.o_cun_dashboard_table td{max-width:245px}.o_cun_dashboard_table td strong{display:block;font-weight:550}.o_cun_dashboard_table td small{display:block;color:#819094;margin-top:4px}.o_cun_availability{display:inline-block;border-radius:16px;padding:6px 10px;font-size:12px;white-space:nowrap}.o_cun_availability.is-available{background:#daf1e8;color:#167357}.o_cun_availability.is-unavailable{background:#fff0d7;color:#88621d}.o_cun_dashboard_pager{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;color:#78868b;font-size:13px}.o_cun_dashboard_empty{padding:22px;color:#7d898a}.o_cun_dashboard_modal_backdrop{position:fixed;z-index:1050;inset:0;background:rgba(20,33,37,.45);display:flex;align-items:center;justify-content:center;padding:20px}.o_cun_dashboard_modal{background:#fff;border-radius:12px;max-height:88vh;overflow:auto;width:min(620px,100%);padding:22px 26px;box-shadow:0 16px 60px #0002}.o_cun_dashboard_modal_header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.o_cun_dashboard_modal_header h3{margin:0}.o_cun_dashboard_modal dl{display:grid;grid-template-columns:140px 1fr;gap:10px 18px;padding:12px 0}.o_cun_dashboard_modal dt{color:#758486}.o_cun_dashboard_modal dd{margin:0;overflow-wrap:anywhere}@media(max-width:1100px){.o_cun_dashboard_filter_grid{grid-template-columns:repeat(3,minmax(0,1fr))}.o_cun_dashboard_kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.o_cun_dashboard{padding:14px}.o_cun_dashboard_filter_grid,.o_cun_dashboard_table_controls{grid-template-columns:repeat(2,minmax(0,1fr))}.o_cun_dashboard_kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.o_cun_dashboard_top_filters{flex-wrap:wrap}.o_cun_dashboard_search{flex:1 0 100%}.o_cun_dashboard_site_row{grid-template-columns:100px minmax(0,1fr) 65px;gap:8px}.o_cun_dashboard_pager{flex-wrap:wrap}.o_cun_dashboard_panel{padding:16px}}@media(max-width:470px){.o_cun_dashboard_filter_grid,.o_cun_dashboard_table_controls{grid-template-columns:1fr}.o_cun_dashboard_kpis{grid-template-columns:1fr 1fr}.o_cun_kpi{padding:13px}.o_cun_kpi strong{font-size:25px}}
+
+/* Error recuperable en el dashboard: no mostrar ceros de inventario cuando falla el RPC. */
+.o_cun_dashboard_load_error{display:flex;align-items:center;gap:16px;padding:22px;background:#fff;border:1px solid #e4d6d3;border-radius:12px;color:#564039;flex-wrap:wrap}.o_cun_dashboard_load_error .fa{font-size:22px;color:#9b4c3a}.o_cun_dashboard_load_error div{flex:1;min-width:240px}.o_cun_dashboard_load_error p{color:#6d7474;margin:6px 0 0}.o_cun_dashboard_load_error button{margin-left:auto}
+
+/* 19.0.1.4.6: indicadores semánticos, contraste AA en lectura normal. */
+.o_cun_dashboard_kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.o_cun_kpi_available{border-top:4px solid #15803d}
+.o_cun_kpi_available strong{color:#166534}
+.o_cun_kpi_assigned{border-top:4px solid #c2410c}
+.o_cun_kpi_assigned strong{color:#9a3412}
+.o_cun_kpi_review{border-top:4px solid #1d4ed8}
+.o_cun_kpi_review strong{color:#1e40af}
+.o_cun_availability.is-assigned{background:#ffedd5;color:#9a3412}
+.o_cun_availability.is-review{background:#dbeafe;color:#1e40af}
+@media(max-width:760px){.o_cun_dashboard_kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:470px){.o_cun_dashboard_kpis{grid-template-columns:1fr}}
+
+/* 19.0.1.4.8: asignados/total por sede, tipografía negra legible. */
+.o_cun_dashboard_site_panel h3,
+.o_cun_dashboard_site_panel .o_cun_dashboard_hint,
+.o_cun_dashboard_site_panel .o_cun_dashboard_site_row,
+.o_cun_dashboard_site_panel .o_cun_dashboard_site_row small {
+  color: #141414;
+}
+.o_cun_dashboard_site_panel .o_cun_dashboard_bar {
+  background: #e4e7eb;
+}
+.o_cun_dashboard_site_panel .o_cun_dashboard_bar_fill {
+  background: #c2410c;
+}
+
+.o_cun_kpi_action { text-align:left; cursor:pointer; font:inherit; }
+.o_cun_kpi_action:hover { box-shadow: 0 0 0 2px rgba(0,0,0,.14); }
+.o_cun_kpi_action:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+
+/* SelectMenu nativo de Odoo 19: desplegable con búsqueda interna. */
+.o_cun_dashboard .o_cun_select_toggle {min-height:42px; background:#fff!important; border-color:#dbe4e5!important; color:#344448; align-items:center; min-width:0;}
+.o_cun_dashboard .o_select_menu {min-width:0; width:100%!important;}
+.o_cun_dashboard .o_select_menu_toggler_slot {min-width:0; flex:1;}

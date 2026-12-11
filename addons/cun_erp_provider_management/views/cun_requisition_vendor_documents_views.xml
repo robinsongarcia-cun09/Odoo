@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cun_requisition_vendor_document_list" model="ir.ui.view">
+        <field name="name">account.move.cun.requisition.vendor.documents.list</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <list string="Facturas y notas crédito CUN" create="false" edit="false" delete="false"
+                  default_order="invoice_date desc, id desc"
+                  decoration-muted="state == 'cancel'">
+                <field name="name" string="Documento"/>
+                <field name="move_type" string="Tipo de documento"/>
+                <field name="partner_id" string="Proveedor"/>
+                <field name="cun_purchase_order_references" string="Referencia OC" optional="show"/>
+                <field name="reversed_entry_id" string="Factura revertida" optional="show"/>
+                <field name="invoice_date" string="Fecha" optional="show"/>
+                <field name="ref" string="Referencia" optional="show"/>
+                <field name="amount_total_signed" string="Importe con signo" sum="Total neto"/>
+                <field name="state" string="Estado contable" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-success="state == 'posted'"/>
+                <field name="payment_state" string="Estado conciliación" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <!-- Buscar por proveedor y agrupar facturas / notas crédito vinculadas. -->
+    <record id="cun_requisition_vendor_document_search" model="ir.ui.view">
+        <field name="name">account.move.cun.requisition.vendor.documents.search</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Documento"/>
+                <field name="partner_id" string="Proveedor"/>
+                <field name="ref" string="Referencia"/>
+                <separator/>
+                <filter name="cun_vendor_invoice" string="Facturas" domain="[('move_type','=','in_invoice')]"/>
+                <filter name="cun_vendor_refund" string="Notas crédito" domain="[('move_type','=','in_refund')]"/>
+                <group>
+                    <filter name="cun_supplier_group" string="Proveedor" context="{'group_by':'partner_id'}"/>
+                    <filter name="cun_document_type_group" string="Tipo" context="{'group_by':'move_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

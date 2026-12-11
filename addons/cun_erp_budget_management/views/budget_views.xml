@@ -1,0 +1,362 @@
+<odoo>
+    <record id="budget_request_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.budget.request.list</field>
+        <field name="model">cun.erp.budget.request</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="kind"/>
+                <field name="requester_name"/>
+                <field name="create_uid" string="Registrado por" optional="hide"/>
+                <field name="review_user_id" string="Revisado por" optional="show"/>
+                <field name="area_id" optional="hide"/>
+                <field name="route_id"/>
+                <field name="source_id" string="Código solicitado" options="{'no_open': True}"/>
+                <field name="approved_code_id" string="Código confirmado" options="{'no_open': True}"/>
+                <field name="authorization"/>
+                <field name="state" string="Estado" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="budget_request_view_search" model="ir.ui.view">
+        <field name="name">cun.erp.budget.request.search</field>
+        <field name="model">cun.erp.budget.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="authorization"/>
+                <field name="source_id"/>
+                <field name="requester_name"/>
+                <field name="kind"/>
+                <field name="review_user_id"/>
+                <field name="area_id"/>
+                <filter name="my_requests" string="Mis solicitudes" domain="['|',('requester_id','=',uid),('create_uid','=',uid)]"/>
+                <separator/>
+                <filter name="pending_review" string="Pendientes de revisión" domain="[('state','=','review')]"/>
+                <filter name="approved" string="Aprobadas" domain="[('state','=','approved')]"/>
+                <separator/>
+                <filter name="my_pending_review" string="Pendientes de revisión por rol" domain="[('state','=','review'),('requester_id','!=',uid)]" groups="cun_erp_budget_management.group_budget_reviewer"/>
+                <separator/>
+                <separator/>
+                <filter name="drafts" string="Borradores" domain="[('state','=','draft')]"/>
+                <separator/>
+                <filter name="rejected" string="Rechazadas" domain="[('state','=','rejected')]"/>
+                <group>
+                    <filter name="group_state" string="Estado" context="{'group_by':'state'}"/>
+                    <filter name="group_kind" string="Tipo" context="{'group_by':'kind'}"/>
+                    <filter name="group_reviewer" string="Revisado por" context="{'group_by':'review_user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="budget_request_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.budget.request.form</field>
+        <field name="model">cun.erp.budget.request</field>
+        <field name="arch" type="xml">
+            <form string="Solicitud de código presupuestal CUN" duplicate="false" js_class="cun_budget_request_form">
+                <header>
+                    <button name="action_submit" type="object" string="Enviar solicitud" class="oe_highlight" invisible="not can_edit_draft or kind != 'code'"/>
+                    <button name="action_convert_to_code" type="object" string="Convertir a solicitud de código" invisible="not can_edit_draft or kind == 'code'" confirm="Se conservará el radicado y los datos históricos. El nuevo trámite no solicita dinero. ¿Continuar?"/>
+                    <button name="action_approve" type="object" string="Aprobar código solicitado" class="oe_highlight" groups="cun_erp_budget_management.group_budget_reviewer" invisible="kind != 'code' or state != 'review' or not can_decide"/>
+                    <button name="action_reject" type="object" string="Rechazar" groups="cun_erp_budget_management.group_budget_reviewer" invisible="not can_decide"/>
+                    <button name="action_notify_responsible" type="object" string="Notificar / reintentar correo" invisible="not can_notify" help="Genera el correo faltante o reintenta uno fallido, sin repetir correos en cola o enviados."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,review,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <field name="requester_group_id" invisible="1"/>
+                    <field name="can_notify" invisible="1"/>
+                    <field name="can_select_requester" invisible="1"/>
+                    <field name="can_edit_draft" invisible="1"/>
+                    <field name="can_assign_code" invisible="1"/>
+                    <field name="can_decide" invisible="1"/>
+                    <field name="period_start" invisible="1"/>
+                    <field name="period_end" invisible="1"/>
+                    <field name="requires_travel" invisible="1"/>
+                    <div class="text-muted" invisible="state != 'draft' or kind != 'code'">* Campos obligatorios para enviar la solicitud. Los datos automáticos se obtienen de la ficha del empleado.</div>
+                    <group>
+                        <group string="Solicitud">
+                            <field name="kind" readonly="1"/>
+                            <field name="request_date"/>
+                            <field name="company_id" string="Compañía" readonly="1"/>
+                            <field name="route_id" readonly="not can_edit_draft or kind != 'code'" domain="[('active','=',True)]" options="{'no_create': True, 'no_create_edit': True}" string="Finalidad del código *"/>
+                            <field name="source_id" readonly="not can_assign_code" domain="[('active','=',True),('company_id','=',company_id),('period','&gt;=',period_start),('period','&lt;',period_end)]" options="{'no_create': True, 'no_create_edit': True, 'no_open': True}" invisible="kind != 'code' and not source_id" string="Código presupuestal solicitado *"/>
+                            <field name="approved_code_id" invisible="state != 'approved' or kind != 'code'" options="{'no_open':True}"/>
+                            <field name="authorization" invisible="not authorization"/>
+                        </group>
+                        <group string="Solicitante">
+                            <field name="requester_id" readonly="not can_select_requester or kind != 'code'" domain="[('share','=',False),('active','=',True),('company_ids','in',[company_id]),('all_group_ids','in',[requester_group_id])]" options="{'no_create':True, 'no_create_edit':True, 'no_open':True}" string="Solicitante *"/>
+                            <field name="requester_name" readonly="1" string="Nombres completos *"/>
+                            <field name="document" readonly="1" string="Documento *"/>
+                            <field name="email" widget="email" readonly="1" string="Correo electrónico *"/>
+                            <field name="vice_id" domain="[('level','=','vice'),('company_id','=',company_id)]" options="{'no_create':True}" readonly="1" string="Vicerrectoría *"/>
+                            <field name="area_id" domain="[('level','=','area'),('parent_id','=',vice_id),('company_id','=',company_id)]" options="{'no_create':True}" readonly="1" string="Área *"/>
+                            <field name="reviewer_id" domain="[('share','=',False),('id','!=',requester_id),('company_ids','in',[company_id])]" options="{'no_create':True}" readonly="1"/>
+                            <field name="reviewer_email"/>
+                            <field name="category_id" domain="[('level','=','category'),('company_id','=',company_id),('active','=',True)] + ([('parent_id','=',area_id)] if area_id else [])" options="{'no_create':True, 'no_create_edit':True}" readonly="not can_edit_draft or kind != 'code'" string="Categoría *"/>
+                            <field name="subcategory_id" domain="[('level','=','subcategory'),('parent_id','=',category_id),('company_id','=',company_id),('active','=',True)]" options="{'no_create':True, 'no_create_edit':True}" readonly="not can_edit_draft or kind != 'code' or not category_id" string="Subcategoría *"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Detalle del trámite" name="detail">
+                            <group string="Justificación">
+                                <field name="notes" readonly="not can_edit_draft or kind != 'code'"/>
+                            </group>
+                            <div class="text-muted" invisible="source_id or kind != 'code'">Seleccione un código presupuestal para consultar su desglose.</div>
+                            <group string="Ficha presupuestal · Solo lectura" invisible="not source_id">
+                                <group>
+                                    <field name="source_id" readonly="1" options="{'no_open': True}"/>
+                                    <field name="budget_period"/>
+                                    <field name="source_account" string="Cuenta contable"/>
+                                    <field name="source_activity" string="Actividad"/>
+                                    <field name="budget_region"/>
+                                    <field name="budget_site"/>
+                                    <field name="budget_locality"/>
+                                </group>
+                                <group>
+                                    <field name="budget_type"/>
+                                    <field name="budget_project"/>
+                                    <field name="budget_concept"/>
+                                    <field name="budget_detail"/>
+                                    <field name="budget_currency_id" invisible="1"/>
+                                    <field name="budget_assigned" readonly="1"/>
+                                    <field name="budget_available" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Soportes" name="support">
+                            <group invisible="kind != 'code'">
+                                <field name="goods_ref" readonly="not can_edit_draft or kind != 'code'"/>
+                                <field name="travel_ref" invisible="not requires_travel" readonly="not can_edit_draft or kind != 'code'"/>
+                                <field name="payroll_ref" invisible="not requires_travel" readonly="not can_edit_draft or kind != 'code'"/>
+                            </group>
+                        </page>
+                        <page string="Trazabilidad" name="audit">
+                            <group>
+                                <field name="decision_note" readonly="1" invisible="state != 'rejected' and not decision_note"/>
+                                <field name="review_user_id"/>
+                                <field name="decision_user_id"/>
+                                <field name="decision_date"/>
+                                <field name="create_uid" string="Registrado por" readonly="1"/>
+                                <field name="notification_summary" readonly="1" invisible="state == 'draft'"/>
+                            </group>
+                        </page>
+                        <page string="Histórico V3" name="legacy" invisible="kind == 'code' and not mode and not destination_id and not amount and not invoice and not line_ids">
+                            <group>
+                                <field name="mode" readonly="1"/>
+                                <field name="target_month" readonly="1"/>
+                                <field name="concept_type" readonly="1"/>
+                                <field name="target_concept" readonly="1"/>
+                                <field name="destination_id" readonly="1"/>
+                                <field name="invoice" readonly="1"/>
+                                <field name="currency_id" readonly="1"/>
+                                <field name="amount" readonly="1"/>
+                            </group>
+                            <field name="line_ids" readonly="1" nolabel="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="code_id"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="amount"/>
+                                    <field name="nit"/>
+                                    <field name="site"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_budget_requests" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+        <field name="name">Tablero de solicitudes</field>
+        <field name="res_model">cun.erp.budget.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="budget_request_view_search"/>
+    </record>
+    <record id="action_budget_new" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_user')])]"/>
+        <field name="name">Mis solicitudes</field>
+        <field name="res_model">cun.erp.budget.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="budget_request_view_list"/>
+        <field name="search_view_id" ref="budget_request_view_search"/>
+        <field name="context">{'search_default_my_requests': 1}</field>
+    </record>
+    <record id="budget_code_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.budget.code.list</field>
+        <field name="model">cun.erp.budget.code</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="period"/>
+                <field name="account_code"/>
+                <field name="activity"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="assigned"/>
+                <field name="available"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="budget_code_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.budget.code.form</field>
+        <field name="model">cun.erp.budget.code</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id"/>
+                            <field name="active"/>
+                            <field name="period"/>
+                            <field name="account_code"/>
+                            <field name="activity"/>
+                            <field name="currency_id" domain="[('name','=','COP')]"/>
+                            <field name="assigned"/>
+                            <field name="available"/>
+                        </group>
+                        <group>
+                            <field name="region"/>
+                            <field name="site"/>
+                            <field name="locality"/>
+                            <field name="budget_type"/>
+                            <field name="project"/>
+                            <field name="concept"/>
+                            <field name="detail"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_budget_codes" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+        <field name="name">Códigos presupuestales</field>
+        <field name="res_model">cun.erp.budget.code</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="budget_org_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.budget.org.list</field>
+        <field name="model">cun.erp.budget.org</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="level"/>
+                <field name="parent_id"/>
+                <field name="hr_department_id" optional="hide"/>
+                <field name="company_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="budget_org_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.budget.org.form</field>
+        <field name="model">cun.erp.budget.org</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="level"/>
+                        <field name="parent_id"/>
+                        <field name="company_id"/>
+                        <field name="hr_department_id" invisible="level != 'area'" domain="[('company_id','in',[False,company_id])]" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_budget_org" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+        <field name="name">Clasificación organizacional</field>
+        <field name="res_model">cun.erp.budget.org</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="budget_route_view_list" model="ir.ui.view">
+        <field name="name">cun.erp.budget.route.list</field>
+        <field name="model">cun.erp.budget.route</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="requires_travel" string="Mostrar soportes de viaje"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="budget_route_view_form" model="ir.ui.view">
+        <field name="name">cun.erp.budget.route.form</field>
+        <field name="model">cun.erp.budget.route</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="requires_travel" string="Mostrar soportes de viaje"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_budget_routes" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+        <field name="name">Tipos de trámite</field>
+        <field name="res_model">cun.erp.budget.route</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_budget_my_review" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+        <field name="name">Mis revisiones</field>
+        <field name="res_model">cun.erp.budget.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_my_pending_review': 1}</field>
+        <field name="search_view_id" ref="budget_request_view_search"/>
+    </record>
+    <menuitem id="menu_budget_root" name="Gestión Presupuestal CUN" sequence="55" groups="cun_erp_budget_management.group_budget_user" web_icon="cun_erp_budget_management,static/description/icon.png"/>
+    <menuitem id="menu_budget_new" name="Mis solicitudes" parent="menu_budget_root" action="action_budget_new" sequence="10"/>
+    <menuitem id="menu_budget_requests" name="Tablero de solicitudes" parent="menu_budget_root" action="action_budget_requests" sequence="20"/>
+    <menuitem id="menu_budget_my_review" name="Mis revisiones" parent="menu_budget_root" action="action_budget_my_review" sequence="25" groups="cun_erp_budget_management.group_budget_reviewer"/>
+    <menuitem id="menu_budget_codes" name="Códigos presupuestales" parent="menu_budget_root" action="action_budget_codes" sequence="30"/>
+    <menuitem id="menu_budget_config" name="Configuración" parent="menu_budget_root" groups="cun_erp_budget_management.group_budget_manager" sequence="90"/>
+    <menuitem id="menu_budget_org" name="Clasificación organizacional" parent="menu_budget_config" action="action_budget_org" sequence="10"/>
+    <menuitem id="menu_budget_routes" name="Tipos de trámite" parent="menu_budget_config" action="action_budget_routes" sequence="20"/>
+
+    <!-- V7: reset group visibility explicitly on existing menus during upgrade. -->
+    <record id="menu_budget_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_user')])]"/>
+    </record>
+    <record id="menu_budget_new" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_user')])]"/>
+    </record>
+    <record id="menu_budget_requests" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+    </record>
+    <record id="menu_budget_my_review" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+    </record>
+    <record id="menu_budget_codes" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_reviewer')])]"/>
+    </record>
+    <record id="menu_budget_org" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+    </record>
+    <record id="menu_budget_routes" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+    </record>
+    <record id="menu_budget_config" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('group_budget_manager')])]"/>
+    </record>
+</odoo>

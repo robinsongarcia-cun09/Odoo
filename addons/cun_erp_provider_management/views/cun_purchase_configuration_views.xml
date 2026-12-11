@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- IVA permitidos para la propuesta estructurada -->
+        <record id="view_cun_quotation_tax_option_list" model="ir.ui.view">
+            <field name="name">cun.quotation.tax.option.list</field>
+            <field name="model">cun.quotation.tax.option</field>
+            <field name="arch" type="xml">
+                <list string="IVA permitidos CUN" default_order="sequence, percentage">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="percentage" string="IVA (%)"/>
+                    <field name="tax_id" string="Impuesto Odoo asociado"/>
+                    <field name="is_default" string="Predeterminado"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="active" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_cun_quotation_tax_option_form" model="ir.ui.view">
+            <field name="name">cun.quotation.tax.option.form</field>
+            <field name="model">cun.quotation.tax.option</field>
+            <field name="arch" type="xml">
+                <form string="IVA permitido CUN">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="Ej. IVA 19%"/></h1>
+                        </div>
+                        <div class="alert alert-info" role="alert">
+                            Esta configuración controla los IVA que el proveedor puede seleccionar en el Portal CUN.
+                            El impuesto Odoo asociado se utiliza al precargar la adjudicación y la Orden de compra.
+                        </div>
+                        <group>
+                            <group>
+                                <field name="percentage"/>
+                                <field name="tax_id" options="{'no_create': False}"/>
+                                <field name="is_default"/>
+                            </group>
+                            <group>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="sequence"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cun_quotation_tax_option" model="ir.actions.act_window">
+            <field name="name">IVA permitidos CUN</field>
+            <field name="res_model">cun.quotation.tax.option</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{'active_test': False}</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_cun_quotation_tax_option_list')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_cun_quotation_tax_option_form')})]"/>
+        </record>
+<!-- IVA proveedores CUN: se administra sobre el impuesto estándar de Odoo. -->
+        <record id="view_account_tax_form_cun_supplier_quotation" model="ir.ui.view">
+            <field name="name">account.tax.form.cun.supplier.quotation</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_tax_form"/>
+            <field name="arch" type="xml">
+                <field name="active" position="after">
+                    <field name="cun_supplier_quotation_enabled"
+                           string="IVA para proveedores CUN"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="view_account_tax_tree_cun_supplier_quotation" model="ir.ui.view">
+            <field name="name">account.tax.list.cun.supplier.quotation</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_tax_tree"/>
+            <field name="arch" type="xml">
+                <field name="type_tax_use" position="after">
+                    <field name="cun_supplier_quotation_enabled"
+                           string="IVA proveedores CUN"
+                           optional="show"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="view_account_tax_search_cun_supplier_quotation" model="ir.ui.view">
+            <field name="name">account.tax.search.cun.supplier.quotation</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_account_tax_search"/>
+            <field name="arch" type="xml">
+                <filter name="purchase" position="after">
+                    <filter name="cun_supplier_quotation"
+                            string="IVA proveedores CUN"
+                            domain="[('cun_supplier_quotation_enabled', '=', True)]"/>
+                </filter>
+            </field>
+        </record>
+    </data>
+</odoo>

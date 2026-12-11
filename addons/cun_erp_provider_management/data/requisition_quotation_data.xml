@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_cun_requisition_quoting_round_robin" model="ir.sequence">
+            <field name="name">Round-Robin Cotizador CUN</field>
+            <field name="code">cun.erp.requisition.quoting.round_robin</field>
+            <field name="padding">1</field>
+            <field name="number_increment">1</field>
+            <field name="use_date_range">False</field>
+        </record>
+
+        <record id="mail_template_cun_requisition_quoting_assignment" model="mail.template">
+            <field name="name">CUN - Requisición asignada a Cotizador</field>
+            <field name="model_id" ref="approvals.model_approval_request"/>
+            <field name="subject">Requisición {{ object.name }} asignada para gestión de cotización</field>
+            <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+            <field name="email_to">{{ object.cun_quoting_user_id.email or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#263238;max-width:660px;margin:0 auto;">
+                    <div style="text-align:center;padding:22px 0;border-bottom:3px solid #17659b;">
+                        <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')"
+                             alt="CUN" style="max-width:220px;"/>
+                    </div>
+                    <div style="padding:26px 18px;">
+                        <h2 style="color:#17659b;">Requisición asignada para cotización</h2>
+                        <p>
+                            Hola <strong><t t-out="object.cun_quoting_user_id.display_name"/></strong>,
+                            la requisición <strong><t t-out="object.name"/></strong> fue aprobada
+                            y quedó asignada a usted como Cotizador CUN.
+                        </p>
+                        <table style="width:100%;border-collapse:collapse;margin:18px 0;">
+                            <tr>
+                                <td style="padding:7px 0;font-weight:bold;">Solicitante:</td>
+                                <td style="padding:7px 0;"><t t-out="object.cun_requester_employee_id.display_name"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:7px 0;font-weight:bold;">Vicerrectoría:</td>
+                                <td style="padding:7px 0;"><t t-out="object.cun_vicerrectory_department_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:7px 0;font-weight:bold;">Presupuesto aprobado:</td>
+                                <td style="padding:7px 0;">
+                                    <t t-out="object.cun_total_approved_budget"/>
+                                    <t t-out="object.company_id.currency_id.name"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding:7px 0;font-weight:bold;">Estado de compras:</td>
+                                <td style="padding:7px 0;">Gestión de cotización</td>
+                            </tr>
+                        </table>
+                        <p>
+                            Ingrese a <strong>Compras → Requisiciones de compras</strong>
+                            para continuar la gestión.
+                        </p>
+                    </div>
+                    <div style="background:#f1f5f7;padding:16px;text-align:center;font-size:12px;">
+                        Este correo fue generado automáticamente por el Centro de Asistencia CUN.
+                    </div>
+                </div>
+            </field>
+        </record>
+
+
+        <record id="mail_template_cun_initial_approval_required" model="mail.template">
+            <field name="name">CUN - Aprobación inicial de Requisición requerida</field>
+            <field name="model_id" ref="approvals.model_approval_request"/>
+            <field name="subject">Aprobación requerida - {{ object.name }}</field>
+            <field name="email_from">{{ object.company_id.partner_id.email_formatted or '' }}</field>
+            <field name="email_to">{{ object._cun_approval_email_recipient_email() }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#263238;max-width:660px;margin:0 auto;border:1px solid #e3e8eb;border-radius:8px;overflow:hidden;">
+                    <div style="text-align:center;padding:22px 0;border-bottom:4px solid #17659b;background:#ffffff;">
+                        <img t-att-src="(object.get_base_url() + '/cun_erp_provider_management/static/src/img/cun_logo.png')" alt="CUN" style="max-width:220px;"/>
+                    </div>
+                    <div style="padding:26px 22px;">
+                        <h2 style="margin:0 0 16px;color:#17659b;font-size:23px;">Requisición pendiente de aprobación</h2>
+                        <p>Hola <strong><t t-out="object._cun_approval_email_recipient_name()"/></strong>,</p>
+                        <p>La Requisición <strong><t t-out="object.name"/></strong> requiere su revisión en la fase inicial de aprobación CUN.</p>
+                        <table style="width:100%;border-collapse:collapse;margin:18px 0;background:#f8fafb;">
+                            <tr><td style="padding:8px 10px;font-weight:bold;">Rol:</td><td style="padding:8px 10px;"><t t-out="object._cun_approval_email_role_label()"/></td></tr>
+                            <tr><td style="padding:8px 10px;font-weight:bold;">Solicitante:</td><td style="padding:8px 10px;"><t t-out="object.cun_requester_employee_id.display_name"/></td></tr>
+                            <tr><td style="padding:8px 10px;font-weight:bold;">Fecha de creación:</td><td style="padding:8px 10px;"><t t-out="format_datetime(object.cun_request_date)"/></td></tr>
+                            <tr><td style="padding:8px 10px;font-weight:bold;">Presupuesto:</td><td style="padding:8px 10px;"><t t-out="format_amount(object.cun_total_approved_budget, object.company_id.currency_id)"/></td></tr>
+                        </table>
+                        <div style="text-align:center;margin:24px 0;">
+                            <a t-att-href="object._cun_backend_request_url()" style="display:inline-block;background:#17659b;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:5px;font-weight:bold;">Revisar requisición</a>
+                        </div>
+                    </div>
+                    <div style="background:#f1f5f7;padding:16px;text-align:center;font-size:12px;color:#607d8b;">Este correo fue generado automáticamente por el Centro de Asistencia CUN.</div>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

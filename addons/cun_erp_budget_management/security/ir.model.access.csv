@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_budget_request_user,budget request user,model_cun_erp_budget_request,group_budget_user,1,1,1,1
+access_budget_request_line_user,budget request_line user,model_cun_erp_budget_request_line,group_budget_user,1,0,0,0
+access_budget_org_user,budget org user,model_cun_erp_budget_org,group_budget_user,1,0,0,0
+access_budget_org_manager,budget org manager,model_cun_erp_budget_org,group_budget_manager,1,1,1,1
+access_budget_code_user,budget code user,model_cun_erp_budget_code,group_budget_user,1,0,0,0
+access_budget_code_manager,budget code manager,model_cun_erp_budget_code,group_budget_manager,1,1,1,1
+access_budget_route_user,budget route user,model_cun_erp_budget_route,group_budget_user,1,0,0,0
+access_budget_route_manager,budget route manager,model_cun_erp_budget_route,group_budget_manager,1,1,1,1
+access_budget_reject_wizard_reviewer,budget reject wizard reviewer,model_cun_erp_budget_reject_wizard,group_budget_reviewer,1,1,1,1
+access_budget_notification_config_manager,budget notification config manager,model_cun_erp_budget_notification_config,group_budget_manager,1,0,0,0

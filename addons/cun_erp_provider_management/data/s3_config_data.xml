@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- DEPRECATED 19.0.8.10.0: AWS S3 is configured only by server environment variables. -->
+</odoo>

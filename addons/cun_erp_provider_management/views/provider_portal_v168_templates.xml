@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        v172 - Portal de Proveedores CUN
+        Rediseño visual solicitado por CUN. Se preservan controladores, rutas,
+        permisos, formularios y lógica funcional existentes.
+    -->
+
+    <template id="portal_cun_v168_sidebar" name="CUN - Sidebar Portal Proveedores v168">
+        <aside class="cun-v168-sidebar" aria-label="Navegación Portal de Proveedores CUN" data-cun-v168-sidebar="1">
+            <a href="/my/home"
+               t-attf-class="cun-v168-home-link #{'active' if cun_v168_active_area == 'home' else ''}">
+                <i class="fa fa-home"/>
+                <span>Inicio</span>
+            </a>
+
+            <section t-attf-class="cun-v168-nav-group #{'active' if cun_v168_active_area == 'account' else ''}">
+                <button type="button" class="cun-v168-nav-group-title" data-cun-v168-group-toggle="1" aria-expanded="true">
+                    <span class="cun-v168-nav-group-label">
+                        <i class="fa fa-user"/>
+                        <strong>Mi cuenta</strong>
+                    </span>
+                    <i class="fa fa-angle-up cun-v168-chevron"/>
+                </button>
+                <nav class="cun-v168-nav-submenu">
+                    <a href="/my/proveedor?tab=profile"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'profile' else ''}">
+                        <i class="fa fa-id-card-o"/><span>Datos básicos</span>
+                    </a>
+                    <a href="/my/proveedor?tab=categories"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'categories' else ''}">
+                        <i class="fa fa-tags"/><span>Categorías</span>
+                    </a>
+                    <a href="/my/proveedor?tab=tax"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'tax' else ''}">
+                        <i class="fa fa-file-text-o"/><span>Información tributaria</span>
+                    </a>
+                    <a href="/my/proveedor?tab=bank"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'bank' else ''}">
+                        <i class="fa fa-bank"/><span>Información bancaria</span>
+                    </a>
+                    <a href="/my/proveedor?tab=documents"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'documents' else ''}">
+                        <i class="fa fa-folder-o"/><span>Documentos</span>
+                    </a>
+                    <a href="/my/proveedor?tab=acts"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'acts' else ''}">
+                        <i class="fa fa-file-text"/><span>Actas</span>
+                    </a>
+                    <a href="/my/proveedor?tab=changes"
+                       t-attf-class="cun-v168-nav-link #{'active' if cun_v168_active_tab == 'changes' else ''}">
+                        <i class="fa fa-edit"/><span>Solicitudes de cambio</span>
+                    </a>
+                </nav>
+            </section>
+
+            <section t-attf-class="cun-v168-nav-group #{'active' if cun_v168_active_area == 'operation' else ''}">
+                <button type="button"
+                        class="cun-v168-nav-group-title"
+                        data-cun-v168-group-toggle="1"
+                        aria-expanded="true">
+                    <span class="cun-v168-nav-group-label">
+                        <i class="fa fa-list-alt"/>
+                        <strong>Cotizaciones</strong>
+                    </span>
+                    <i class="fa fa-angle-up cun-v168-chevron"/>
+                </button>
+                <nav class="cun-v168-nav-submenu">
+                    <a href="/my/cotizaciones"
+                       class="cun-v168-nav-link cun-v172-quotes-link"
+                       data-cun-v168-route-key="cotizaciones_cun">
+                        <i class="fa fa-file-text-o"/>
+                        <span>Cotizaciones CUN</span>
+                    </a>
+                </nav>
+            </section>
+
+            <section t-attf-class="cun-v168-nav-group #{'active' if cun_v168_active_area == 'billing' else ''}">
+                <button type="button" class="cun-v168-nav-group-title" data-cun-v168-group-toggle="1" aria-expanded="true">
+                    <span class="cun-v168-nav-group-label">
+                        <i class="fa fa-file-text-o"/>
+                        <strong>Facturación</strong>
+                    </span>
+                    <i class="fa fa-angle-up cun-v168-chevron"/>
+                </button>
+                <nav class="cun-v168-nav-submenu">
+                    <a href="/my/orders" class="cun-v168-nav-link" data-cun-v168-route-key="sus_ordenes">
+                        <i class="fa fa-file-text-o"/><span>Sus órdenes</span>
+                    </a>
+                    <a href="/my/purchase" class="cun-v168-nav-link" data-cun-v168-route-key="nuestras_ordenes">
+                        <i class="fa fa-qrcode"/><span>Nuestras órdenes</span>
+                    </a>
+                    <a href="/my/invoices?filterby=invoices" class="cun-v168-nav-link" data-cun-v168-route-key="sus_facturas">
+                        <i class="fa fa-file-text-o"/><span>Sus facturas</span>
+                    </a>
+                    <a href="/my/invoices?filterby=bills" class="cun-v168-nav-link" data-cun-v168-route-key="nuestras_facturas">
+                        <i class="fa fa-file-o"/><span>Nuestras facturas</span>
+                    </a>
+                </nav>
+            </section>
+        </aside>
+    </template>
+
+    <template id="portal_cun_provider_home_v168"
+              inherit_id="portal.portal_my_home"
+              name="CUN - Dashboard proveedor v172"
+              priority="90">
+        <!--
+            Odoo Portal Home usa my_details=True y agrega automáticamente
+            un segundo panel de contacto a la derecha (portal.side_content),
+            además de limitar el contenido principal a col-lg-8.
+
+            El Portal CUN ya tiene su propia tarjeta de proveedor, por eso el
+            dashboard utiliza el ancho completo y evita la duplicación.
+        -->
+        <xpath expr="//t[@t-set='my_details']" position="replace">
+            <t t-set="my_details" t-value="False"/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="cun_v168_partner" t-value="request.env.user.partner_id"/>
+            <section t-if="request.env.user.has_group('base.group_portal') and cun_v168_partner.cun_is_operational_supplier"
+                     class="cun-provider-v168-shell"
+                     data-cun-provider-home-v168="1">
+                <t t-set="cun_v168_active_area" t-value="'home'"/>
+                <t t-set="cun_v168_active_tab" t-value="''"/>
+                <t t-call="cun_erp_provider_management.portal_cun_v168_sidebar"/>
+
+                <main class="cun-v168-main">
+                    <h1 class="cun-v168-page-title">Mi cuenta</h1>
+
+                    <div class="cun-v168-account-grid">
+                        <section class="cun-v168-hero-card">
+                            <div class="cun-v168-hero-head">
+                                <div>
+                                    <span class="cun-v168-kicker">Portal de Proveedores CUN</span>
+                                    <h2>Hola, <t t-out="cun_v168_partner.name"/></h2>
+                                    <p>Consulta tu perfil y utiliza las funciones del portal de proveedores CUN.</p>
+                                </div>
+                                <span class="cun-v168-status-badge">
+                                    <i class="fa fa-circle"/> Proveedor activo
+                                </span>
+                            </div>
+
+                            <div class="cun-v168-meta-grid">
+                                <div class="cun-v168-meta-card">
+                                    <span>Documento</span>
+                                    <strong t-out="cun_v168_partner.vat or '—'"/>
+                                </div>
+                                <div class="cun-v168-meta-card">
+                                    <span>Sector económico</span>
+                                    <strong t-out="cun_v168_partner.cun_economic_sector_id.name or '—'"/>
+                                </div>
+                                <div class="cun-v168-meta-card">
+                                    <span>Correo</span>
+                                    <strong t-out="cun_v168_partner.email or '—'"/>
+                                </div>
+                            </div>
+
+                            <div class="cun-v168-finance-grid">
+                                <div class="cun-v168-finance-card">
+                                    <span>Facturas radicadas</span>
+                                    <strong t-out="cun_provider_invoice_count"/>
+                                    <small>Facturas de proveedor registradas en Odoo</small>
+                                </div>
+                                <div class="cun-v168-finance-card">
+                                    <span>Pagos programados</span>
+                                    <strong t-out="cun_provider_scheduled_payment_count"/>
+                                    <small>Cuotas o vencimientos pendientes de pago</small>
+                                </div>
+                                <div class="cun-v168-finance-card">
+                                    <span>Facturas pagadas</span>
+                                    <strong t-out="cun_provider_paid_invoice_count"/>
+                                    <small>Facturas con pago completado</small>
+                                </div>
+                            </div>
+                        </section>
+
+                        <aside class="cun-v168-contact-card">
+                            <div class="cun-v168-contact-head">
+                                <div class="cun-v168-avatar">
+                                    <t t-out="(cun_v168_partner.name or 'P')[:1].upper()"/>
+                                </div>
+                                <strong t-out="cun_v168_partner.name or 'Proveedor'"/>
+                            </div>
+                            <div class="cun-v168-contact-list">
+                                <div t-if="cun_v168_partner.street or cun_v168_partner.city">
+                                    <i class="fa fa-map-marker"/>
+                                    <span>
+                                        <t t-if="cun_v168_partner.street"><t t-out="cun_v168_partner.street"/><br/></t>
+                                        <t t-if="cun_v168_partner.street2"><t t-out="cun_v168_partner.street2"/><br/></t>
+                                        <t t-if="cun_v168_partner.city"><t t-out="cun_v168_partner.city"/></t>
+                                        <t t-if="cun_v168_partner.state_id">, <t t-out="cun_v168_partner.state_id.name"/></t>
+                                        <t t-if="cun_v168_partner.country_id"><br/><t t-out="cun_v168_partner.country_id.name"/></t>
+                                    </span>
+                                </div>
+                                <div t-if="cun_v168_partner.phone">
+                                    <i class="fa fa-phone"/><span t-out="cun_v168_partner.phone"/>
+                                </div>
+                                <div t-if="cun_v168_partner.email">
+                                    <i class="fa fa-envelope"/><span t-out="cun_v168_partner.email"/>
+                                </div>
+                            </div>
+                            <a href="/my/account" class="cun-v168-edit-link">
+                                <i class="fa fa-pencil"/> Editar información
+                            </a>
+                        </aside>
+                    </div>
+
+                    <section class="cun-v168-quick-section">
+                        <div class="cun-v168-section-head">
+                            <h2>Accesos rápidos</h2>
+                            <p>Gestiona la información y operaciones disponibles en tu portal.</p>
+                        </div>
+                        <div class="cun-v168-quick-grid">
+                            <a href="/my/proveedor" class="cun-v168-quick-card">
+                                <span class="cun-v168-quick-icon account"><i class="fa fa-user-o"/></span>
+                                <span class="cun-v168-quick-copy">
+                                    <strong>Mi cuenta</strong>
+                                    <small>Consulta y actualiza tu información básica, tributaria, bancaria y documentos.</small>
+                                </span>
+                                <i class="fa fa-angle-right cun-v168-quick-arrow"/>
+                            </a>
+                            <a href="/my/purchase" class="cun-v168-quick-card" data-cun-v168-route-key="nuestras_ordenes">
+                                <span class="cun-v168-quick-icon orders"><i class="fa fa-clipboard"/></span>
+                                <span class="cun-v168-quick-copy">
+                                    <strong>Nuestras órdenes</strong>
+                                    <small>Monitorea las órdenes que debes cumplir.</small>
+                                </span>
+                                <i class="fa fa-angle-right cun-v168-quick-arrow"/>
+                            </a>
+                            <a href="/my/cotizaciones" class="cun-v168-quick-card">
+                                <span class="cun-v168-quick-icon quotes"><i class="fa fa-list-alt"/></span>
+                                <span class="cun-v168-quick-copy">
+                                    <strong>Cotizaciones CUN</strong>
+                                    <small>Consulta las solicitudes de cotización que la CUN te ha enviado.</small>
+                                </span>
+                                <i class="fa fa-angle-right cun-v168-quick-arrow"/>
+                            </a>
+                            <a href="/my/bills" class="cun-v168-quick-card" data-cun-v168-route-key="facturacion">
+                                <span class="cun-v168-quick-icon billing"><i class="fa fa-file-text-o"/></span>
+                                <span class="cun-v168-quick-copy">
+                                    <strong>Facturación</strong>
+                                    <small>Gestiona tus facturas y órdenes.</small>
+                                </span>
+                                <i class="fa fa-angle-right cun-v168-quick-arrow"/>
+                            </a>
+                        </div>
+                    </section>
+                </main>
+            </section>
+        </xpath>
+    </template>
+
+    <!-- El perfil conserva toda la lógica v158; solo cambia la composición visual. -->
+    <template id="portal_cun_provider_profile_v168"
+              inherit_id="cun_erp_provider_management.portal_cun_provider_profile_v158"
+              name="CUN - Perfil proveedor v168"
+              priority="90">
+        <xpath expr="//div[contains(@class, 'cun-provider-profile-page')]" position="attributes">
+            <attribute name="class" add="cun-provider-profile-v168" separator=" "/>
+            <attribute name="data-cun-provider-profile-v168">1</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('cun-provider-profile-heading')]" position="replace">
+            <div class="cun-provider-profile-heading cun-v168-profile-heading">
+                <div>
+                    <span class="cun-v168-kicker">Portal de Proveedores CUN</span>
+                    <h2 class="mb-1">Mi cuenta</h2>
+                    <p class="mb-0">Consulta y administra la información habilitada para tu proveedor.</p>
+                </div>
+                <span class="cun-provider-profile-badge" t-out="provider_status_label"/>
+            </div>
+        </xpath>
+
+        <xpath expr="//aside[hasclass('cun-provider-profile-sidebar')]" position="replace">
+            <t t-set="cun_v168_active_area" t-value="'account'"/>
+            <t t-set="cun_v168_active_tab" t-value="provider_profile_tab"/>
+            <t t-call="cun_erp_provider_management.portal_cun_v168_sidebar"/>
+        </xpath>
+    </template>
+</odoo>

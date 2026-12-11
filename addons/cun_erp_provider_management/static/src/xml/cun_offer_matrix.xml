@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="cun_erp_provider_management.CunOfferMatrix">
+    <div t-ref="area" class="cun-offer-matrix-widget" t-on-change="onChange"/>
+  </t>
+</templates>

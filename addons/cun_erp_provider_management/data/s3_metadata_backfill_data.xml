@@ -1,0 +1,5 @@
+<odoo>
+    <data>
+        <function model="cun.erp.provider.document" name="cun_backfill_s3_metadata"/>
+    </data>
+</odoo>

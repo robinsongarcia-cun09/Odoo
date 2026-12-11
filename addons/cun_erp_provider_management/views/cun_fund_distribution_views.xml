@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+ <record id="cun_fund_stock_location_inherit" model="ir.ui.view"><field name="name">stock.location.cun.fund</field><field name="model">stock.location</field><field name="inherit_id" ref="stock.view_location_form"/><field name="arch" type="xml"><xpath expr="//sheet" position="inside"><group string="Asignación financiera CUN" groups="purchase.group_purchase_manager"><field name="cun_site_fund_code"/><field name="cun_site_cost_center_id"/></group></xpath></field></record>
+ <record id="cun_fund_execution_list" model="ir.ui.view"><field name="name">cun.site.fund.execution.list</field><field name="model">cun.site.fund.execution</field><field name="arch" type="xml"><list><field name="receipt_id"/><field name="order_id"/><field name="site_location_id"/><field name="fund_code"/><field name="cost_center_id"/><field name="product_id"/><field name="accepted_qty"/><field name="value_amount"/><field name="currency_id"/><field name="signed_at"/></list></field></record>
+ <record id="cun_fund_execution_action" model="ir.actions.act_window"><field name="name">Ejecución de fondos por sede</field><field name="res_model">cun.site.fund.execution</field><field name="view_mode">list</field></record>
+ <menuitem id="cun_fund_execution_menu" name="Ejecución de fondos CUN" parent="menu_cun_purchase_settings" action="cun_fund_execution_action" groups="purchase.group_purchase_manager" sequence="87"/>
+</odoo>

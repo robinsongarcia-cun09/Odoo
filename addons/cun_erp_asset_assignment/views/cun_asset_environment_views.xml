@@ -1,0 +1,213 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <record id="view_shared_environment_type_list" model="ir.ui.view">
+    <field name="name">cun.asset.environment.type.list</field>
+    <field name="model">cun.asset.environment.type</field>
+    <field name="arch" type="xml">
+      <list string="Tipos de ambiente">
+        <field name="name"/>
+        <field name="active"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_shared_environment_type_form" model="ir.ui.view">
+    <field name="name">cun.asset.environment.type.form</field>
+    <field name="model">cun.asset.environment.type</field>
+    <field name="arch" type="xml">
+      <form string="Tipos de ambiente">
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="active"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_shared_environment_type" model="ir.actions.act_window">
+    <field name="name">Tipos de ambiente</field>
+    <field name="res_model">cun.asset.environment.type</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_shared_environment_list" model="ir.ui.view">
+    <field name="name">cun.asset.environment.list</field>
+    <field name="model">cun.asset.environment</field>
+    <field name="arch" type="xml">
+      <list string="Ubicaciones compartidas">
+        <field name="name" string="Ubicación compartida"/>
+        <field name="warehouse_id" string="Sede"/>
+        <field name="location_id" string="Ubicación de Inventario"/>
+        <field name="company_id" string="Compañía" groups="base.group_multi_company"/>
+        <field name="active" string="Activo" optional="hide"/>
+        <field name="code" string="Código" optional="hide"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_shared_environment_form" model="ir.ui.view">
+    <field name="name">cun.asset.environment.form</field>
+    <field name="model">cun.asset.environment</field>
+    <field name="arch" type="xml">
+      <form string="Ubicaciones compartidas">
+        <sheet>
+          <group string="Ubicación compartida">
+            <field name="name" string="Nombre" placeholder="Ej.: Salón 302"/>
+            <field name="company_id" string="Compañía" groups="base.group_multi_company"/>
+            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+            <field name="warehouse_id" string="Sede" domain="[('company_id','=',company_id)]" options="{'no_create': True}"/>
+            <field name="warehouse_view_location_id" invisible="1"/>
+            <field name="location_id" string="Ubicación de Inventario" domain="[('usage','=','internal'), ('id','child_of',warehouse_view_location_id), '|', ('company_id','=',False), ('company_id','=',company_id)] if warehouse_view_location_id else [('id','=',False)]" options="{'no_create': True, 'no_open': True}" readonly="not warehouse_view_location_id" help="Ubicaciones internas de la sede, incluidas las ramas fuera de Existencias. La ubicación virtual raíz no se puede seleccionar."/>
+            <field name="active" string="Activa"/>
+            <field name="code" invisible="1"/>
+          </group>
+          <field name="type_id" invisible="1"/>
+          <field name="floor" invisible="1"/>
+          <field name="aliases" invisible="1"/>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_shared_environment" model="ir.actions.act_window">
+    <field name="name">Ubicaciones compartidas</field>
+    <field name="res_model">cun.asset.environment</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_shared_detection_rule_list" model="ir.ui.view">
+    <field name="name">cun.asset.detection.rule.list</field>
+    <field name="model">cun.asset.detection.rule</field>
+    <field name="arch" type="xml">
+      <list string="Criterios de detección">
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="warehouse_id"/>
+        <field name="environment_id"/>
+        <field name="product_id"/>
+        <field name="category_id"/>
+        <field name="alias"/>
+        <field name="priority"/>
+        <field name="date_from"/>
+        <field name="date_to"/>
+        <field name="outcome"/>
+        <field name="active"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_shared_detection_rule_form" model="ir.ui.view">
+    <field name="name">cun.asset.detection.rule.form</field>
+    <field name="model">cun.asset.detection.rule</field>
+    <field name="arch" type="xml">
+      <form string="Criterios de detección">
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="warehouse_id"/>
+            <field name="environment_id"/>
+            <field name="product_id"/>
+            <field name="category_id"/>
+            <field name="alias"/>
+            <field name="priority"/>
+            <field name="date_from"/>
+            <field name="date_to"/>
+            <field name="outcome"/>
+            <field name="active"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_shared_detection_rule" model="ir.actions.act_window">
+    <field name="name">Criterios de detección</field>
+    <field name="res_model">cun.asset.detection.rule</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_shared_detection_candidate_list" model="ir.ui.view">
+    <field name="name">cun.asset.detection.candidate.list</field>
+    <field name="model">cun.asset.detection.candidate</field>
+    <field name="arch" type="xml">
+      <list string="Candidatos">
+        <field name="source_reference"/>
+        <field name="company_id"/>
+        <field name="warehouse_id"/>
+        <field name="original_location"/>
+        <field name="original_serial"/>
+        <field name="lot_id"/>
+        <field name="environment_id"/>
+        <field name="employee_id"/>
+        <field name="state"/>
+        <field name="rule_id"/>
+        <field name="assignment_id"/>
+        <field name="reviewed_by"/>
+        <field name="reviewed_at"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_shared_detection_candidate_form" model="ir.ui.view">
+    <field name="name">cun.asset.detection.candidate.form</field>
+    <field name="model">cun.asset.detection.candidate</field>
+    <field name="arch" type="xml">
+      <form string="Candidatos">
+        <header>
+          <button name="action_detect" string="Detectar" type="object" invisible="state == 'confirmed'"/>
+          <button name="action_confirm" string="Confirmar" type="object" invisible="state == 'confirmed'"/>
+          <button name="action_discard" string="Descartar" type="object" invisible="state == 'confirmed'"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="source_reference"/>
+            <field name="company_id"/>
+            <field name="warehouse_id"/>
+            <field name="original_location"/>
+            <field name="original_responsible"/>
+            <field name="original_serial"/>
+            <field name="lot_id"/>
+            <field name="environment_id"/>
+            <field name="employee_id"/>
+            <field name="state"/>
+            <field name="rule_id"/>
+            <field name="reason"/>
+            <field name="assignment_id"/>
+            <field name="reviewed_by"/>
+            <field name="reviewed_at"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_shared_detection_candidate" model="ir.actions.act_window">
+    <field name="name">Candidatos</field>
+    <field name="res_model">cun.asset.detection.candidate</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="action_shared_assignments" model="ir.actions.act_window">
+    <field name="name">Asignaciones compartidas</field>
+    <field name="res_model">cun.asset.assignment</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('assignment_type','=','shared')]</field>
+  </record>
+  <menuitem id="menu_shared_root" name="Uso compartido" parent="menu_cun_asset_root" sequence="38" groups="group_cun_asset_manager"/>
+  <menuitem id="menu_shared_environment_type" name="Tipos de ambiente" parent="menu_shared_root" action="action_shared_environment_type" sequence="10" groups="group_cun_asset_admin"/>
+  <menuitem id="menu_shared_environment" name="Ubicaciones compartidas" parent="menu_cun_asset_configuration" action="action_shared_environment" sequence="20" groups="group_cun_asset_admin"/>
+  <menuitem id="menu_shared_detection_rule" name="Criterios de detección" parent="menu_shared_root" action="action_shared_detection_rule" sequence="30" groups="group_cun_asset_admin"/>
+  <menuitem id="menu_shared_detection_candidate" name="Candidatos" parent="menu_shared_root" action="action_shared_detection_candidate" sequence="40" groups="group_cun_asset_manager"/>
+  <menuitem id="menu_shared_assignments" name="Asignaciones compartidas" parent="menu_shared_root" action="action_shared_assignments" sequence="50" groups="group_cun_asset_manager"/>
+  <record id="menu_shared_root" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_shared_environment_type" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_shared_environment" model="ir.ui.menu">
+    <field name="active" eval="True"/>
+    <field name="parent_id" ref="menu_cun_asset_configuration"/>
+    <field name="group_ids" eval="[(6,0,[ref('group_cun_asset_admin')])]"/>
+  </record>
+  <record id="menu_shared_detection_rule" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_shared_detection_candidate" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_shared_assignments" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+</odoo>
